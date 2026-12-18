@@ -424,9 +424,26 @@ if(typeof document!=='undefined'){
    this.mz=setInterval(function(){var i=n.adim++%16;if(mel[i])n.nota(mel[i],0,.32,'triangle',.28);if(bas[i])n.nota(bas[i],0,.8,'sine',.35);},300);},
   muzikDur:function(){if(this.mz){clearInterval(this.mz);this.mz=null;}},
   temiz:function(m){return String(m).replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s.,!?'’:;()-]/gu,' ').replace(/\s+/g,' ').trim();},
-  oku:function(m){if(!this.acik('ay_anlatim')||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(this.temiz(m));u.lang='tr-TR';u.rate=0.92;
+  /* Mırmır'ın sesi (ElevenLabs kayıtları). oku(metin, parcalar): parça 'araba_…' anahtarı ya da düz metin.
+     Bilinen cümle kayıttan çalar; bilinmeyen parça ya da açılamayan dosya eski cihaz sesiyle okunur. */
+  MIRMIR:{"araba_takildin": "Takıldın mı? Yardım edeyim mi?", "araba_bir_daha": "Bir kez daha göstereyim, iyi bak!", "araba_gosterdim": "Bir kez gösterdim. Şimdi aklına gelen yerlere dokun, olur!", "araba_super": "Süper!", "araba_super_nitro": "Süper! Bir de nitro kazandın!", "araba_neredeyse": "Neredeyse! Birlikte bakalım.", "araba_duo_tofita": "Tofita-san kazandı! Altın kupa Tofita-san'a!", "araba_duo_baba": "Baba kazandı! Tofita-san da çok iyi sürdü! Gümüş kupa Tofita-san'a!", "araba_yer_1": "Birinci oldun! Altın kupa!", "araba_yer_2": "İkinci oldun! Harika yarış! Gümüş kupa!", "araba_yer_3": "Üçüncü oldun! Harika yarış! Bronz kupa!", "araba_yer_4": "Dördüncü oldun! Harika yarış! Bronz kupa!", "araba_yeni_arac": "Yeni araç açıldı!", "araba_q_dikiz": "Dikiz aynasında bu araba nasıl görünür?", "araba_q_otopark": "Bizim araba otoparka girdi, döndü. Hangisi bizim araba?", "araba_q_kat1": "Kâğıdı ikiye katladık, delik açtık. Açınca delikler nerede?", "araba_q_kat2": "Kâğıdı iki kez katladık, delik açtık. Açınca delikler nerede?", "araba_a_dikiz": "Aynada sağ ile sol yer değiştirir; sarı şerit öbür yana geçer.", "araba_a_otopark": "Bizim arabada sarı şerit hep sol yanda. Ötekiler aynadaki gibi ters.", "araba_a_kat": "Açınca her deliğin bir de ayna eşi olur: katlama çizgisinin öbür yanında, aynı uzaklıkta."},
+  norm:function(t){return this.temiz(t).toLocaleLowerCase('tr').replace(/[.,!?'’:;()-]/g,' ').replace(/\s+/g,' ').trim();},
+  parcala:function(m){var n=this.norm(m),M=this.MIRMIR,self=this,ks=Object.keys(M).map(function(k){return [k,self.norm(M[k])];}).sort(function(a,b){return b[1].length-a[1].length;});
+   var out=[],buf='';while(n.length){var h=null;for(var i=0;i<ks.length;i++){var x=ks[i][1];if(n.indexOf(x)===0&&(n.length===x.length||n[x.length]===' ')){h=ks[i];break;}}
+    if(h){if(buf.trim())out.push({t:buf.trim()});buf='';out.push({k:h[0]});n=n.slice(h[1].length).trim();}else{var sp=n.indexOf(' ');buf+=' '+(sp<0?n:n.slice(0,sp));n=sp<0?'':n.slice(sp+1);}}
+   if(buf.trim())out.push({t:buf.trim()});return out;},
+  oku:function(m,parcalar){if(!this.acik('ay_anlatim'))return;this.sus();var self=this,liste=[];
+   (parcalar||[m]).forEach(function(p){if(/^araba_/.test(p)&&self.MIRMIR[p])liste.push({k:p});else liste=liste.concat(self.parcala(p));});
+   var no=++this.sira;var vol=LS.al('ay_seviye')==='orta'?1:0.6;
+   function sonraki(i){if(no!==self.sira||i>=liste.length)return;var x=liste[i];
+    if(x.k){var a=new Audio('../ses/oyun/'+x.k+'.mp3');a.volume=vol;self.cal=a;var bitti=false;var git=function(){if(bitti)return;bitti=true;sonraki(i+1);};
+     var dus=function(){if(bitti)return;bitti=true;self.cihaz(self.MIRMIR[x.k],function(){sonraki(i+1);});};a.onended=git;a.onerror=dus;var pr=a.play();if(pr&&pr.catch)pr.catch(dus);}
+    else self.cihaz(x.t,function(){sonraki(i+1);});}
+   sonraki(0);},
+  sira:0,cal:null,
+  cihaz:function(m,bitince){if(!window.speechSynthesis){if(bitince)bitince();return;}try{var u=new SpeechSynthesisUtterance(this.temiz(m));if(bitince){u.onend=bitince;u.onerror=bitince;}u.lang='tr-TR';u.rate=0.92;
    u.volume=LS.al('ay_seviye')==='orta'?1:0.6;var v=speechSynthesis.getVoices().filter(function(x){return /^tr/i.test(x.lang);})[0];if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}},
-  sus:function(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+  sus:function(){this.sira++;try{if(this.cal){this.cal.pause();this.cal.onerror=null;this.cal=null;}window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
  };
  document.addEventListener('pointerdown',function(){SES.ac();if(S.ekran==='ana'||S.ekran==='yaris')SES.muzikBasla();},{once:true});
  function T(){return TEMALAR[LS.al('ay_tema')]||TEMALAR.araba;}
@@ -613,7 +630,7 @@ if(typeof document!=='undefined'){
   var d=document.createElement('div');d.className='geri';
   if(!dogru)acik='<div style="display:flex;gap:10px;align-items:center;justify-content:center;text-align:left"><div style="width:70px;flex:none">'+botCiz()+'</div>'+acik.replace('<p>','<p><b>Mastra Bot:</b> ')+'</div>';
   d.innerHTML='<div class="panel"><div class="baslik">'+bas+'</div>'+rozetMsg+acik+'<button class="buyuk" id="devam">Devam ▶</button></div>';
-  document.body.appendChild(d);SES.efekt(dogru?'dogru':'yumusak');SES.oku(bas+'. '+(dogru?'':M(q.acik)));
+  document.body.appendChild(d);SES.efekt(dogru?'dogru':'yumusak');SES.oku(bas+'. '+(dogru?'':M(q.acik)),dogru?[nitroKazan?'araba_super_nitro':'araba_super']:['araba_neredeyse',M(q.acik)]);
   document.getElementById('devam').onclick=function(){SES.sus();d.remove();S.i++;if(S.i<S.plan.length)gec(soruGoster);else gec(S.duo?duoYaris:yarisEkran);};
  }
 
@@ -724,7 +741,7 @@ if(typeof document!=='undefined'){
   var bas=kaz===0?'Tofita-san kazandı! 🎉':'Baba kazandı! Tofita-san da çok iyi sürdü!';
   var h='<div class="kart" style="text-align:center"><h2>'+bas+'</h2><p style="font-size:24px">'+(kaz===0?'Altın kupa 🏆':'Gümüş kupa 🥈')+' Tofita-san’a!</p>'+
    '<p>🧒 Tofita-san ⭐ '+S.py[0]+' · 👨 Baba ⭐ '+S.py[1]+'</p><div class="satir"><button class="buyuk" id="tekrar">🔁 Bir daha</button><button id="ana">🏠 Ana sayfa</button></div></div>';
-  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.oku(bas);
+  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.oku(bas,[kaz===0?'araba_duo_tofita':'araba_duo_baba']);
   document.getElementById('tekrar').onclick=function(){gec(duoBasla);};
   document.getElementById('ana').onclick=function(){gec(anaEkran);};
  }
@@ -741,7 +758,7 @@ if(typeof document!=='undefined'){
    '<p>Bu bölümde ⭐ '+S.yildiz+' yıldız, 🚀 '+S.nitro+' nitro topladın. Yolda '+(S.yildizSay||0)+' yıldız aldın.</p>';
   if(yeni)h+='<p><b>Yeni araba açıldı:</b> '+yeni.ad+'</p><div style="max-width:260px;margin:0 auto">'+T().ciz(yeni.r,yeni.s,false,true)+'</div>';
   h+='<div class="satir"><button class="buyuk" id="sonraki">▶ Bölüm '+(S.bolum+1)+'</button><button id="ana">🏠 Ana sayfa</button>'+(yeni?'<button id="gj">🚗 Garaja git</button>':'')+'</div></div>';
-  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.oku(bas+' '+ad+(yeni?'. Yeni araç açıldı: '+yeni.ad:''));
+  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.oku(bas+' '+ad+(yeni?'. Yeni araç açıldı: '+yeni.ad:''),['araba_yer_'+Math.min(yer,4)].concat(yeni?['araba_yeni_arac']:[]));
   if(!sakinMi()){var sk=document.getElementById('sk');var renk=['#FFB74D','#81C784','#64B5F6','#F06292','#FFF176'];for(var i=0;i<14;i++){var c=document.createElement('div');c.className='konfeti';c.style.left=(5+i*6.6)+'%';c.style.background=renk[i%5];c.style.animationDelay=(i%5*0.25)+'s';sk.appendChild(c);}}
   document.getElementById('sonraki').onclick=function(){gec(bolumBasla);};
   document.getElementById('ana').onclick=function(){gec(anaEkran);};
