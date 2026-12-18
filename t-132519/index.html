@@ -1027,8 +1027,25 @@ function renderEnd(){stopTimer();const N=G.qs.length,sc=G.score,tt=Math.round(G.
  if(!T_){const C=lsGet('bd_count',{});const c=C[S.who]||{t:0,d:{}};c.t++;c.d[todayKey()]=(c.d[todayKey()]||0)+1;C[S.who]=c;lsSet('bd_count',C);}
  if(!T_){const LG=lsGet('bd_log',{});const arr=LG[S.who]||[];const ts=Date.now();G.res.forEach((r,ix)=>arr.push({d:todayKey(),ts,c:S.code,l:(G.qs[ix]&&G.qs[ix].lv!=null)?G.qs[ix].lv:G.lv,q:ix+1,ty:r.type,ok:r.ok?1:0,t:Math.round((r.t||0)*10)/10,to:(!r.ok&&r.v==null&&!r.skip)?1:0,sk:r.skip?1:0,w:S.with.join('+')}));LG[S.who]=arr.slice(-3000);lsSet('bd_log',LG);}
  if(!T_)try{const h=JSON.parse(localStorage.getItem('bd_hist')||'[]');h.unshift({d:new Date().toLocaleDateString('tr-TR'),w:S.who,c:S.code,l:S.lv,n:N,s:sc});localStorage.setItem('bd_hist',JSON.stringify(h.slice(0,20)));}catch(e){}
+ if(!T_&&!G.sonucOk){G.sonucOk=1;sonucOyun(N,sc,tt);}
  document.getElementById('new').onclick=()=>{BETS=betPick();S.bet=BETS[0];renderStart();};
  if(S.who==='ali'&&!T_&&!giftSeen())giftOpen(1);}
+
+/* ---------- oyun sonuçları: Firebase'e otomatik gönderim (yalnız ekleme; okuma yalnız okuyucu hesap) ---------- */
+const SONUC_COL=window.__BD_TEST?'sonuclar_test':'sonuclar';
+function sonucDev(){let d=clGet('bdc_dev');if(!d){const A='abcdefghijkmnpqrstuvwxyz23456789';const r=new Uint32Array(10);try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<10;i++)r[i]=Math.floor(Math.random()*1e9);}d='';for(let i=0;i<10;i++)d+=A[r[i]%A.length];clSet('bdc_dev',d);}return d;}
+function sonucId(){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';const r=new Uint32Array(20);try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<20;i++)r[i]=Math.floor(Math.random()*1e9);}let s='';for(let i=0;i<20;i++)s+=A[r[i]%A.length];return s;}
+function sonucKuyruk(){try{return JSON.parse(clGet('bdc_sq')||'[]');}catch(e){return [];}}
+function sonucEkle(o){const q=sonucKuyruk();q.push({id:sonucId(),j:JSON.stringify(o)});clSet('bdc_sq',JSON.stringify(q.slice(-60)));sonucGonder();}
+let SONUC_BUSY=0;
+async function sonucGonder(){if(SONUC_BUSY)return;SONUC_BUSY=1;try{let q=sonucKuyruk();if(!q.length)return;const tok=await clToken();if(!tok)return;
+ const base='projects/'+FB.projectId+'/databases/(default)/documents';
+ for(const it of q.slice(0,20)){const body={writes:[{update:{name:base+'/'+SONUC_COL+'/'+it.id,fields:{j:{stringValue:it.j}}},updateTransforms:[{fieldPath:'u',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]};
+  const r=await fetch('https://firestore.googleapis.com/v1/'+base+':commit',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(body)});
+  if(r.ok||r.status===409){q=sonucKuyruk().filter(x=>x.id!==it.id);clSet('bdc_sq',JSON.stringify(q));}else break;}
+ }catch(e){}finally{SONUC_BUSY=0;}}
+function sonucOyun(N,sc,tt){try{const me=PL[S.who]||{};const o={v:VER,dev:sonucDev(),oy:S.who,ad:String(me.name||'').slice(0,40),ts:Date.now(),tz:-new Date().getTimezoneOffset(),gun:todayKey(),kod:fullCode(),c:S.code,lv:G.lv,slv:S.lv,n:N,s:sc,sure:tt,cik:G.quit?1:0,ile:S.with.map(w=>String((PL[w]&&PL[w].name)||w).slice(0,40)),
+ q:G.res.map((r,i)=>[r.type,r.ok?1:0,Math.round((r.t||0)*10)/10,r.skip?1:0,(G.qs[i]&&G.qs[i].lv!=null)?G.qs[i].lv:G.lv])};sonucEkle(o);}catch(e){}}
 
 /* ---------- geçmiş olsun videosu (ayrı dosya, bir kez kendiliğinden) ---------- */
 const GIFT_SRC='../gecmis_olsun.mp4';
@@ -1062,7 +1079,7 @@ function famNorm(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').
 async function clToken(){let t=clGet('bdc_tok'),exp=+(clGet('bdc_exp')||0),rt=clGet('bdc_rt');if(t&&Date.now()<exp-60000)return t;let r;
   if(rt){r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});if(r.ok){const j=await r.json();clSet('bdc_tok',j.id_token);clSet('bdc_rt',j.refresh_token);clSet('bdc_exp',String(Date.now()+(+j.expires_in||3600)*1000));return j.id_token;}}
   r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});if(!r.ok)throw new Error('giriş '+r.status);const j=await r.json();clSet('bdc_tok',j.idToken);clSet('bdc_rt',j.refreshToken);clSet('bdc_exp',String(Date.now()+(+j.expiresIn||3600)*1000));return j.idToken;}
-function clBase(){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/families/'+encodeURIComponent('test-'+famCode());}
+function clBase(){return 'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/families/'+encodeURIComponent((window.__BD_TEST?'test-':'')+famCode());}
 async function clReq(path,opt){const t=await clToken();opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+t,'Content-Type':'application/json'},opt.headers||{});return fetch(clBase()+path,opt);}
 function clDoc(d){const f=(d&&d.fields)||{};let j={};try{j=JSON.parse((f.j&&f.j.stringValue)||'{}');}catch(e){}return {j,ut:d&&d.updateTime};}
 async function clPut(path,obj,ut,extra){const fields=Object.assign({j:{stringValue:JSON.stringify(obj)},u:{timestampValue:new Date().toISOString()}},extra||{});
@@ -1328,7 +1345,7 @@ function dyBitisKart(n){if(!dyVar())return;const o=DY.degistir(k=>DY.oyunBitti(k
  if(DY.molaGoster)DY.molaGoster(()=>renderStart());};}
 {const _i=bdImportMerge;bdImportMerge=function(o){if(typeof DY!=='undefined'&&o&&o.bd_maden){try{DY.yaz(DY.birlestir(DY.oku(),JSON.parse(o.bd_maden)));}catch(e){}}return _i(o);};}
 
-let seen=false;try{seen=localStorage.getItem('bd_seen')==='1';localStorage.setItem('bd_seen','1');}catch(e){}
+setTimeout(sonucGonder,3000);let seen=false;try{seen=localStorage.getItem('bd_seen')==='1';localStorage.setItem('bd_seen','1');}catch(e){}
 if(seen)renderStart();else renderHelp(0);
 }
 </script>
