@@ -160,6 +160,7 @@ body.calm #tb.late{background:#2BA4C8!important}
  });
 })();
 </script>
+<script src="ortak/yildiz.js"></script>
 <script>
 /* ---------- rastgelelik (kodla aynı sorular) ---------- */
 function seedFrom(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;}
@@ -1315,6 +1316,34 @@ function tekBitti(){window.scrollTo(0,0);const k=TK.kaz%2?'dokuz':'mirmir';const
 Object.keys(GEN).forEach(t=>{if(HELPX[t])SES_TXT['yontem_'+t]=[tekKim(t),HELPX[t]];});
 PEP.forEach((p,i)=>{if(p[0]==='dokuz'||p[0]==='mirmir')SES_TXT['pep_'+(i+1)]=[p[0],p[2]];});
 [['dokuz','Hav! Devam! 🐾'],['dokuz','Dokuz bekliyor, sıradaki! 🐶'],['mirmir','Mırrr, sakin sakin 😺'],['mirmir','Sıradakine geçiyoruz 🐱']].forEach((x,i)=>{SES_TXT['cevap_'+x[0]+'_'+(i%2+1)]=x;});
+
+/* ---------- Dedektif Yıldızı + Dedektif Madeni kancaları (ortak/yildiz.js) ---------- */
+function dyVar(){return typeof DY!=='undefined'&&S.who==='ali'&&!isTest();}
+function dyDamar(k){DY.damar(k,(lsGet('bd_log',{}).ali||[]),(lsGet('bd_dlog',{}).ali||[]));}
+function dyOdul(o){return DY.degistir(k=>{dyDamar(k);return DY.cevapOdul(k,o);});}
+function dyNot(r){if(!r)return '';const n=r.n+r.gorev;if(!n)return r.neden==='hizli'?' (Acele edince 🌟 çıkmaz)':'';return ' +'+n+' 🌟'+(r.damar?' altın damar!':'')+(r.gorev?' 🎯 Maden görevi tamam!':'');}
+{const _a=answer;answer=function(v){if(!G||G.lock)return _a(v);_a(v);if(!dyVar())return;const q=G.qs[G.i],r0=G.res[G.res.length-1];if(!r0||r0.skip)return;
+ const r=dyOdul({ok:!!r0.ok,sn:r0.t,tip:q.type,tur:'cevap',hafiza:q.kind==='memory'});G.dy=(G.dy||0)+r.n+r.gorev;const fb=document.getElementById('fb');if(fb&&r.n)fb.textContent+=dyNot(r);};}
+{const _d=dedAnswer;dedAnswer=function(i){if(!D||D.lock)return _d(i);_d(i);if(!dyVar())return;const r0=D.res[D.res.length-1];if(!r0)return;
+ const r=dyOdul({ok:!!r0.ok,sn:r0.t,tip:r0.ty,tur:'dedektif'});D.dy=(D.dy||0)+r.n+r.gorev;};}
+{const _t=tekCiz;tekCiz=function(){let r=null;if(TK&&!TK.T_&&dyVar()&&(TK.kaz||0)>(TK.dyK||0)){TK.dyK=TK.kaz;r=dyOdul({ok:1,tip:TK.yq&&TK.yq.type,tur:'tekrar'});}_t();
+ if(r&&r.n){const d=document.createElement('div');d.className='card';d.style.cssText='text-align:center;background:#FFF8E1;font-size:20px;font-weight:800';d.textContent='+'+(r.n+r.gorev)+' 🌟 Dedektif Yıldızı! Buldozerine yakıt oldu ⛏️';app.appendChild(d);}};}
+function dyBitisKart(n){if(!dyVar())return;const o=DY.degistir(k=>DY.oyunBitti(k));const K=DY.oku();const top=n+(o.bonus||0);
+ const c=document.createElement('div');c.className='card';c.style.cssText='text-align:center;background:#FFF8E1';
+ c.innerHTML='<div style="font-size:22px;font-weight:900">🌟 Bu oyunda +'+top+' Dedektif Yıldızı!</div>'+(o.bonus?'<div style="font-size:18px">💧 Mola hediyesi: +'+o.bonus+' 🌟</div>':'')+
+  '<div style="font-size:18px;margin:4px 0">Madende buldozerine yakıt oldu. Cebinde '+DY.yildiz(K)+' 🌟 var.</div>'+
+  (o.mola?'<div style="font-size:18px;font-weight:700;color:#2E7D32;margin:6px 0">💧 3 oyun oldu! Şimdi '+DY.MOLA_DK+' dakika mola. Dönünce +'+DY.MOLA_ODUL+' 🌟 hediye!</div>':'')+
+  (o.sinir?'<div style="font-size:17px">Bugünkü yıldızların hepsini topladın! Yarın yine 🌟</div>':'')+
+  '<a class="btn big green" href="madeni/" style="display:inline-block;text-decoration:none;margin-top:8px">⛏️ Dedektif Madeni\'ne git</a>';
+ const ea=app.querySelector('.endav');if(ea&&ea.nextSibling)app.insertBefore(c,ea.nextSibling);else app.prepend(c);}
+{const _e=renderEnd;renderEnd=function(){const n=G&&G.dy||0;_e();dyBitisKart(n);};}
+{const _de=dedEnd;dedEnd=function(){const n=D&&D.dy||0;_de();if(!dyVar())return;dyBitisKart(n);};}
+{const _s=renderStart;renderStart=function(){_s();if(typeof DY==='undefined')return;
+ if(S.who==='ali'){const K=DY.oku();DY.gunHazir(K);dyDamar(K);DY.yaz(K);const c=document.createElement('div');c.className='card';c.style.background='#FFF3D6';
+  c.innerHTML='<div class="lbl">⛏️ Dedektif Madeni</div><div style="font-size:18px">Dikkatle bildiğin her soru buldozerine yakıt: <b>🌟 '+DY.yildiz(K)+'</b>'+(K.g.ad?'<br>✨ Bugünün altın damarı: <b>'+esc(TNAME[K.g.ad]||'')+'</b> (2 🌟)':'')+'</div><a class="btn big" href="madeni/" style="display:inline-block;text-decoration:none;margin-top:8px;background:#FFB74D;color:#4E342E">⛏️ Madene git</a>';
+  const dg=document.getElementById('dedgo');const ref=dg&&dg.closest('.card');if(ref)ref.parentNode.insertBefore(c,ref);else app.appendChild(c);}
+ if(DY.molaGoster)DY.molaGoster(()=>renderStart());};}
+{const _i=bdImportMerge;bdImportMerge=function(o){if(typeof DY!=='undefined'&&o&&o.bd_maden){try{DY.yaz(DY.birlestir(DY.oku(),JSON.parse(o.bd_maden)));}catch(e){}}return _i(o);};}
 
 setTimeout(sonucGonder,3000);let seen=false;try{seen=localStorage.getItem('bd_seen')==='1';localStorage.setItem('bd_seen','1');}catch(e){}
 if(seen)renderStart();else renderHelp(0);
