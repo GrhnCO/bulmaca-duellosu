@@ -482,9 +482,23 @@ if (typeof document !== 'undefined') {
     var adaylar = liste.filter(function(c){ return sonCumleler.indexOf(c) < 0; }); if (!adaylar.length) adaylar = liste;
     var c = adaylar[Math.floor(Math.random()*adaylar.length)];
     mesajGoster(c);
-    if (!ayar.anlat || !ayar.ses || !window.speechSynthesis) return;
+    if (!ayar.anlat || !ayar.ses) return;
     var simdi = performance.now(); if (!zorla && simdi - sonKonusma < 2600) return;
     sonKonusma = simdi; sonCumleler.push(c); if (sonCumleler.length > 4) sonCumleler.shift();
+    /* Dokuz'un sesi (ElevenLabs kaydı); dosya açılamazsa eski cihaz sesi */
+    var dosya = '../ses/oyun/kamyon_' + tur + '_' + (liste.indexOf(c) + 1) + '.mp3';
+    dokuzCal(dosya, function(){ cihazSesi(c); });
+  }
+  var dokuzSes = null;
+  function dokuzCal(dosya, yedek){
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); if (dokuzSes){ dokuzSes.pause(); dokuzSes.onerror = null; }
+      var a = new Audio(dosya); dokuzSes = a; a.volume = Math.min(1, SES_SEV[ayar.ses]*2.2);
+      var dustu = false; var dus = function(){ if (dustu || dokuzSes !== a) return; dustu = true; yedek(); };
+      a.onerror = dus; var p = a.play(); if (p && p.catch) p.catch(dus);
+    } catch(e){ yedek(); }
+  }
+  function cihazSesi(c){
+    if (!window.speechSynthesis) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(c); u.lang = 'tr-TR'; if (sesTR) u.voice = sesTR;
       u.rate = 1.02; u.pitch = 1.1; u.volume = Math.min(1, SES_SEV[ayar.ses]*2.2); speechSynthesis.speak(u); } catch(e){}
   }
@@ -770,10 +784,10 @@ if (typeof document !== 'undefined') {
     $('sakinNot').textContent = hareketAz ? 'Cihazda "Hareketi azalt" açık, sakin ekran hep açık kalır.' : 'Sakin ekran: daha az toz, daha yumuşak hareket.';
     $('hudSes').textContent = SES_YAZI[ayar.ses].split(' ')[0]; $('menuSes').textContent = SES_YAZI[ayar.ses];
   }
-  function sesDegis(){ ayar.ses = (ayar.ses + 1) % 3; ayarKaydet(); sesBaslat(); sesAyarUygula(); ayarYenile(); if (!ayar.ses && window.speechSynthesis) speechSynthesis.cancel(); }
+  function sesDegis(){ ayar.ses = (ayar.ses + 1) % 3; ayarKaydet(); sesBaslat(); sesAyarUygula(); ayarYenile(); if (dokuzSes && (!ayar.ses || !ayar.anlat)) dokuzSes.pause(); if (!ayar.ses && window.speechSynthesis) speechSynthesis.cancel(); }
   $('aSes').onclick = sesDegis; $('hudSes').onclick = sesDegis; $('menuSes').onclick = sesDegis;
   $('aMuzik').onclick = function(){ ayar.muzik = !ayar.muzik; ayarKaydet(); sesAyarUygula(); ayarYenile(); };
-  $('aAnlat').onclick = function(){ ayar.anlat = !ayar.anlat; ayarKaydet(); ayarYenile(); if (!ayar.anlat && window.speechSynthesis) speechSynthesis.cancel(); };
+  $('aAnlat').onclick = function(){ ayar.anlat = !ayar.anlat; ayarKaydet(); ayarYenile(); if (dokuzSes && (!ayar.ses || !ayar.anlat)) dokuzSes.pause(); if (!ayar.anlat && window.speechSynthesis) speechSynthesis.cancel(); };
   $('aSakin').onclick = function(){ ayar.sakin = !ayar.sakin; ayarKaydet(); ayarYenile(); };
   $('kodKopyala').onclick = function(){ var k = CK.kodYap(kayit); $('kodAlan').value = k;
     try { navigator.clipboard.writeText(k).then(function(){ $('kodNot').textContent = 'Kod kopyalandı ✔'; }, function(){ $('kodNot').textContent = 'Kodu seçip kopyala.'; }); } catch(e){ $('kodNot').textContent = 'Kodu seçip kopyala.'; } };
