@@ -178,6 +178,38 @@ body.calm #tb.late{background:#2BA4C8!important}
 .ktcamw{position:fixed;left:0;top:0}.ktcam{width:90px;height:150px}
 .ktdurt{display:inline-flex;transform:rotate(-8deg) scale(1.15);transition:transform .4s}
 .ktip{position:fixed;left:50%;transform:translateX(-50%);bottom:12%;white-space:nowrap;background:#fff;border-radius:20px;padding:8px 18px;box-shadow:0 2px 10px rgba(0,0,0,.15);text-align:center;font-size:22px;font-weight:900;color:#3A2418;opacity:0;transition:opacity .6s;pointer-events:none}
+
+/* Yılbaşı teması "Lacivert Fener Gecesi" (19.12, Gürhan seçti; 15 Ocak'ta kendiliğinden kalkar). Işık: sabit sıcak, çok yavaş (7 sn) %80-100 nefes, sırayla; sakin ekranda tamamen durağan. */
+html.yil,body.yil{background:#14213d}body.yil{min-height:100vh;background:linear-gradient(180deg,#14213d 0,#2b3d66 600px,#33477a 100%)}
+body.yil #homescr{position:relative;z-index:1}
+body.yil .hbar h1{color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+body.yil .ib{background:#f3ead8;color:#14213d}
+body.yil .hsahne{position:relative;overflow:hidden;background:linear-gradient(180deg,#1d2c50,#2b3d66);padding:44px 12px 22px;border:2px solid #e8c46a33}
+body.yil .hsahne>*{position:relative;z-index:2}
+body.yil .hsahne .ysus{position:absolute;z-index:1;inset:0;pointer-events:none}
+body.yil .hsahne .ysus svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+body.yil .hbub{background:#f3ead8;color:#14213d}
+body.yil .hpets>span{position:relative;display:inline-block;margin-left:-14px}body.yil .hpets>span:first-child{margin-left:0}
+body.yil .hpets>span>svg,body.yil .hpets>span>img{margin-left:0}
+body.yil .hpets .kos{position:absolute;pointer-events:none;width:auto;height:auto;border:0;background:none;border-radius:0}
+.yfen{animation:yfen 7s ease-in-out infinite}
+@keyframes yfen{0%,100%{opacity:1}50%{opacity:.8}}
+body.calm .yfen{animation:none}
+body.yil .acc,body.yil .menu{background:#fbf6ec;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+body.yil .ar{background:#fbf6ec;border-top-color:#eadfca}
+body.yil .ar .ch{color:#c8483a}
+body.yil .ar.op{background:#c8483a;color:#fff}body.yil .ar.op .k{color:#ffe1d6}
+body.yil .ap{background:#fffaf1}
+body.yil .codebox{border-color:#c8483a}body.yil .codebox:focus-within{box-shadow:0 0 0 4px #e8c46a88}
+body.yil .btn.big.hgo{background:#c8483a;color:#fff;border:3px solid #e8c46a;box-shadow:0 6px 0 #8e2f25}
+body.yil .btn.big.hgo:disabled{background:#56658c;border-color:#56658c;box-shadow:none;color:#f3ead8}
+body.yil #homescr>.note{color:#f3ead8}
+body.yil .tile{background:#fbf6ec}
+body.yil .tl-ded{background:#3b4f8a;color:#fff}body.yil .tl-mad{background:#e8c46a;color:#14213d}body.yil .tl-kam{background:#c8483a;color:#fff}body.yil .tl-ara{background:#2f5d50;color:#fff}
+#yilkar{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#yilkar i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.55;animation:ykar linear infinite}
+@keyframes ykar{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(18px,105vh,0)}}
+body.calm #yilkar{display:none}
 </style>
 </head>
 <body>
@@ -1068,7 +1100,7 @@ function renderStart(){stopTimer();if(typeof sesDur==='function'&&typeof TK!=='u
   '<div class="mycode"><span>Senin kodun · arkadaşına söyle</span><b>'+esc(fullCode())+'</b></div><div class="row" style="margin-top:8px"><button class="btn sm" id="dice">🎲 Yeni kod</button></div>'+(isTest()?'<div class="note">🧪 Test kodu: sınır yok, kayıt tutulmaz.</div>':'');
  const betBody='<div class="row">'+BETS.map(b=>'<button class="btn sm '+(S.bet===b?'on':'')+'" data-bet="'+esc(b)+'">'+b+'</button>').join('')+'<button class="btn sm" id="betroll">🎲 Başka iddialar</button></div><input class="txt" id="betx" maxlength="80" placeholder="Ya da kendiniz yazın…" value="'+(BETS.includes(S.bet)?'':esc(S.bet))+'" style="margin-top:10px;max-width:100%;font-size:18px">';
  app.innerHTML='<div id="homescr"><div class="hbar"><button class="ib" id="help" aria-label="Nasıl oynanır">?</button><h1>Bulmaca Düellosu</h1><button class="ib" id="gear" aria-label="Ayarlar">⚙️</button></div>'+
-  '<div class="hsahne"><div class="hpets">'+avDokuz()+avMirmir()+avTurbo()+'</div><div class="hbub">'+bub+'</div></div>'+
+  '<div class="hsahne">'+(yilOn()?yilSus():'')+'<div class="hpets">'+(yilOn()?yilPets():avDokuz()+avMirmir()+avTurbo())+'</div><div class="hbub">'+bub+'</div></div>'+
   '<div class="acc">'+homeRow('who','Oyuncu',w?'<span class="mini">'+PL[w].av()+'</span>'+esc(PL[w].name):'Kim oynuyor? Seç',whoBody)+
   (w?homeRow('with','Kiminle',withV,withBody)+homeRow('game','Oyun',homeGameLabel(),gameBody)+(S.with.length?homeRow('bet','İddia',esc(S.bet),betBody):''):'')+'</div>'+
   (famPending()?'<div class="warn" style="font-size:17px">👨‍👩‍👦 Ailecek 5 hak için bir büyük şifreyi girsin. Girmezsen oyun senin normal hakkından düşer. <button class="btn" id="famok" style="font-size:15px;padding:6px 10px">🔓 Büyük onayı</button></div>':'')+
@@ -1169,6 +1201,29 @@ function kartopuBaslat(zorla){if(document.getElementById('kartopu'))return;const
   clearTimeout(o.__idle);o.__idle=setTimeout(()=>kapat(2500),4000);M.T.push(o.__idle);if(Date.now()-son>250){son=Date.now();if(ktKapsama(cv)<0.06)kapat(600);}if(e.cancelable)e.preventDefault();};
  o.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)return;sil(e);});o.addEventListener('pointerdown',sil);o.addEventListener('pointerup',()=>{if(dok&&!bitti&&ktKapsama(cv)<0.06)kapat(600);});o.addEventListener('touchmove',sil,{passive:false});
  M.later(()=>{if(!bitti)kapat(1500);},30000);}
+/* ---------- Yılbaşı teması "Lacivert Fener Gecesi": 1 Aralık - 14 Ocak arası yalnız ana ekranda. ---------- */
+function yilOn(){const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<15);}
+function yilFener(x,y,s,gec){// kâğıt yıldız fener: altın çerçeve, krem-sıcak iç, sabit ışık
+ return '<g transform="translate('+x+' '+y+')"><line x1="0" y1="-'+(s+4)+'" x2="0" y2="-'+s+'" stroke="#e8c46a" stroke-width="1.5"/><g class="yfen" style="animation-delay:'+gec+'s"><circle r="'+(s*1.25)+'" fill="#ffd98a" opacity=".22"/><path d="'+yilYildiz(s)+'" fill="#ffe8a8" stroke="#e8c46a" stroke-width="1.6" stroke-linejoin="round"/><path d="'+yilYildiz(s*.45)+'" fill="#fff6d8"/></g></g>';}
+function yilYildiz(r){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.48:r;p+=(i?'L':'M')+(q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1);}return p+'Z';}
+function yilCam(x,h){const w=h*.62;return '<g transform="translate('+x+' 0)"><path d="M0 '+(-h)+'L'+(w/2)+' '+(-h*.42)+'L'+(w*.3)+' '+(-h*.42)+'L'+(w*.56)+' 0L'+(-w*.56)+' 0L'+(-w*.3)+' '+(-h*.42)+'L'+(-w/2)+' '+(-h*.42)+'Z" fill="#2f5d50"/><path d="M'+(-w*.3)+' '+(-h*.42)+'Q0 '+(-h*.34)+' '+(w*.3)+' '+(-h*.48)+'" stroke="#c8483a" stroke-width="2.4" fill="none"/><rect x="-2.5" y="0" width="5" height="5" fill="#5a3b2a"/></g>';}
+function yilSus(){// sahne: üstte fener ipi, altta kar zemini ve çam ağaçları; her süs genişliğe göre yüzdeyle yerleşir (iPad'de de yayılır)
+ const ip='<path d="M-5 10 Q100 34 200 14 T405 12" stroke="#e8c46a" stroke-width="1.6" fill="none" opacity=".8"/>';
+ const zem='<path d="M-5 150 L-5 136 Q100 124 200 134 T405 130 L405 150Z" fill="#e9eef5"/>';
+ const F=[[10,8,9,0],[30,12,11,1.4],[50,5,9,2.8],[71,9,11,4.2],[91,5,9,5.6]].map(a=>'<svg viewBox="-16 -18 32 34" style="left:calc('+a[0]+'% - 16px);top:'+a[1]+'px;width:32px;height:34px">'+yilFener(0,0,a[2],a[3])+'</svg>').join('');
+ const C=[[4,34],[95,40],[87,26]].map(a=>'<svg viewBox="-16 -42 32 48" style="left:calc('+a[0]+'% - 16px);top:auto;bottom:6px;width:32px;height:48px">'+yilCam(0,a[1])+'</svg>').join('');
+ return '<div class="ysus" aria-hidden="true"><svg viewBox="0 0 400 150" preserveAspectRatio="none">'+ip+zem+'</svg>'+C+F+'</div>';}
+function yilKostum(t){// Dokuz kırmızı atkı, Mırmır örgü bere, Mastra Bot kulaklarında küçük fenerler (58 px yuvarlak resmin üstüne)
+ if(t==='dokuz')return '<svg class="kos" viewBox="0 0 58 58" style="left:0;top:0;width:58px;height:58px"><path d="M10 44 Q29 54 48 44 L46 50 Q29 59 12 50Z" fill="#c8483a"/><path d="M38 47 l5 0 l2 10 l-6 0Z" fill="#a83a2e"/><path d="M14 47 Q29 54 44 47" stroke="#f3ead8" stroke-width="1.4" fill="none" stroke-dasharray="3 3"/></svg>';
+ if(t==='mirmir')return '<svg class="kos" viewBox="0 0 58 40" style="left:-1px;top:-14px;width:60px;height:40px"><path d="M9 26 Q29 2 49 26Z" fill="#c8483a"/><rect x="8" y="22" width="42" height="7" rx="3.5" fill="#f3ead8"/><path d="M14 23 l4 -6 M22 21 l2 -8 M30 20 l0 -8 M38 21 l-2 -8 M45 23 l-4 -6" stroke="#a83a2e" stroke-width="1.5"/><circle cx="29" cy="5" r="5" fill="#f3ead8"/></svg>';
+ if(t==='mastra')return '<svg class="kos" viewBox="0 0 70 24" style="left:-6px;top:-12px;width:70px;height:24px">'+[12,58].map(x=>'<g transform="translate('+x+' 13)"><g class="yfen" style="animation-delay:'+(x>30?3.5:0)+'s"><circle r="7" fill="#ffd98a" opacity=".25"/><path d="'+yilYildiz(5.5)+'" fill="#ffe8a8" stroke="#e8c46a" stroke-width="1.2"/></g></g>').join('')+'</svg>';
+ return '';}
+function yilPets(){return '<span>'+avDokuz()+yilKostum('dokuz')+'</span><span>'+avMirmir()+yilKostum('mirmir')+'</span><span>'+avTurbo()+yilKostum('mastra')+'</span>';}
+function yilKar(on){let k=document.getElementById('yilkar');if(!on){if(k)k.remove();return;}if(k)return;k=document.createElement('div');k.id='yilkar';k.setAttribute('aria-hidden','true');
+ let h='';for(let i=0;i<16;i++){const s=3+((i*7)%4),x=(i*61+13)%100,du=16+((i*11)%10),de=-((i*37)%du);h+='<i style="left:'+x+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+du+'s;animation-delay:'+de+'s"></i>';}
+ k.innerHTML=h;document.body.insertBefore(k,document.body.firstChild);}
+function yilGuncelle(){const ev=!!document.getElementById('homescr')&&yilOn();document.body.classList.toggle('yil',ev);document.documentElement.classList.toggle('yil',ev);yilKar(ev);}
+try{new MutationObserver(yilGuncelle).observe(app,{childList:true});}catch(e){}
 function homeAddFocus(keep){const p=document.getElementById('pn');if(!p)return;try{p.closest('.card').scrollIntoView({block:'center'});}catch(e){}if(!keep)try{p.focus({preventScroll:true});}catch(e){}}
 function homeTop(t,back){return '<div class="hbar"><button class="ib" id="'+(back||'hback')+'" aria-label="Geri">⬅</button><h1>'+t+'</h1><span style="width:48px"></span></div>';}
 function renderHazir(){stopTimer();window.scrollTo(0,0);const w=S.who,dt=dailyTask(),fam=isFam();
