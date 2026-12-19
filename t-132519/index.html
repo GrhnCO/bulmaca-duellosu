@@ -569,9 +569,9 @@ function gPenalty(R,lv){const n=[4,5,6,7][lv],D=lv===3?1.6:2.0,L0=0.5;const id='
  const T=L0+n*D+0.3;const P=t=>(Math.min(T,Math.max(0,t))/T*100).toFixed(2)+'%';
  const BS={l:[71,80],c:[160,96],r:[249,80]},BG={l:[70,38],c:[160,34],r:[250,38]};const KS={l:'translate(-34px,4px) rotate(-14deg)',c:'translate(0,8px)',r:'translate(34px,4px) rotate(14deg)'},KG={l:'translate(-58px,6px) rotate(-16deg)',c:'translate(0,-4px)',r:'translate(58px,6px) rotate(16deg)'};
  let kb='0%{transform:translate(0,0) scale(1);opacity:1}',kk='0%{transform:none}';const lab=[];
- sh.forEach((x,i)=>{const t0=L0+i*D,tg=(x.g?BG:BS)[x.d],b=[tg[0]-160,tg[1]-212],end=b;const KT=x.g?KG:KS;
-  kb+=P(t0)+'{transform:translate(0,0) scale(1);opacity:1}'+P(t0+0.12*D)+'{transform:translate(0,0) scale(1);opacity:1}'+P(t0+0.45*D)+'{transform:translate('+b[0]+'px,'+b[1]+'px) scale(.7);opacity:1}'+P(t0+0.62*D)+'{transform:translate('+end[0]+'px,'+end[1]+'px) scale(.7);opacity:1}'+P(t0+0.84*D)+'{transform:translate('+end[0]+'px,'+end[1]+'px) scale(.7);opacity:0}'+P(t0+0.95*D)+'{transform:translate(0,0) scale(1);opacity:0}';
-  kk+=P(t0+0.15*D)+'{transform:none}'+P(t0+0.42*D)+'{transform:'+KT[x.kd]+'}'+P(t0+0.84*D)+'{transform:'+KT[x.kd]+'}'+P(t0+0.96*D)+'{transform:none}';
+ sh.forEach((x,i)=>{const t0=L0+i*D,tg=(x.g?BG:BS)[x.d],b=[tg[0]-160,tg[1]-212],end=b;const KT=x.g?KG:KS;const op=(!x.g&&x.kd==='c')?0:1;
+  kb+=P(t0)+'{transform:translate(0,0) scale(1);opacity:'+op+'}'+P(t0+0.12*D)+'{transform:translate(0,0) scale(1);opacity:'+op+'}'+P(t0+0.45*D)+'{transform:translate('+b[0]+'px,'+b[1]+'px) scale(.7);opacity:'+op+'}'+P(t0+0.62*D)+'{transform:translate('+end[0]+'px,'+end[1]+'px) scale(.7);opacity:'+op+'}'+P(t0+0.84*D)+'{transform:translate('+end[0]+'px,'+end[1]+'px) scale(.7);opacity:0}'+P(t0+0.95*D)+'{transform:translate(0,0) scale(1);opacity:0}';
+  
   if(!x.g)lab.push('@keyframes '+id+'g'+i+'{0%{opacity:0}'+P(t0+0.43*D)+'{opacity:0}'+P(t0+0.46*D)+'{opacity:1}'+P(t0+0.84*D)+'{opacity:1}'+P(t0+0.87*D)+'{opacity:0}100%{opacity:0}}');
   lab.push('@keyframes '+id+'l'+i+'{0%{opacity:0}'+P(t0+0.44*D)+'{opacity:0}'+P(t0+0.54*D)+'{opacity:1}'+P(t0+0.80*D)+'{opacity:1}'+P(t0+0.90*D)+'{opacity:0}100%{opacity:0}}@keyframes '+id+'c'+i+'{0%{opacity:0}'+P(t0-0.01)+'{opacity:0}'+P(t0)+'{opacity:1}'+P(t0+D-0.02)+'{opacity:1}'+P(t0+D)+'{opacity:0}100%{opacity:0}}');});
  kb+=P(T-0.2)+'{transform:translate(0,0);opacity:0}100%{transform:translate(0,0);opacity:0}';kk+='100%{transform:none}';
@@ -581,13 +581,13 @@ function gPenalty(R,lv){const n=[4,5,6,7][lv],D=lv===3?1.6:2.0,L0=0.5;const id='
  const st='<div style="position:relative;width:320px;height:250px;margin:0 auto;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(90deg,#7CC36B 0 40px,#6DB35C 40px 80px)"><style>@keyframes '+id+'b{'+kb+'}@keyframes '+id+'k{'+kk+'}'+lab.join('')+'</style>'+goal
   +'<div style="position:absolute;left:0;right:0;top:232px;text-align:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000">🧤 Kaleci: Tofita-san</div>'
   +'<div style="position:absolute;left:157px;top:226px;width:7px;height:7px;border-radius:50%;background:#fff"></div>'
-  +'<div style="position:absolute;left:105px;top:20px;width:110px;height:112px;transform-origin:50% 90%;'+an(id+'k')+'">'+keeperHTML()+'</div>'
+  +'<div class="pkk" style="position:absolute;left:82px;top:14px;width:156px;height:116px;transform-origin:50% 90%;'+an(id+'k')+'"><img src="anim/kaleci/kaleci_durus.png" alt="" style="display:block;width:156px;height:116px"></div>'
   +'<div style="position:absolute;left:146px;top:198px;font-size:28px;line-height:28px;'+an(id+'b')+'">⚽</div>'
   +sh.map((x,i)=>''+'<div style="position:absolute;left:0;right:0;top:136px;text-align:center;opacity:0;'+an(id+'l'+i)+'"><span style="display:inline-block;padding:4px 14px;border-radius:12px;font-size:22px;font-weight:900;color:#fff;background:'+(x.g?'#E65100':'#1E88E5')+'">'+(x.g?'GOL! ⚽':'KURTARDI! 🧤')+'</span></div>'
    +'<div style="position:absolute;left:8px;top:118px;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;opacity:0;'+an(id+'c'+i)+'">Atış '+(i+1)+'/'+n+'</div>').join('')+'</div>';
  const pool=[];for(let v=0;v<=n;v++)if(v!==ans&&Math.abs(v-ans)<=3)pool.push(v);const ds=R.shuffle(pool).slice(0,3);let v=n+1;while(ds.length<3)ds.push(v++);
  const op=k=>'<div style="font-size:44px;font-weight:900">'+k+'</div>';
- const q=choiceQ(R,'penalty',st,op(ans),ds.map(op));q.peek=Math.round(T*1000)+300;q.wt='İzle ve say! 👀';q.ask=ask;
+ const q=choiceQ(R,'penalty',st,op(ans),ds.map(op));q.peek=Math.round(T*1000)+300;q.wt='İzle ve say! 👀';q.ask=ask;q.pk={L0,D,s:sh.map(x=>x.g?(x.kd==='c'?(x.d==='l'?'sol_kacirdi':'sag_kacirdi'):(x.kd==='l'?'sol_bos_dalis':'sag_bos_dalis')):(x.kd==='l'?'sol_kurtaris':x.kd==='r'?'sag_kurtaris':'orta_kurtaris'))};
  q.pr=lv===0?(kd==='goal'?'Penaltıları izle! Kaç GOL olacak? Say!':'Penaltıları izle! Kaleci Tofita-san kaç top KURTARACAK? Say!'):'Penaltıları izle ve aklında tut! Soru, atışlar bitince gelecek.';
  return W_(q,'Soru: '+ask+' Atışlar: '+sh.map((x,i)=>(i+1)+') '+DS[x.d]+' '+(x.g?'gol':'kurtarış')).join(', ')+'. Cevap: '+ans+'. İpucu: her atışta topun nereye gittiğine ve gol mü kurtarış mı olduğuna bak, parmağınla say.');}
 
@@ -864,6 +864,13 @@ let G=null,timer=null;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=0.95;speechSynthesis.speak(u);}catch(e){}}
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}if(G&&G.memT){clearTimeout(G.memT);G.memT=null;}}
+/* kaleci klipleri: her atışta yeni blob adresi = animasyon baştan oynar */
+const PKB={};function pkYukle(P){const k=P.D<1.8?'d16':'d20';const C=PKB[k]||(PKB[k]={});P.s.forEach(n=>{if(!n||C[n])return;const o={b:null};C[n]=o;fetch('anim/kaleci/'+k+'/kaleci_'+n+'.webp').then(r=>r.ok?r.blob():null).then(b=>{o.b=b;}).catch(()=>{});});return C;}
+function pkOyna(q){const box=app.querySelector('.pkk');if(!box||!q.pk)return;const P=q.pk,C=pkYukle(P);let url=null;
+ const koy=src=>{const im=document.createElement('img');im.alt='';im.style.cssText='display:block;width:156px;height:116px';im.src=src;box.replaceChildren(im);};
+ P.s.forEach((n,i)=>{if(!n)return;const t0=P.L0+i*P.D;
+  setTimeout(()=>{if(G.qs[G.i]!==q||!box.isConnected)return;const o=C[n];if(!o||!o.b)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(o.b);box.dataset.klip=n;koy(url);},Math.round((t0+0.10*P.D)*1000));
+  setTimeout(()=>{if(!box.isConnected){if(url){URL.revokeObjectURL(url);url=null;}return;}box.dataset.klip='durus';koy('anim/kaleci/kaleci_durus.png');if(url){const u=url;url=null;setTimeout(()=>URL.revokeObjectURL(u),100);}},Math.round((t0+P.D)*1000));});}
 
 function countHTML(){const C=lsGet('bd_count',{});const ks=['ali','baba','anne'].filter(k=>C[k]&&C[k].t);if(!ks.length)return '';
  const now=new Date();const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();const wk=[...Array(7)].map((_,i)=>dk(new Date(now.getTime()-i*864e5)));
@@ -1046,6 +1053,7 @@ function renderQ(){stopTimer();document.body.classList.toggle('kid',!!(S.who&&is
  else body=`<div class="cnt" id="mc"></div><div class="mem" style="grid-template-columns:repeat(${q.g},72px)">${Array.from({length:q.g*q.g},(_,i)=>`<button class="mcell" data-m="${i}"></button>`).join('')}</div><div style="text-align:center;margin-top:16px"><button class="btn green" id="ok" style="display:none" disabled>Tamam ✔</button></div>`;
  if(isKid(S.who)&&DED_TYPES.includes(q.type))body='<div class="dmeth">🔍 İşaret bul → 👣 Takip et → ✖ Ele</div>'+body;
  app.innerHTML=header(q)+body+`<div class="fbw" id="fbw" style="display:none"><span id="spkr"></span><div class="bub" id="fb"></div></div><div id="nx"></div>`;
+ for(let j=G.i;j<G.qs.length;j++)if(G.qs[j]&&G.qs[j].pk)pkYukle(G.qs[j].pk);if(q.pk)pkOyna(q);
  document.getElementById('quit').onclick=()=>{const b=document.getElementById('quit');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin? Kalan sorular boş sayılır. Tekrar bas';return;}stopTimer();G.quit=G.qs.length-G.i;while(G.i<G.qs.length){G.res.push({type:G.qs[G.i].type,ok:false,t:0,v:null,skip:true});G.i++;}renderEnd();};
 
  if(q.kind!=='memory'){app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));
