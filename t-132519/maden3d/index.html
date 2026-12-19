@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+<script>
+/* TEST SÜRÜMÜ: kayıtlar ayrı alanda (bdtest_ öneki). Gerçek oyunun kayıtlarına dokunmaz. */
+(function(){if(window.__BD_TEST)return;var P='bdtest_',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k=S.key,cl=S.clear,ld=Object.getOwnPropertyDescriptor(S,'length');
+ function L(t){return t===window.localStorage;}
+ function ks(t){var a=[],n=ld.get.call(t);for(var i=0;i<n;i++){var x=k.call(t,i);if(x&&x.indexOf(P)===0)a.push(x.slice(P.length));}return a;}
+ S.getItem=function(x){return L(this)?g.call(this,P+x):g.call(this,x);};
+ S.setItem=function(x,v){return L(this)?st.call(this,P+x,v):st.call(this,x,v);};
+ S.removeItem=function(x){return L(this)?r.call(this,P+x):r.call(this,x);};
+ S.key=function(i){if(!L(this))return k.call(this,i);var a=ks(this);return i<a.length?a[i]:null;};
+ S.clear=function(){if(!L(this))return cl.call(this);var t=this;ks(t).forEach(function(x){r.call(t,P+x);});};
+ Object.defineProperty(S,'length',{configurable:true,get:function(){return L(this)?ks(this).length:ld.get.call(this);}});
+ window.__BD_TEST=1;
+})();
+</script>
+<script>
+(function(){var H='2de3589dccfb8f530b30604e39708f335a0f44cab457d734852d2dcbcc2fcdc7',SALT='bd-test-2026';
+ function ok(){try{return localStorage.getItem('bd_testgiris')===H.slice(0,12);}catch(e){return false;}}
+ if(ok())return;
+ document.documentElement.style.visibility='hidden';
+ document.addEventListener('DOMContentLoaded',function(){
+  var d=document.createElement('div');d.id='tgate';d.style.cssText='position:fixed;inset:0;background:#FFF8F0;z-index:99999;display:flex;align-items:center;justify-content:center;visibility:visible;font-family:system-ui,sans-serif';
+  d.innerHTML='<div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:320px;box-shadow:0 2px 12px rgba(0,0,0,.1)"><div style="font-size:20px;font-weight:700;margin-bottom:6px">🧪 Test sürümü</div><div style="font-size:14px;color:#6D4C41;margin-bottom:12px">Ebeveyn şifresini yaz.</div><input id="tpw" type="password" inputmode="numeric" style="font-size:20px;padding:8px;width:160px;text-align:center;border:2px solid #ccc;border-radius:10px"><br><button id="tgo" style="margin-top:12px;font-size:17px;padding:8px 20px;border:0;border-radius:10px;background:#4527A0;color:#fff">Gir</button><div id="tmsg" style="color:#C62828;font-size:14px;margin-top:8px"></div></div>';
+  document.body.appendChild(d);
+  function dene(){var v=document.getElementById('tpw').value.trim();crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+v)).then(function(b){var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+   if(h===H){localStorage.setItem('bd_testgiris',H.slice(0,12));d.remove();document.documentElement.style.visibility='';}else document.getElementById('tmsg').textContent='Şifre yanlış.';});}
+  document.getElementById('tgo').onclick=dene;document.getElementById('tpw').onkeydown=function(e){if(e.key==='Enter')dene();};
+ });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3A2F28">
+<title>Büyük Kazı</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#BFD9E8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#cv{position:fixed;inset:0;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.kutu{white-space:nowrap;pointer-events:auto;background:rgba(40,32,28,.78);color:#FFF8E1;border-radius:14px;padding:6px 10px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sayac{display:grid;grid-template-columns:auto auto;gap:6px}
+.dugme{border:0;font:inherit;cursor:pointer;font-size:24px;padding:6px 12px}
+#asama{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:5;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 6px rgba(0,0,0,.35)}
+#asn{font-size:34px;font-weight:900;letter-spacing:.5px}
+.cubuk{width:220px;height:20px;background:rgba(40,32,28,.7);border-radius:10px;overflow:hidden;position:relative;margin:4px auto 0}
+.cubuk i{display:block;height:100%;width:0;background:#FFC93C;transition:width .6s}
+.cubuk b{position:absolute;inset:0;font-size:14px;line-height:20px;color:#fff}
+#yakit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5;pointer-events:none;display:flex;gap:8px;align-items:center}
+#yakit .cubuk{width:180px;margin:0}
+#yb{transition:width .4s}
+.dolu{background:rgba(190,110,20,.9)!important}
+#bal{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 64px);transform:translateX(-50%);background:#FFF8E1;color:#4E342E;font-weight:800;font-size:19px;padding:10px 16px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;transition:opacity .6s;pointer-events:none;z-index:6;max-width:88vw;text-align:center}
+#bal.acik{opacity:1}
+#ok{opacity:0;transition:opacity .8s;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 132px);white-space:nowrap;transform:translateX(-50%);font-size:20px;font-weight:800;color:#4E342E;background:#FFE082;border-radius:14px;padding:6px 12px;z-index:5;pointer-events:none}
+#yyk{position:fixed;inset:0;pointer-events:none;z-index:6}
+.yy{position:absolute;left:0;top:0;font-size:28px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.5);white-space:nowrap}
+#pn{position:fixed;inset:0;background:rgba(40,30,25,.45);display:none;align-items:center;justify-content:center;z-index:20}
+#pi{background:#FFF8EC;color:#4E342E;border-radius:22px;padding:20px 22px;max-width:420px;width:86vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.pb{font-size:24px;font-weight:900;margin:4px 0 8px}.pm{font-size:19px;margin:6px 0}
+.ps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ps button{font:inherit;font-size:19px;font-weight:800;border:0;border-radius:14px;padding:10px 18px;background:#D7CCC8;color:#3E2723}
+.ps button.yesil{background:#43A047;color:#fff}
+#hata{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#FFF8EC;color:#4E342E;font-size:20px;text-align:center;padding:20px;z-index:30}
+#yukl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#E9DCC8;color:#4E342E;font-size:22px;font-weight:800;z-index:25}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+ <button class="kutu dugme" id="ev" title="Madene dön">🏠</button>
+ <div class="sayac">
+  <div class="kutu">🪙 <span id="al">0</span></div><div class="kutu">💎 <span id="ts">0</span></div>
+  <div class="kutu">🌟 <span id="yz">0</span></div><div class="kutu">🪣 <span id="kp">0/8</span></div>
+ </div>
+</div>
+<div id="asama"><div id="asn">Aşama 1</div><div class="cubuk"><i id="asb"></i><b id="asy">%0</b></div></div>
+<div id="yakit"><div class="kutu" style="pointer-events:none">⛽ <span id="ys">0 sn</span></div><div class="cubuk"><i id="yb"></i></div></div>
+<div id="ok">⬇️ Sarı halkaya git, kamyona yükle</div>
+<div id="bal"></div>
+<div id="yyk"></div>
+<div id="pn"><div id="pi"></div></div>
+<div id="hata"><div>Bu cihazda 3B görüntü açılamadı.<br><br><a href="../madeni/">⛏️ Dedektif Madeni'ne dön</a></div></div>
+<div id="yukl">⛏️ Maden hazırlanıyor…</div>
+<script src="../ortak/yildiz.js"></script>
+<script src="oyun.js"></script>
+<script>document.getElementById('yukl').remove();</script>
+</body>
+</html>
