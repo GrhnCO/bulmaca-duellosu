@@ -20,6 +20,12 @@ const kat = () => (K.kat || {})[ALAN.id] || 0;
 const kap = () => 8 + 4 * DY.lv(K, 'kepce');
 const yukN = () => (K.yuk && K.yuk.n) || 0;
 if (!K.yuk) K.yuk = { a: 0, t: 0, n: 0 };
+/* araç seviyesi: bulmacada dikkatle kazanılan toplam yıldız (K.y yalnız artar) */
+const SEV_ESIK = [0, 25, 60, 120], SEV_AD = ['Çaylak', 'Usta', 'Şef', 'Efsane'];
+const SEV = (() => { const y = Number(K.y) || 0; let v = 1; SEV_ESIK.forEach((e, i) => { if (y >= e) v = i + 1; }); return v; })();
+let MOD = lsAl('bd_maden3d_mod', 'oto') === 'manuel' ? 'manuel' : 'oto';
+const C = { yu: 0, ya: 0, sol: 0, sag: 0, kir: 0, jx: 0, jy: 0, bom: 0, kol: 0, kep: 0, gov: 0 };
+let BAKIM = Math.max(0, Math.min(100, Number(lsAl('bd_maden3d_bakim', 100)) || 0));
 if (!K.kat) K.kat = {};
 
 /* ---------------- sahne ---------------- */
@@ -150,6 +156,13 @@ const MAT = {
   beyaz: M(0xF5F5F2, { roughness: 0.6 }),
 };
 const golge = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+/* seviyeye göre boya */
+const BOYA = [null, { g: 0xF2B51C, r: 0.55, m: 0.1, k: 0xC98A0C, y: '#2B2B2E' }, { g: 0xF7B500, r: 0.28, m: 0.25, k: 0x2B2B2E, y: '#2B2B2E' }, { g: 0xF07A1A, r: 0.3, m: 0.25, k: 0xF2F2EE, y: '#FFFFFF' }, { g: 0x1F3A6B, r: 0.25, m: 0.4, k: 0xE8B93A, y: '#E8B93A' }][SEV];
+MAT.sari.color.setHex(BOYA.g); MAT.sari.roughness = BOYA.r; MAT.sari.metalness = BOYA.m;
+MAT.sariKoyu.color.setHex(BOYA.k); if (SEV === 4) { MAT.sariKoyu.metalness = 1; MAT.sariKoyu.roughness = 0.3; }
+if (SEV >= 3) MAT.mavi.color.setHex(0xC7352B);
+const BOYA0 = MAT.sari.color.clone(), KIR_RENK = new THREE.Color(0x8C7B62);
+function bakimRenk() { MAT.sari.color.copy(BOYA0).lerp(KIR_RENK, (1 - BAKIM / 100) * 0.55); MAT.sari.roughness = BOYA.r + (1 - BAKIM / 100) * 0.4; }
 function kutu(w, h, d, mat, r = 0.06) { return golge(new THREE.Mesh(r > 0 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d), mat)); }
 function silindir(r1, r2, h, mat, seg = 20) { return golge(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat)); }
 function kure(r, mat, ws = 20, hs = 14) { return golge(new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs), mat)); }
@@ -270,9 +283,10 @@ function yaziDoku(metin, w, h, renk, zemin, boyut) {
 function ekskavatorYap() {
   const e = new THREE.Group();
   /* paletler */
-  const paletMat = new THREE.MeshStandardMaterial({ map: paletDoku, roughness: 0.85 });
   e.userData.paletler = [];
   [-1, 1].forEach((s) => {
+    const pd = paletDoku.clone(); pd.needsUpdate = true;
+    const paletMat = new THREE.MeshStandardMaterial({ map: pd, roughness: 0.85 });
     const p = new THREE.Group(); p.position.x = s * 1.05; e.add(p);
     const bant = kutu(0.72, 0.78, 3.5, paletMat, 0.3); bant.position.y = 0.42; p.add(bant);
     e.userData.paletler.push(bant.material);
@@ -287,10 +301,10 @@ function ekskavatorYap() {
   for (let i = 0; i < 5; i++) { const iz = kutu(0.85, 0.03, 0.08, MAT.siyah, 0); iz.position.set(0.62, 1.4, 0.15 + i * 0.22); ust.add(iz); }
   const egzoz = silindir(0.07, 0.07, 0.6, MAT.krom, 12); egzoz.position.set(0.95, 1.55, 0.05); ust.add(egzoz);
   /* karşı ağırlık, uyarı şeridi */
-  const serit = doku(256, 64, (g, w, h) => { g.fillStyle = '#F2B51C'; g.fillRect(0, 0, w, h); g.fillStyle = '#2B2B2E'; for (let x = -64; x < w; x += 40) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 20, h); g.lineTo(x + 52, 0); g.lineTo(x + 32, 0); g.fill(); } });
+  const serit = doku(256, 64, (g, w, h) => { g.fillStyle = '#' + BOYA.g.toString(16).padStart(6, '0'); g.fillRect(0, 0, w, h); g.fillStyle = '#2B2B2E'; for (let x = -64; x < w; x += 40) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 20, h); g.lineTo(x + 52, 0); g.lineTo(x + 32, 0); g.fill(); } });
   const agirlik = kutu(2.35, 0.75, 0.55, [MAT.sari, MAT.sari, MAT.sari, MAT.sari, new THREE.MeshStandardMaterial({ map: serit, roughness: 0.5 }), MAT.sari], 0); agirlik.position.set(0, 0.6, 1.6); ust.add(agirlik);
   /* yan yazı: marka Tofita-san */
-  const yazi = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.32), new THREE.MeshStandardMaterial({ map: yaziDoku('Tofita-san', 512, 110, '#2B2B2E', null, 78), transparent: true, roughness: 0.5 }));
+  const yazi = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.32), new THREE.MeshStandardMaterial({ map: yaziDoku('Tofita-san', 512, 110, BOYA.y, null, 78), transparent: true, roughness: 0.5 }));
   yazi.rotation.y = Math.PI / 2; yazi.position.set(1.185, 0.62, 0.55); ust.add(yazi);
   const yazi2 = yazi.clone(); yazi2.rotation.y = -Math.PI / 2; yazi2.position.x = -1.185; ust.add(yazi2);
   /* kabin: çerçeve + cam, içinde Tofita-san */
@@ -323,7 +337,21 @@ function ekskavatorYap() {
   const kArka = kutu(0.78, 0.62, 0.08, MAT.gri, 0.03); kArka.position.set(0, -0.04, 0.02); kepce.add(kArka);
   [-1, 1].forEach((s) => { const y = kutu(0.06, 0.62, 0.62, MAT.sariKoyu, 0.02); y.position.set(s * 0.39, -0.06, -0.25); kepce.add(y); });
   for (let i = 0; i < 5; i++) { const d = golge(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), MAT.celik)); d.rotation.x = -Math.PI / 2; d.position.set(-0.3 + i * 0.15, -0.32, -0.62); kepce.add(d); }
-  e.userData.kol = { bomPivot, kolPivot, kepPivot };
+  const uc = new THREE.Object3D(); uc.position.set(0, -0.32, -0.7); kepce.add(uc);
+  e.userData.kol = { bomPivot, kolPivot, kepPivot, uc };
+  /* seviye parçaları */
+  if (SEV >= 2) {
+    [-1, 1].forEach((s) => { const b = kutu(0.03, 0.12, 2.2, MAT.sariKoyu, 0.01); b.position.set(s * 1.18, 0.38, 0.25); ust.add(b); });
+    [-0.6, 0.6].forEach((x) => { const sap = kutu(0.04, 0.04, 0.3, MAT.siyah, 0.01); sap.position.set(x * 0.95, 1.2, -0.62); kabin.add(sap); const ay = kutu(0.04, 0.2, 0.14, MAT.krom, 0.02); ay.position.set(x * 1.05, 1.2, -0.75); kabin.add(ay); });
+    const lm = M(0xFFF4D6, { roughness: 0.2 });
+    [-0.3, 0.3].forEach((x) => { const l = kutu(0.18, 0.1, 0.08, MAT.siyah, 0.02); l.position.set(x, 1.5, -0.55); kabin.add(l); const c = kutu(0.14, 0.07, 0.02, lm, 0.01); c.position.set(x, 1.5, -0.6); kabin.add(c); });
+  }
+  if (SEV >= 3) {
+    const eg2 = silindir(0.07, 0.07, 0.6, MAT.krom, 12); eg2.position.set(0.75, 1.55, 0.05); ust.add(eg2);
+    const tepe = kure(0.12, M(0xF58A1F, { roughness: 0.25 }), 14, 8); tepe.position.set(0.3, 1.5, 0.3); tepe.scale.y = 0.8; kabin.add(tepe);
+    kepce.scale.setScalar(1.15);
+  }
+  if (SEV >= 4) kepce.traverse((o) => { if (o.geometry && o.geometry.type === 'ConeGeometry') o.material = MAT.altin; });
   return e;
 }
 
@@ -409,6 +437,39 @@ let tabela = tabelaYap(); tabela.position.set(-7.6, 0, 6.2); tabela.rotation.y =
 });
 [[8.5, 5.5], [9.3, 6.4], [8.8, 6.2, 1]].forEach(([x, z, ust]) => { const s = kutu(0.9, 0.9, 0.9, MAT.tahta, 0.05); s.position.set(x, ust ? 1.35 : 0.45, z); s.rotation.y = 0.3; sahne.add(s); });
 
+/* seviyeye göre maden süsü (ışıklar yanıp sönmez, hepsi durağan) */
+(() => {
+  if (SEV >= 2) {
+    const bez = [0xE53935, 0x1E88E5, 0xFDD835, 0x43A047];
+    [[-12.2, -3.2], [12.2, -3.2], [-12.2, -20], [12.2, -20]].forEach(([x, z], i) => {
+      const d = silindir(0.06, 0.06, 3.4, MAT.gri, 8); d.position.set(x, 1.7, z); sahne.add(d);
+      const b = golge(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.7), M(bez[i % 4], { side: THREE.DoubleSide, roughness: 0.9 }))); b.position.set(x + (x < 0 ? 0.58 : -0.58), 3.0, z); sahne.add(b);
+    });
+  }
+  if (SEV >= 3) {
+    const yap = M(0x4C8C3A, { roughness: 0.9 }), gov = M(0x6B4A2E, { roughness: 0.9 });
+    const R = rnd(9);
+    for (let i = 0; i < 14; i++) {
+      const sag = i % 2 ? 1 : -1, x = sag * (17.5 + R() * 4), z = -28 + i * 3 + R();
+      const t = silindir(0.18, 0.24, 1.2, gov, 8); t.position.set(x, 0.6, z); sahne.add(t);
+      for (let k = 0; k < 3; k++) { const c = golge(new THREE.Mesh(new THREE.ConeGeometry(1.2 - k * 0.3, 1.4, 10), yap)); c.position.set(x, 1.5 + k * 0.7, z); sahne.add(c); }
+    }
+    const kul = new THREE.Group(); kul.position.set(10.5, 0, 3.5); kul.rotation.y = -0.4; sahne.add(kul);
+    const du = kutu(3.2, 2.2, 2.4, M(0xE9E2D0, { roughness: 0.8 }), 0.05); du.position.y = 1.1; kul.add(du);
+    const ca = kutu(3.6, 0.25, 2.8, M(0x2F6DB5, { roughness: 0.6 }), 0.05); ca.position.y = 2.3; kul.add(ca);
+    const kap_ = kutu(0.7, 1.4, 0.05, MAT.tahta, 0.02); kap_.position.set(-0.6, 0.7, 1.22); kul.add(kap_);
+    const pen = kutu(0.9, 0.6, 0.05, M(0x9FC9E6, { roughness: 0.1 }), 0.02); pen.position.set(0.7, 1.3, 1.22); kul.add(pen);
+    const lv = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshStandardMaterial({ map: yaziDoku('Tofita-san Maden', 512, 106, '#2F6DB5', '#FFFFFF', 64) }));
+    lv.position.set(0, 1.95, 1.23); kul.add(lv);
+  }
+  if (SEV >= 4) {
+    gunes.color.setHex(0xFFE2B8); sahne.environmentIntensity = 0.45;
+    [-9, -3, 3, 9].forEach((x) => {
+      const d = silindir(0.07, 0.09, 2.2, MAT.siyah, 8); d.position.set(x, 1.1, 9.6); sahne.add(d);
+      const k = golge(new THREE.Mesh(ganGeo.t, MAT.mor)); k.scale.set(1.2, 2.2, 1.2); k.position.set(x, 2.5, 9.6); sahne.add(k);
+    });
+  }
+})();
 /* ---------------- bloklar ---------------- */
 let bloklar = [];
 const blokGeo = new RoundedBoxGeometry(HUC * 0.98, 1.7, HUC * 0.98, 2, 0.12);
@@ -446,7 +507,7 @@ function alanKur(yukselt) {
 
 /* ---------------- oyun durumu ---------------- */
 const ex = ekskavatorYap(); sahne.add(ex);
-const O = { x: 0, z: 3, a: 0, hedef: null, hiz: 0, kaz: 0, kazBlok: null, faz: 0, parca: [], gan: [], toz: [], ucan: [], yazi: [], kayit: 0, dur: false, bitti: false, satis: null, kamyonT: 0, toplam: 1, el: 0 };
+const O = { x: 0, z: 3, a: 0, hedef: null, hiz: 0, kaz: 0, kazBlok: null, faz: 0, parca: [], gan: [], toz: [], ucan: [], yazi: [], kayit: 0, dur: false, bitti: false, satis: null, kamyonT: 0, toplam: 1, el: 0, gov: 0, vurT: 0, hpB: null };
 ex.position.set(O.x, 0, O.z);
 alanKur(false);
 
@@ -476,26 +537,55 @@ function yuzenYazi(dunya, metin, renk) {
   O.yazi.push({ d, p: dunya.clone(), t: 0 });
 }
 
-/* ---------------- dokunma ---------------- */
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-let basili = false;
-function dokun(ev) {
-  if (O.dur) return;
-  const r = kanvas.getBoundingClientRect();
-  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(ndc, kamera);
-  const v = new THREE.Vector3();
-  const hit = ray.intersectObjects(bloklar.map((b) => b.m), false)[0];
-  if (hit) { const b = bloklar.find((x) => x.m === hit.object); O.hedef = { x: b.x, z: b.z, blok: b }; }
-  else if (ray.ray.intersectPlane(duz, v)) O.hedef = { x: v.x, z: v.z };
-  if (O.hedef) { isaret.position.set(O.hedef.x, 0.05, O.hedef.z); isaret.visible = !O.hedef.blok; }
+const isaret = new THREE.Object3D();
+/* ---------------- kumanda ---------------- */
+const MOD_AD = { oto: '🎮 Otomatik', manuel: '🕹️ Manuel' };
+function kumandaKur() {
+  Object.keys(C).forEach((x) => { C[x] = 0; });
+  const k = $('kum');
+  if (MOD === 'oto') {
+    k.innerHTML = '<div class="ks dpad"><button data-c="yu" data-v="1" class="u">▲</button><button data-c="sol" data-v="1" class="l">◀</button><button data-c="sag" data-v="1" class="r">▶</button><button data-c="ya" data-v="1" class="d">▼</button></div>' +
+      '<div class="kr"><button data-c="kir" data-v="1" class="kir">⛏️<b>KIR</b></button></div>';
+  } else {
+    const T = [['bom', 1, 'Bom', '⬆'], ['bom', -1, 'Bom', '⬇'], ['kol', -1, 'Kol', 'içeri'], ['kol', 1, 'Kol', 'dışarı'], ['kep', -1, 'Kepçe', 'kaz'], ['kep', 1, 'Kepçe', 'aç'], ['gov', 1, 'Dön', '⟲'], ['gov', -1, 'Dön', '⟳']];
+    k.innerHTML = '<div class="ks"><div id="joy" class="joy"><div id="joyb"></div><span class="j1">ileri</span><span class="j2">geri</span></div></div>' +
+      '<div class="kr tus4">' + T.map(([c, v, a, b]) => '<button data-c="' + c + '" data-v="' + v + '" class="t-' + c + '"><i>' + a + '</i>' + b + '</button>').join('') + '</div>';
+    const j = $('joy'), jb = $('joyb'); let pid = null;
+    const tasi = (e) => { const r = j.getBoundingClientRect(), R = r.width / 2; let dx = (e.clientX - r.left - R) / (R * 0.75), dy = (e.clientY - r.top - R) / (R * 0.75); const u = Math.hypot(dx, dy); if (u > 1) { dx /= u; dy /= u; } C.jx = dx; C.jy = dy; jb.style.transform = 'translate(' + dx * R * 0.6 + 'px,' + dy * R * 0.6 + 'px)'; };
+    j.addEventListener('pointerdown', (e) => { pid = e.pointerId; j.setPointerCapture(pid); tasi(e); e.preventDefault(); });
+    j.addEventListener('pointermove', (e) => { if (e.pointerId === pid) tasi(e); });
+    const birak = (e) => { if (e.pointerId !== pid) return; pid = null; C.jx = 0; C.jy = 0; jb.style.transform = ''; };
+    j.addEventListener('pointerup', birak); j.addEventListener('pointercancel', birak); j.addEventListener('lostpointercapture', birak);
+  }
+  k.querySelectorAll('button[data-c]').forEach((b) => {
+    const c = b.dataset.c, v = Number(b.dataset.v);
+    b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); C[c] = v; b.classList.add('bas'); e.preventDefault(); });
+    const bit = () => { if (C[c] === v) C[c] = 0; b.classList.remove('bas'); };
+    b.addEventListener('pointerup', bit); b.addEventListener('pointercancel', bit); b.addEventListener('lostpointercapture', bit);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  $('mod').textContent = MOD_AD[MOD];
 }
-kanvas.addEventListener('pointerdown', (e) => { basili = true; dokun(e); });
-kanvas.addEventListener('pointermove', (e) => { if (basili) dokun(e); });
-window.addEventListener('pointerup', () => { basili = false; });
-const isaret = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.6 }));
-isaret.rotation.x = -Math.PI / 2; isaret.visible = false; sahne.add(isaret);
-
+function modDegis() { MOD = MOD === 'oto' ? 'manuel' : 'oto'; lsYaz('bd_maden3d_mod', MOD); kumandaKur(); balon(MOD === 'oto' ? '🎮 Otomatik: yön tuşlarıyla sür, KIR tuşuna basılı tut.' : '🕹️ Manuel: soldaki kolla sür, sağdaki tuşlarla bom, kol ve kepçeyi oynat.', 4); }
+const TUS = { ArrowUp: ['yu', 1, 'jy', -1], ArrowDown: ['ya', 1, 'jy', 1], ArrowLeft: ['sol', 1, 'jx', -1], ArrowRight: ['sag', 1, 'jx', 1], ' ': ['kir', 1], w: [0, 0, 'bom', 1], s: [0, 0, 'bom', -1], q: [0, 0, 'kol', -1], e: [0, 0, 'kol', 1], z: [0, 0, 'kep', -1], x: [0, 0, 'kep', 1], a: [0, 0, 'gov', 1], d: [0, 0, 'gov', -1] };
+function tusla(e, bas) { const t = TUS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!t) return; e.preventDefault(); const [c, v] = MOD === 'oto' ? [t[0], t[1]] : [t[2], t[3]]; if (c) C[c] = bas ? v : 0; }
+window.addEventListener('keydown', (e) => tusla(e, true)); window.addEventListener('keyup', (e) => tusla(e, false));
+window.addEventListener('blur', () => Object.keys(C).forEach((x) => { C[x] = 0; }));
+function vur(b, guc, uc) {
+  b.hp -= guc; b.sars = 1;
+  if (uc) tozYap(uc.x, 1.7, uc.z, 2); else tozYap(b.x, 1.7, b.z + 0.6, 2);
+  O.hpB = { b, t: 1.6 };
+  const oran = b.hp / b.hp0;
+  if (b.hp <= 0) kir(b);
+  else b.m.material = blokMat[b.tur][oran < 0.4 ? 2 : oran < 0.75 ? 1 : 0];
+}
+function bakimYaz() { const b = $('bak'); b.textContent = '🔧 %' + Math.round(BAKIM); b.classList.toggle('dolu', BAKIM < 50); }
+function bakimYap() {
+  if (BAKIM >= 95) { balon('🔧 Ekskavatörün tertemiz!'); return; }
+  if (DY.yakit(K) < 10) { balon('🔧 Bakım için 10 sn yakıt lazım. Bulmacada 🌟 topla!', 4); return; }
+  DY.yakitHarca(K, 10); BAKIM = 100; lsYaz('bd_maden3d_bakim', BAKIM); kaydet(); bakimRenk(); bakimYaz();
+  balon('🔧 Bakım tamam! Yağlandı, yıkandı, pırıl pırıl. (10 sn yakıt)', 4); O.el = 2;
+}
 /* ---------------- yardımcılar ---------------- */
 const EX_R = 1.75;
 function carpis(nx, nz) {
@@ -541,6 +631,7 @@ const tozGeo = new THREE.SphereGeometry(0.35, 10, 8);
 const parcaGeo = new THREE.DodecahedronGeometry(0.22, 0);
 function kir(b) {
   const T = TUR[b.tur], d = ALAN.deger * (1 + 0.1 * kat());
+  BAKIM = Math.max(0, BAKIM - 1.5); lsYaz('bd_maden3d_bakim', Math.round(BAKIM * 10) / 10); bakimRenk(); bakimYaz();
   const renk = new THREE.Color(T.taban);
   const pm = new THREE.MeshStandardMaterial({ color: renk, roughness: 0.9 });
   for (let i = 0; i < 10; i++) {
@@ -600,7 +691,8 @@ function kameraAyarla(yumusak) {
   const hx = O.x * 0.75, hz = Math.min(6, O.z - 1.5);
   const h = new THREE.Vector3(hx, 0, hz);
   if (yumusak) kamHedef.lerp(h, 0.06); else kamHedef.copy(h);
-  kamera.position.set(kamHedef.x, 15.5 * f, kamHedef.z + 13 * f);
+  O.kamY = O.kamY == null ? (MOD === 'manuel' ? 11.5 : 15.5) : O.kamY + ((MOD === 'manuel' ? 11.5 : 15.5) - O.kamY) * 0.05; /* manuelde kol daha iyi görünsün diye daha yandan */
+  kamera.position.set(kamHedef.x, O.kamY * f, kamHedef.z + 13.5 * f);
   kamera.lookAt(kamHedef);
   gunes.position.set(kamHedef.x + 9, 24, kamHedef.z + 6); gunes.target.position.copy(kamHedef);
 }
@@ -614,66 +706,84 @@ function guncelle(dt, now) {
     else if (!O.bitti) { O.bitti = true; O.hedef = null; kaydet(); yakitBitti(); }
   }
   const dolu = yukN() >= kap();
-  let hareket = false;
-  /* sürüş */
-  if (O.hedef && yak > 0 && !O.satis) {
-    const dx = O.hedef.x - O.x, dz = O.hedef.z - O.z, uz = Math.hypot(dx, dz);
-    const durUz = O.hedef.blok ? 2.9 : 0.25;
-    if (O.hedef.blok && !bloklar.includes(O.hedef.blok)) { O.hedef = null; isaret.visible = false; }
-    else if (uz < durUz && !O.hedef.blok) { O.hedef = null; isaret.visible = false; }
-    else if (O.hedef.blok && uz < durUz) { /* bloğa yeterince yakın: yalnız ona dön */
-      const ha = Math.atan2(-dx, -dz); const fark = ((ha - O.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      O.a += Math.max(-2.4 * dt, Math.min(2.4 * dt, fark)); hareket = Math.abs(fark) > 0.02;
-    }
-    else {
-      const ha = Math.atan2(-dx, -dz);
-      let fark = ((ha - O.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      O.a += Math.max(-2.4 * dt, Math.min(2.4 * dt, fark));
-      const hiz = 4.2 + 0.5 * DY.lv(K, 'hiz');
-      const adim = Math.min(uz, hiz * dt * (Math.abs(fark) > 1.0 ? 0.25 : 1));
-      const ox = O.x, oz = O.z;
-      [O.x, O.z] = carpis(O.x - Math.sin(O.a) * adim, O.z - Math.cos(O.a) * adim);
-      const gercek = Math.hypot(O.x - ox, O.z - oz);
-      O.hiz = gercek / dt; hareket = gercek > 0.002 || Math.abs(fark) > 0.02;
-      /* takıldıysa (bloğa dayandı, ilerleyemiyor) hedefi bırak: boşuna yakıt harcamasın */
-      const yakinBlok = O.hedef.blok && uz < 3.9;
-      if (gercek < 0.004 && Math.abs(fark) < 0.05 && !yakinBlok) { O.takil = (O.takil || 0) + dt; if (O.takil > 0.4) { O.hedef = null; isaret.visible = false; O.takil = 0; hareket = false; } } else O.takil = 0;
-      if (yakinBlok && gercek < 0.004) hareket = Math.abs(fark) > 0.02;
-    }
-  } else O.hiz = 0;
-  /* kazma */
-  const b = yak > 0 && !O.satis ? ondekiBlok() : null;
-  O.kazBlok = b;
-  if (b) {
-    O.faz += dt / 1.0;
-    if (O.faz >= 1) {
-      O.faz -= 1;
-      const guc = 1 + 0.35 * DY.lv(K, 'guc');
-      b.hp -= guc; b.sars = 1;
-      tozYap(b.x, 1.7, b.z + 0.6, 2);
-      const oran = b.hp / b.hp0;
-      if (b.hp <= 0) kir(b);
-      else b.m.material = blokMat[b.tur][oran < 0.4 ? 2 : oran < 0.75 ? 1 : 0];
-    }
-  } else O.faz = Math.max(0, O.faz - dt * 2) % 1;
-  if (hareket || b) DY.yakitHarca(K, dt);
-  /* palet dokusu */
-  ex.userData.paletler.forEach((m) => { m.map.offset.y = (m.map.offset.y + O.hiz * dt * 0.25) % 1; });
-  ex.position.set(O.x, 0, O.z); ex.rotation.y = O.a;
-  /* kol animasyonu: kaldır - indir */
+  let hareket = false, kolHareket = false;
   const k = ex.userData.kol;
-  const f = b ? O.faz : 0;
-  const inme = b ? (f < 0.55 ? Math.sin((f / 0.55) * Math.PI * 0.5) : Math.cos(((f - 0.55) / 0.45) * Math.PI * 0.5)) : 0;
-  const hedB = 0.55 - 0.42 * inme, hedK = -1.15 - 0.55 * inme, hedC = -0.4 - 0.9 * inme;
-  k.bomPivot.rotation.x += (hedB - k.bomPivot.rotation.x) * Math.min(1, dt * 10);
-  k.kolPivot.rotation.x += (hedK - k.kolPivot.rotation.x) * Math.min(1, dt * 10);
-  k.kepPivot.rotation.x += (hedC - k.kepPivot.rotation.x) * Math.min(1, dt * 10);
+  const calisir = yak > 0 && !O.satis;
+  /* sürüş: iki modda da palet kumandası (ileri/geri + yerinde dönüş) */
+  let ileri = 0, don = 0;
+  if (calisir) {
+    if (MOD === 'manuel') { ileri = -C.jy; don = -C.jx; }
+    else { ileri = (C.yu ? 1 : 0) - (C.ya ? 1 : 0); don = (C.sol ? 1 : 0) - (C.sag ? 1 : 0); }
+  }
+  if (Math.abs(ileri) < 0.12) ileri = 0;
+  if (Math.abs(don) < 0.12) don = 0;
+  const hiz = 3.6 + 0.45 * DY.lv(K, 'hiz');
+  O.hizH = O.hizH || 0; O.hizH += (ileri * hiz - O.hizH) * Math.min(1, dt * 5); /* yumuşak kalkış/duruş */
+  O.donH = O.donH || 0; O.donH += (don * 1.6 - O.donH) * Math.min(1, dt * 6);
+  O.a += O.donH * dt * (O.hizH < -0.1 ? -1 : 1) * (Math.abs(O.hizH) > 0.1 ? 0.8 : 1);
+  if (Math.abs(O.hizH) > 0.02) {
+    const ox = O.x, oz = O.z;
+    [O.x, O.z] = carpis(O.x - Math.sin(O.a) * O.hizH * dt, O.z - Math.cos(O.a) * O.hizH * dt);
+    O.hiz = (Math.hypot(O.x - ox, O.z - oz) / dt) * Math.sign(O.hizH);
+  } else O.hiz = 0;
+  hareket = Math.abs(O.hizH) > 0.05 || Math.abs(O.donH) > 0.05;
+  O.palet = [O.hiz + O.donH * 1.2, O.hiz - O.donH * 1.2];
+  const guc = (1 + 0.35 * DY.lv(K, 'guc')) * (1 + 0.1 * (SEV - 1));
+  let b = null;
+  O.vurT = Math.max(0, (O.vurT || 0) - dt);
+  if (MOD !== 'manuel') {
+    /* otomatik: KIR basılıyken kol kendisi kaldırıp indirir, öndeki bloğa vurur */
+    O.gov += (0 - O.gov) * Math.min(1, dt * 4);
+    b = calisir ? ondekiBlok() : null;
+    O.kazBlok = b;
+    if (C.kir && calisir) {
+      O.faz += dt / 0.9; kolHareket = true;
+      if (O.faz >= 1) { O.faz -= 1; if (b) vur(b, guc, null); }
+    } else O.faz = Math.max(0, O.faz - dt * 2);
+    const f = C.kir && calisir ? O.faz : 0;
+    const inme = f < 0.55 ? Math.sin((f / 0.55) * Math.PI * 0.5) : Math.cos(((f - 0.55) / 0.45) * Math.PI * 0.5);
+    const hedB = 0.55 - 0.42 * inme, hedK = -1.15 - 0.55 * inme, hedC = -0.4 - 0.9 * inme;
+    k.bomPivot.rotation.x += (hedB - k.bomPivot.rotation.x) * Math.min(1, dt * 10);
+    k.kolPivot.rotation.x += (hedK - k.kolPivot.rotation.x) * Math.min(1, dt * 10);
+    k.kepPivot.rotation.x += (hedC - k.kepPivot.rotation.x) * Math.min(1, dt * 10);
+  } else {
+    /* manuel: gerçek ekskavatör gibi bom, kol, kepçe ve üst gövde ayrı ayrı */
+    const sinirla = (v, a, z) => Math.max(a, Math.min(z, v));
+    if (calisir) {
+      const eB = k.bomPivot.rotation.x, eK = k.kolPivot.rotation.x, eC = k.kepPivot.rotation.x;
+      k.bomPivot.rotation.x = sinirla(eB + C.bom * 0.8 * dt, -0.3, 0.95);
+      k.kolPivot.rotation.x = sinirla(eK + C.kol * 1.0 * dt, -2.3, -0.35);
+      k.kepPivot.rotation.x = sinirla(eC + C.kep * 1.6 * dt, -2.2, 0.7);
+      O.gov += C.gov * 1.1 * dt;
+      kolHareket = C.bom || C.kol || C.kep || C.gov;
+      /* kepçe ucu bir bloğa değiyor mu? */
+      ex.updateMatrixWorld(true);
+      const uc = new THREE.Vector3(); k.uc.getWorldPosition(uc);
+      O.kazBlok = null;
+      for (const bl of bloklar) {
+        if (bl.yuk < 0.9) continue;
+        if (Math.abs(uc.x - bl.x) < 1.05 && Math.abs(uc.z - bl.z) < 1.05 && uc.y < 1.85) { b = bl; break; }
+      }
+      if (b) {
+        O.kazBlok = b;
+        /* blok içine gömülmesin: aşağı inen hareketi geri al */
+        if (uc.y < 1.45) { k.bomPivot.rotation.x = Math.max(k.bomPivot.rotation.x, eB); if (C.kol < 0) k.kolPivot.rotation.x = eK; }
+        const kaziyor = C.bom < 0 || C.kep < 0 || C.kol !== 0 || C.gov !== 0;
+        if (kaziyor && O.vurT <= 0) { O.vurT = 0.5; vur(b, guc, uc); }
+      }
+    }
+  }
+  ex.userData.ust.rotation.y = O.gov;
+  if (hareket || kolHareket) DY.yakitHarca(K, dt);
+  /* palet dokusu (iki palet ayrı döner) */
+  ex.userData.paletler.forEach((m, i) => { m.map.offset.y = (m.map.offset.y + (O.palet ? O.palet[i] : 0) * dt * 0.25 + 10) % 1; });
+  ex.position.set(O.x, 0, O.z); ex.rotation.y = O.a;
   /* sürücü: kollar levyede, satışta el sallar */
   const s = ex.userData.surucu, [sol, sag] = s.userData.kollar;
   O.el = Math.max(0, O.el - dt);
   if (O.el > 0) { sag.rotation.x = -2.6; sag.rotation.z = -0.3; sag.userData.dirsek.rotation.x = -0.4 + Math.sin(now / 160) * 0.35; }
-  else { sag.rotation.x = -0.5 + Math.sin(now / 300) * (hareket || b ? 0.08 : 0); sag.rotation.z = 0; sag.userData.dirsek.rotation.x = -0.9; }
-  sol.rotation.x = -0.5 + Math.cos(now / 300) * (hareket || b ? 0.08 : 0);
+  else { sag.rotation.x = -0.5 + Math.sin(now / 300) * (hareket || kolHareket ? 0.08 : 0); sag.rotation.z = 0; sag.userData.dirsek.rotation.x = -0.9; }
+  sol.rotation.x = -0.5 + Math.cos(now / 300) * (hareket || kolHareket ? 0.08 : 0);
   s.userData.bas.rotation.y = Math.sin(now / 2200) * 0.15;
   /* blok sarsılması (çok küçük) ve yükselme */
   bloklar.forEach((bl) => {
@@ -750,6 +860,13 @@ function guncelle(dt, now) {
     kamyon.position.x = x;
     if (O.kamyonT <= 0) kamyon.position.copy(KAMYON_YER);
   }
+  /* dayanıklılık çubuğu */
+  const hb = $('hpbar');
+  if (O.hpB && O.hpB.t > 0 && bloklar.includes(O.hpB.b)) {
+    O.hpB.t -= dt; const bb = O.hpB.b, p = new THREE.Vector3(bb.x, 2.6, bb.z).project(kamera);
+    hb.style.opacity = '1'; hb.style.transform = 'translate(-50%,-50%) translate(' + ((p.x + 1) / 2) * window.innerWidth + 'px,' + ((1 - p.y) / 2) * window.innerHeight + 'px)';
+    hb.firstChild.style.width = Math.max(0, (bb.hp / bb.hp0) * 100) + '%';
+  } else hb.style.opacity = '0';
   /* yüzen yazılar */
   O.yazi = O.yazi.filter((y) => {
     y.t += dt / 2; const p = y.p.clone(); p.y += y.t * 1.5; p.project(kamera);
@@ -775,17 +892,24 @@ function cerceve(now) {
   if (!window.__testDur) requestAnimationFrame(cerceve);
 }
 /* test için: döngüyü durdurup adım adım ilerletme */
-window.__oyun = { O, K: () => K, adim: (sn, n, cizme) => { for (let i = 0; i < (n || 1); i++) { if (!O.dur) guncelle(sn || 1 / 30, performance.now()); kameraAyarla(true); } if (!cizme) renderer.render(sahne, kamera); }, bloklar: () => bloklar, hedef: (x, z) => { O.hedef = { x, z }; }, kamera, THREE, ciz: () => renderer.render(sahne, kamera) };
+window.__oyun = { O, K: () => K, adim: (sn, n, cizme) => { for (let i = 0; i < (n || 1); i++) { if (!O.dur) guncelle(sn || 1 / 30, performance.now()); kameraAyarla(true); } if (!cizme) renderer.render(sahne, kamera); }, bloklar: () => bloklar, C, mod: () => MOD, modDegis, ex, SEV, bakim: () => BAKIM, kamera, THREE, ciz: () => renderer.render(sahne, kamera) };
 
 /* ---------------- başlat ---------------- */
 $('ev').onclick = () => { kaydet(); location.href = '../madeni/'; };
+$('mod').onclick = modDegis; $('bak').onclick = bakimYap;
+bakimRenk(); bakimYaz(); kumandaKur();
+(() => { const sonra = SEV_ESIK[SEV]; $('sev').textContent = '⭐'.repeat(SEV) + ' ' + SEV_AD[SEV - 1]; $('sev').title = sonra ? 'Sonraki seviye için ' + Math.max(0, sonra - (Number(K.y) || 0)) + ' 🌟 daha' : 'En üst seviye'; })();
 window.addEventListener('pagehide', kaydet);
 document.addEventListener('visibilitychange', () => { if (document.hidden) kaydet(); else son = performance.now(); });
 (function basla() {
   const n = DY.yakitDoldur(K); kaydet(); hud();
   if (!lsAl('bd_maden3d_ogren', 0)) {
-    panel('<div style="font-size:46px">🚜</div><div class="pb">Büyük Kazı</div><div class="pm" style="text-align:left;line-height:1.6">1️⃣ Ekrana dokun, ekskavatör oraya gider.<br>2️⃣ Bir bloğa dokun, yanına gidip kazar.<br>3️⃣ Çıkan altın ve kristalleri topla.<br>4️⃣ Kepçe dolunca sarı halkaya gel, kamyona yükle!<br>⛽ Yakıt bulmacadan gelir: dikkatli bil, 🌟 kazan.</div><div class="ps"><button id="pT" class="yesil">Hadi kazalım!</button></div>');
+    panel('<div style="font-size:46px">🚜</div><div class="pb">Büyük Kazı</div><div class="pm" style="text-align:left;line-height:1.6">1️⃣ Soldaki tuşlarla ekskavatörü sür.<br>2️⃣ Bir bloğun önüne gel, sağdaki <b>KIR</b> tuşuna basılı tut.<br>3️⃣ Çıkan altın ve kristalleri topla.<br>4️⃣ Kepçe dolunca sarı halkaya gel, kamyona yükle!<br>🕹️ Usta olunca üstteki düğmeyle <b>Manuel</b> moda geç: bom, kol ve kepçeyi sen oynat.<br>⛽ Yakıt ve 🔧 bakım bulmacadan gelir. Dikkatle çözdükçe ekskavatörün gelişir!</div><div class="ps"><button id="pT" class="yesil">Hadi kazalım!</button></div>');
     $('pT').onclick = () => { lsYaz('bd_maden3d_ogren', 1); panelKapat(); };
+  } else if (SEV > lsAl('bd_maden3d_sev', 1)) {
+    const YENI = { 2: 'parlak boya, aynalar ve çalışma lambaları', 3: 'turuncu-beyaz boya, büyük kepçe, çift egzoz, kırmızı kamyon ve madende ağaçlar', 4: 'gece mavisi ve altın boya, altın dişli kepçe ve kristal lambalı maden' }[SEV];
+    panel('<div style="font-size:46px">' + '⭐'.repeat(SEV) + '</div><div class="pb">Ekskavatörün gelişti!</div><div class="pm">Bulmacaları dikkatle çözdün. Artık <b>' + SEV_AD[SEV - 1] + '</b> seviyesindesin: ' + YENI + '. Kazma gücü de arttı!</div><div class="ps"><button id="pT" class="yesil">Harika!</button></div>');
+    $('pT').onclick = () => { lsYaz('bd_maden3d_sev', SEV); panelKapat(); };
   } else if (n) balon('🌟 ' + n + ' yıldız yakıta dönüştü! ⛽ +' + n * DY.yakitOrani(K) + ' sn');
   else if (DY.yakit(K) <= 0) { O.bitti = true; yakitBitti(); }
   if (DY.molaGoster && DY.molaGoster(() => { O.dur = false; })) O.dur = true;
