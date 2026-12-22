@@ -357,7 +357,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports={rng:rng,uret:ure
 if(typeof document!=='undefined'){
  var APP=document.getElementById('app');
  /* Dedektif Madeni'nden açılan arabalar ve nitro (ortak/yildiz.js) */
- var MADEN_ARABA=[{ad:'Kepçe Sarısı',r:'#FBC02D',s:'#212121',maden:'a_kepce'},{ad:'Buz Kristali',r:'#81D4FA',s:'#FFFFFF',maden:'a_buz'},{ad:'Elmas Araba',r:'#7E57C2',s:'#E1BEE7',maden:'a_elmas'}];
+ var MADEN_ARABA=[{ad:'Kepçe Sarısı',r:'#FBC02D',s:'#212121',maden:'a_kepce'},{ad:'Buz Kristali',r:'#81D4FA',s:'#FFFFFF',maden:'a_buz'},{ad:'Elmas Araba',r:'#7E57C2',s:'#E1BEE7',maden:'a_elmas'},{ad:'Gece Ajanı',r:'#1A237E',s:'#90CAF9',maden:'a_ajan'}];
  function madenAc(){try{return window.DY?(DY.oku().ac||[]):[];}catch(e){return [];}}
  function madenNitro(){var a=madenAc();return a.indexOf('a_nitro2')>=0?2:a.indexOf('a_nitro1')>=0?1:0;}
  function madenSec(){var i=parseInt(LS.al('ay_msec')||'-1',10);var m=MADEN_ARABA[i];return m&&madenAc().indexOf(m.maden)>=0?m:null;}
@@ -742,7 +742,7 @@ if(typeof document!=='undefined'){
   ARABALAR.forEach(function(a,i){var ac=k.acik.indexOf(i)>=0;
    h+='<button data-a="'+i+'" class="'+(k.secili===i&&!madenSec()?'secili':'')+'" '+(ac?'':'disabled')+'><div class="'+(ac?'':'kilit')+'" style="width:100%">'+T().ciz(a.r,a.s,false,true)+'</div>'+(ac?a.ad:'🔒 Bölüm '+i+' sonunda')+'</button>';});
   var mac=madenAc(),ms=madenSec();MADEN_ARABA.forEach(function(a,i){var ac=mac.indexOf(a.maden)>=0;
-   h+='<button data-m="'+i+'" class="'+(ms===a?'secili':'')+'" '+(ac?'':'disabled')+'><div class="'+(ac?'':'kilit')+'" style="width:100%">'+T().ciz(a.r,a.s,false,true)+'</div>'+(ac?a.ad+' ⛏️':'🔒 Dedektif Madeni')+'</button>';});
+   h+='<button data-m="'+i+'" class="'+(ms===a?'secili':'')+'" '+(ac?'':'disabled')+'><div class="'+(ac?'':'kilit')+'" style="width:100%">'+T().ciz(a.r,a.s,false,true)+'</div>'+(ac?a.ad+(a.maden==='a_ajan'?' 🗝️':' ⛏️'):(a.maden==='a_ajan'?'🔒 Gerçek görev':'🔒 Dedektif Madeni'))+'</button>';});
   h+='</div><div class="satir"><button id="ana">🏠 Ana sayfa</button></div>';
   APP.innerHTML=h+surumYaz();
   APP.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var k2=kayitAl();k2.secili=+b.dataset.a;kayitYaz(k2);LS.yaz('ay_msec','-1');garajEkran();};});

@@ -47,14 +47,14 @@ button.mavi{background:#BBDEFB}
 <body>
 <div id="app"></div>
 <canvas id="cv"></canvas>
-<div id="hud"><button id="hEv">🏠</button><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span></div>
+<div id="hud"><button id="hEv">🏠</button><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
 <div id="bal"></div>
 <div id="panel"></div>
 <script>
 if(typeof document!=='undefined'){
 (function(){
 'use strict';
-var SURUM='Dedektif Madeni · 19 Ara 2026';
+var SURUM='Dedektif Madeni · 19 Ara 2026 · atölye';
 var $=function(i){return document.getElementById(i);};
 var APP=$('app'),cv=$('cv'),cx=cv.getContext('2d');
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -80,7 +80,8 @@ function kaydet(){K=DY.yaz(K);}
 DY.gunHazir(K);damarHesap(K);kaydet();
 
 /* ---------- ekranlar ---------- */
-function sayacHTML(){return '<div class="sayac"><span title="Dedektif Yıldızı">🌟 '+DY.yildiz(K)+'</span><span title="yakıt">⛽ '+Math.floor(DY.yakit(K))+' sn</span><span title="altın">🪙 '+Math.floor(DY.altin(K))+'</span><span title="taş">💎 '+DY.tas(K)+'</span></div>';}
+function sayacHTML(){return '<div class="sayac"><span title="Dedektif Yıldızı">🌟 '+DY.yildiz(K)+'</span><span title="yakıt">⛽ '+Math.floor(DY.yakit(K))+' sn</span><span title="altın">🪙 '+Math.floor(DY.altin(K))+'</span><span title="taş">💎 '+DY.tas(K)+'</span>'+(DY.anahtar(K)?'<span title="anahtar">🗝️ '+DY.anahtar(K)+'</span>':'')+'</div>'+mzHTML();}
+function mzHTML(){var a=Object.keys(DY.MALZEME).filter(function(m){return DY.malzeme(K,m)>0||((K.mz||{})[m]||0)>0;});if(!a.length)return '';return '<div class="sayac" style="font-size:18px;margin-top:6px">'+a.map(function(m){return '<span title="'+DY.MALZEME[m].ad+'">'+DY.MALZEME[m].ik+' '+DY.malzeme(K,m)+'</span>';}).join('')+'</div>';}
 function alanBul(id){return DY.ALANLAR.filter(function(a){return a.id===id;})[0]||DY.ALANLAR[0];}
 function secAlan(){var a=lsAl('bd_maden_alan','cayir');return DY.alanAcik(K,a)?a:'cayir';}
 function bugunHTML(){
@@ -97,17 +98,18 @@ function ana(){
  var al=alanBul(secAlan());var yk=DY.yakit(K)+DY.yildiz(K)*DY.yakitOrani(K);
  var h='<h1>⛏️ Dedektif Madeni</h1><p class="alt">Bulmacada dikkatle bildiğin her soru buldozerine yakıt olur!</p>'+sayacHTML()+
  '<div class="kart" style="text-align:center"><button class="buyuk" id="git">🚜 Madene in: '+al.ik+' '+esc(al.ad)+'</button>'+
- (yk<1?'<div class="not" style="margin-top:8px;font-size:18px">⛽ Yakıtın yok. Bulmaca çözüp 🌟 topla, sonra gel!</div>':'<div class="not" style="margin-top:8px">Yakıtın yaklaşık '+Math.floor(yk)+' saniye yeter.</div>')+
+ (yk<1?'<div class="not" style="margin-top:8px;font-size:18px">⛽ Yakıtın yok. Bulmaca çözüp 🌟 topla, sonra gel!</div>':'<div class="not" style="margin-top:8px">'+(DY.yildiz(K)>0?'Madene inince 🌟 yıldızların yakıt olur: toplam ':'Yakıtın ')+'yaklaşık '+Math.floor(yk)+' saniye'+(DY.yildiz(K)>0?'.':' yeter.')+'</div>')+
  '<div class="satir"><button id="garaj" class="mavi">🔧 Buldozer garajı</button><button id="harita" class="yesil">🗺️ Maden haritası</button></div>'+
+ '<div class="satir"><button id="atolye" class="mavi" style="background:#B2EBF2">🛠️ Dedektif Atölyesi</button><button id="gercek" style="background:#FFF59D">🗝️ Gerçek görevler</button></div>'+
  '<div class="satir"><button id="dukkan" class="mor">💎 Taş dükkânı</button><button id="muze">🦴 Fosil müzesi</button></div>'+
- '<div class="satir"><button id="bulmaca" style="background:#FFCC80">🧩 Bulmacaya git, 🌟 topla</button></div></div>'+
- bugunHTML()+
+ '<div class="satir"><button id="buyukkazi" style="background:#C5E1A5">🚜 Büyük Kazı (3B, yeni)</button></div><div class="satir"><button id="bulmaca" style="background:#FFCC80">🧩 Bulmacaya git, 🌟 topla</button></div></div>'+
+ bugunHTML()+patronHTML(al)+
  '<div class="kart"><div style="font-size:19px;font-weight:800">🌟 Dedektif Yıldızı nasıl kazanılır?</div><div class="not" style="font-size:17px">• Bulmacada soruyu <b>düşünerek</b> bil: 1 🌟<br>• Altın damar türünü bil: 2 🌟<br>• Tekrar Vakası\'nda yeni soruyu bil: 2 🌟<br>• Moladan sonraki ilk oyun: +'+DY.MOLA_ODUL+' 🌟<br>Çok hızlı basılan cevap yakıt olmaz. Dedektif önce iyice bakar! 🔍</div></div>'+
  '<div class="satir"><button id="sesB" style="font-size:16px">🔈 Ses: '+(SES.acik()?'açık':'kapalı')+'</button></div><div class="surum">'+SURUM+'</div>';
  APP.innerHTML=h;
  $('git').onclick=function(){SES.ac();oyunAc(secAlan());};
- $('garaj').onclick=garaj;$('harita').onclick=harita;$('dukkan').onclick=dukkan;$('muze').onclick=muze;
- $('bulmaca').onclick=function(){location.href='../';};
+ $('garaj').onclick=garaj;$('harita').onclick=harita;$('atolye').onclick=atolye;$('gercek').onclick=gercek;$('dukkan').onclick=dukkan;$('muze').onclick=muze;
+ $('bulmaca').onclick=function(){location.href='../';};$('buyukkazi').onclick=function(){kaydet();location.href='../maden3d/';};
  $('sesB').onclick=function(){lsYaz('bd_maden_ses',SES.acik()?0:1);ana();};
  DY.molaGoster&&DY.molaGoster();
 }
@@ -118,18 +120,18 @@ function garaj(){window.scrollTo(0,0);
   h+='<div class="oge"><div class="ik">'+g.ik+'</div><div class="ad">'+esc(g.ad)+'</div><div class="ac">'+esc(g.acik)+'</div><div style="font-size:17px;margin:6px 0">Seviye '+l+' / '+g.max+'</div>'+
   (mx?'<b>En üst seviye ✔</b>':'<button data-g="'+n+'" '+(DY.altin(K)>=f?'':'disabled')+'>🪙 '+f+'</button>')+'</div>';});
  h+='</div>';
- var gor=[['sari','Sarı Buldozer',true],['altin','✨ Altın Buldozer',DY.esyaVar(K,'m_altin')],['mega','🏗️ Mega Dozer',DY.esyaVar(K,'m_mega')]];
- h+='<div class="kart"><div style="font-size:19px;font-weight:800">🎨 Görünüm</div><div class="satir">'+gor.map(function(x){return '<button data-gor="'+x[0]+'" '+(x[2]?'':'disabled')+' class="'+(gorunum()===x[0]?'yesil':'')+'">'+x[1]+(x[2]?'':' 🔒')+'</button>';}).join('')+'</div><div class="not" style="margin-top:6px">Kilitliler taş dükkânında açılır.</div></div>';
+ var gor=[['sari','Sarı Buldozer',true],['altin','✨ Altın Buldozer',DY.esyaVar(K,'m_altin')],['mega','🏗️ Mega Dozer',DY.esyaVar(K,'m_mega')],['kristal','🔷 Kristal Buldozer',DY.esyaVar(K,'m_kristal')]];
+ h+='<div class="kart"><div style="font-size:19px;font-weight:800">🎨 Görünüm</div><div class="satir">'+gor.map(function(x){return '<button data-gor="'+x[0]+'" '+(x[2]?'':'disabled')+' class="'+(gorunum()===x[0]?'yesil':'')+'">'+x[1]+(x[2]?'':' 🔒')+'</button>';}).join('')+'</div><div class="not" style="margin-top:6px">Kilitliler taş dükkânında açılır. Makineni Dedektif Atölyesi\'nde parça parça büyüt!</div></div>';
  APP.innerHTML=h+geriDugme();
  APP.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){if(DY.gelistir(K,b.dataset.g)){kaydet();SES.sat();garaj();}};});
  APP.querySelectorAll('[data-gor]').forEach(function(b){b.onclick=function(){lsYaz('bd_maden_gor',b.dataset.gor);garaj();};});
  $('geri').onclick=ana;}
-function gorunum(){var g=lsAl('bd_maden_gor','sari');if(g==='altin'&&!DY.esyaVar(K,'m_altin'))g='sari';if(g==='mega'&&!DY.esyaVar(K,'m_mega'))g='sari';return g;}
+function gorunum(){var g=lsAl('bd_maden_gor','sari');if(g==='altin'&&!DY.esyaVar(K,'m_altin'))g='sari';if(g==='mega'&&!DY.esyaVar(K,'m_mega'))g='sari';if(g==='kristal'&&!DY.esyaVar(K,'m_kristal'))g='sari';return g;}
 function harita(){window.scrollTo(0,0);
  var h='<h2>🗺️ Maden haritası</h2>'+sayacHTML()+'<p class="alt">Yeni alanlarda kayalar daha sert ama içleri daha değerli.</p><div class="liste">';
  DY.ALANLAR.forEach(function(a){var d=DY.alanDurum(K,a),sec=secAlan()===a.id;
-  h+='<div class="oge '+(d==='acik'?'var':'')+'" style="background:'+a.zemin+'"><div class="ik">'+a.ik+'</div><div class="ad">'+esc(a.ad)+'</div><div class="ac">Taş değeri ×'+a.deger+' · Katman '+((K.kat||{})[a.id]||0)+'<br>Fosil: '+a.fosil+' '+((K.kol||{})[a.id]||[]).length+'/6</div>'+
-  (d==='acik'?(sec?'<b>✔ Buradasın</b>':'<button data-sec="'+a.id+'" class="yesil">Buraya git</button>'):d==='gun'?'<div style="font-size:17px">🔒 Madende '+a.gun+'. gün açılır</div>':'<button data-al="'+a.id+'" '+(d==='alinir'?'':'disabled')+'>🪙 '+a.fiyat+' ile aç</button>')+'</div>';});
+  h+='<div class="oge '+(d==='acik'?'var':'')+'" style="background:'+a.zemin+'"><div class="ik">'+a.ik+'</div><div class="ad">'+esc(a.ad)+'</div><div class="ac">Taş değeri ×'+a.deger+' · Katman '+((K.kat||{})[a.id]||0)+'<br>Fosil: '+a.fosil+' '+((K.kol||{})[a.id]||[]).length+'/6<br>Malzeme: '+DY.MALZEME[a.mz].ik+' '+DY.MALZEME[a.mz].ad+' · 🪨 '+DY.patronSay(K,a.id)+' patron</div>'+
+  (d==='acik'?(sec?'<b>✔ Buradasın</b>':'<button data-sec="'+a.id+'" class="yesil">Buraya git</button>'):d==='patron'?'<div style="font-size:17px">🪨 Önce '+esc(onceki(a).ad)+' Patron Kayası\'nı kır</div>':d==='gun'?'<div style="font-size:17px">🔒 Madende '+a.gun+'. gün açılır</div>':'<button data-al="'+a.id+'" '+(d==='alinir'?'':'disabled')+'>🪙 '+a.fiyat+' ile aç</button>')+'</div>';});
  APP.innerHTML=h+'</div>'+geriDugme();
  APP.querySelectorAll('[data-sec]').forEach(function(b){b.onclick=function(){lsYaz('bd_maden_alan',b.dataset.sec);harita();};});
  APP.querySelectorAll('[data-al]').forEach(function(b){b.onclick=function(){if(DY.alanAc(K,b.dataset.al)){lsYaz('bd_maden_alan',b.dataset.al);kaydet();SES.sat();harita();}};});
@@ -138,12 +140,12 @@ var OYUN_AD={araba:'🏁 Akıllı Araba Kupası',kamyon:'🛻 Dev Teker Şov',ma
 function dukkan(){window.scrollTo(0,0);
  var h='<h2>💎 Taş dükkânı</h2>'+sayacHTML()+'<p class="alt">Taşlarla öbür oyunlarda yeni araçlar aç. Her gün yeni bir şey gelir!</p><div class="liste">';
  DY.ESYA.forEach(function(e){var d=DY.esyaDurum(K,e);if(d==='gun'&&e.gun>DY.kacinciGun(K)+1&&!e.buyuk)return;
-  var gizli=d==='gun'&&!e.buyuk;
+  var gizli=d==='gun'&&!e.buyuk&&!e.anahtar;
   h+='<div class="oge '+(d==='var'?'var':'')+'"'+(e.buyuk?' style="border-color:#FF8A65;background:#FFF3E0"':'')+'><div class="ik">'+(gizli?'❓':e.ik)+'</div><div class="ad">'+(gizli?'Yarın açılacak':esc(e.ad))+'</div><div class="ac">'+(gizli?'Sürpriz!':esc(e.acik)+'<br><small>'+OYUN_AD[e.oyun]+'</small>')+'</div>'+
-  (d==='var'?'<b>✔ Senin</b>':d==='gun'?'<div style="font-size:17px">🔒 Madende '+e.gun+'. gün</div>':d==='ister'?'<div style="font-size:16px">Önce Nitro Tankı</div>':'<button data-e="'+e.id+'" '+(d==='alinir'?'':'disabled')+'>💎 '+e.fiyat+'</button>')+'</div>';});
+  (d==='var'?'<b>✔ Senin</b>':d==='gun'?'<div style="font-size:17px">🔒 Madende '+e.gun+'. gün</div>':d==='ister'?'<div style="font-size:16px">Önce Nitro Tankı</div>':e.anahtar?'<button data-e="'+e.id+'" '+(d==='alinir'?'':'disabled')+' style="background:#FFF59D">🗝️ 1 anahtar</button>'+(d==='anahtar'?'<div class="not" style="margin-top:4px">Gerçek görevle anahtar kazan</div>':''):'<button data-e="'+e.id+'" '+(d==='alinir'?'':'disabled')+'>💎 '+e.fiyat+'</button>')+'</div>';});
  APP.innerHTML=h+'</div>'+geriDugme();
  APP.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){var e=DY.ESYA.filter(function(x){return x.id===b.dataset.e;})[0];if(DY.esyaAl(K,e.id)){kaydet();SES.sat();
-  panelAc('<div style="font-size:54px">'+e.ik+'</div><div style="font-size:24px;font-weight:800">'+esc(e.ad)+' senin!</div><div class="not" style="font-size:18px;margin:8px 0">'+esc(e.acik)+'</div>'+(e.oyun!=='madeni'?'<div class="not">'+OYUN_AD[e.oyun]+' oyununun garajında seni bekliyor.</div>':'<div class="not">Buldozer garajından seçebilirsin.</div>')+'<div class="satir"><button id="pTamam" class="yesil">Süper!</button></div>');
+  panelAc('<div style="font-size:54px">'+e.ik+'</div><div style="font-size:24px;font-weight:800">'+esc(e.ad)+' senin!</div><div class="not" style="font-size:18px;margin:8px 0">'+esc(e.acik)+'</div>'+(e.oyun!=='madeni'?'<div class="not">'+OYUN_AD[e.oyun]+' oyununun garajında seni bekliyor.</div>':e.id==='m_turbo'?'<div class="not">Bıçağın artık hep daha güçlü!</div>':'<div class="not">Buldozer garajından seçebilirsin.</div>')+'<div class="satir"><button id="pTamam" class="yesil">Süper!</button></div>');
   $('pTamam').onclick=function(){panelKapat();dukkan();};}};});
  $('geri').onclick=ana;}
 function fosilSVG(a,n){/* 6 parçalı fosil: emoji soluk, açılan parçalar renkli */
@@ -154,6 +156,59 @@ function muze(){window.scrollTo(0,0);
  var h='<h2>🦴 Fosil müzesi</h2><p class="alt">Büyük kayaların içinden bazen fosil parçası çıkar. 6 parçayı tamamlarsan +15 💎!</p><div class="liste">';
  DY.ALANLAR.forEach(function(a){var n=(K.kol||{})[a.id]||[];h+='<div class="oge '+(n.length===6?'var':'')+'">'+fosilSVG(a,n)+'<div class="ad">'+a.fosilAd+' fosili</div><div class="ac">'+a.ik+' '+esc(a.ad)+' · '+n.length+'/6'+(n.length===6?' ✔ Tamam!':'')+'</div></div>';});
  APP.innerHTML=h+'</div>'+geriDugme();$('geri').onclick=ana;}
+
+function onceki(a){var i=DY.ALANLAR.indexOf(a);return DY.ALANLAR[Math.max(0,i-1)];}
+function patronHTML(al){var st=DY.patronDurum(K,al.id),kal=Math.max(1,Math.round(st.hp-st.hasar));
+ return '<div class="kart" style="background:#EFEBE9"><div style="font-size:19px;font-weight:800">🪨 '+esc(al.ad)+' Patron Kayası '+(st.n+1)+'</div>'+
+ '<div style="height:16px;background:#D7CCC8;border-radius:9px;overflow:hidden;margin:8px 0"><i style="display:block;height:100%;width:'+Math.round(st.hasar/st.hp*100)+'%;background:#8D6E63"></i></div>'+
+ '<div class="not" style="font-size:17px">Kalan sertlik: '+kal+'. Dev bir kaya! Birkaç günde kırılır. İçinden hazine sandığı çıkar: altın, 💎, '+DY.MALZEME[al.mz].ik+' ve bazen fosil.'+(st.n===0&&DY.ALANLAR.indexOf(al)<DY.ALANLAR.length-1?' Kırınca yeni alanın yolu açılır!':'')+'</div></div>';}
+var BOYA=[[0,'Sarı','#FBC02D','#C17900'],[1,'Kırmızı','#E53935','#8E1B1B'],[1,'Mavi','#1E88E5','#0D47A1'],[2,'Yeşil','#43A047','#1B5E20'],[2,'Mor','#8E24AA','#4A148C'],[3,'Gece Siyahı','#37474F','#FFC107'],[3,'Turuncu Şimşek','#FB8C00','#4E342E']];
+function boyaSec(){var l=DY.parca(K,'boya'),b=lsAl('bd_maden_boya',0);if(!BOYA[b]||BOYA[b][0]>l)b=0;return b;}
+function dozerOnizle(id,w,h){var c=$(id);if(!c)return;var d=Math.min(2,window.devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';var g=c.getContext('2d');g.setTransform(d*1.6,0,0,d*1.6,0,0);dozerCizC(g,w/3.2,h/3.2,0);}
+function atolye(){window.scrollTo(0,0);
+ var mk=DY.makine(K);
+ var h='<h2>🛠️ Dedektif Atölyesi</h2>'+sayacHTML()+'<p class="alt">Kendi makineni parça parça kur! Her parça bir bulmaca türüne bağlı: o türü düşünerek bilirsen parça hazırlanır.</p>'+
+ '<div class="kart" style="text-align:center"><canvas id="onz"></canvas><div class="not" style="font-size:16px">Bıçak gücü ×'+mk.guc.toFixed(2)+' · Hız +'+mk.hiz+' · Kepçe +'+mk.kap+' · Yakıt tasarrufu %'+Math.round((1-mk.yakit)*100)+' · Mıknatıs +'+mk.mik+'</div></div><div class="liste">';
+ Object.keys(DY.PARCA).forEach(function(s){var P=DY.PARCA[s],l=DY.parca(K,s),r=DY.parcaDurum(K,s);
+  var kad=l?DY.KADEME[l-1]:null;
+  h+='<div class="oge '+(r.d==='tam'?'var':'')+'"'+(kad?' style="border-color:'+kad.renk+'"':'')+'><div class="ik">'+P.ik+'</div><div class="ad">'+esc(P.ad)+(kad?' <span style="color:'+kad.renk+'">●</span>':'')+'</div><div class="ac">'+esc(P.acik)+'<br><small>'+(kad?esc(kad.ad)+' takılı':'Henüz takılmadı')+'</small></div>';
+  if(r.d==='tam')h+='<b>En üst seviye ✔</b>';
+  else{var kd=r.kd,tc=(K.tc||{})[P.tip]||0;
+   h+='<div style="font-size:15px;text-align:left;margin:6px 0;line-height:1.5"><b>'+esc(kd.ad)+' için:</b><br>'+(tc>=kd.tc?'✔':'○')+' '+esc(DY.TNAME[P.tip])+' sorusu: '+Math.min(tc,kd.tc)+'/'+kd.tc+'<br>'+(DY.altin(K)>=kd.altin?'✔':'○')+' 🪙 '+kd.altin+
+    kd.mz.map(function(x){var v=DY.malzeme(K,x[0]);return '<br>'+(v>=x[1]?'✔':'○')+' '+DY.MALZEME[x[0]].ik+' '+DY.MALZEME[x[0]].ad+' '+Math.min(v,x[1])+'/'+x[1];}).join('')+'</div>'+
+    '<button data-p="'+s+'" '+(r.d==='alinir'?'':'disabled')+' class="yesil">🔧 Tak</button>';}
+  h+='</div>';});
+ h+='</div>';
+ var bl=DY.parca(K,'boya');
+ h+='<div class="kart"><div style="font-size:19px;font-weight:800">🎨 Makinenin rengi</div><div class="satir">'+BOYA.map(function(b,i){var ac=b[0]<=bl;return '<button data-b="'+i+'" '+(ac?'':'disabled')+' style="background:'+b[2]+';color:#fff;text-shadow:0 1px 2px #000'+(boyaSec()===i?';outline:4px solid #4E342E':'')+'">'+esc(b[1])+(ac?'':' 🔒')+'</button>';}).join('')+'</div><div class="not" style="margin-top:6px">Yeni renkler Boya parçasıyla açılır (Hafıza sorusu).</div></div>';
+ APP.innerHTML=h+geriDugme();dozerOnizle('onz',260,130);
+ APP.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){if(DY.parcaTak(K,b.dataset.p)){kaydet();SES.fosil();var P=DY.PARCA[b.dataset.p],kd=DY.KADEME[DY.parca(K,b.dataset.p)-1];
+  panelAc('<canvas id="onz2"></canvas><div style="font-size:24px;font-weight:800">'+P.ik+' '+esc(kd.ad)+' '+esc(P.ad)+' takıldı!</div><div class="not" style="font-size:18px;margin:8px 0">'+esc(P.acik)+'. Makinen artık daha güçlü!</div><div class="satir"><button id="pTamam" class="yesil">Süper!</button></div>');dozerOnizle('onz2',260,130);
+  $('pTamam').onclick=function(){panelKapat();atolye();};}};});
+ APP.querySelectorAll('[data-b]').forEach(function(b){b.onclick=function(){lsYaz('bd_maden_boya',+b.dataset.b);if(gorunum()!=='sari')lsYaz('bd_maden_gor','sari');atolye();};});
+ $('geri').onclick=ana;}
+function pinSor(neden,tamam){var var_=lsAl('bd_pin',null),yeni=!var_;
+ panelAc('<div style="font-size:40px">🔐</div><div style="font-size:21px;font-weight:800">Bir büyük onaylasın</div><div class="not" style="font-size:17px;margin:6px 0">'+esc(neden)+'</div>'+
+  (yeni?'<div class="not">Ebeveyn şifresi yok. 4 rakamlı bir şifre belirleyin (Bulmaca\'daki büyük şifresiyle aynıdır).</div>':'')+
+  '<input id="pp1" type="password" inputmode="numeric" maxlength="4" placeholder="Şifre" style="font-size:24px;width:150px;text-align:center;padding:8px;border-radius:12px;border:2px solid #D7CCC8;margin:6px">'+
+  (yeni?'<br><input id="pp2" type="password" inputmode="numeric" maxlength="4" placeholder="Tekrar" style="font-size:24px;width:150px;text-align:center;padding:8px;border-radius:12px;border:2px solid #D7CCC8;margin:6px">':'')+
+  '<div id="pErr" class="not" style="color:#BF360C;min-height:20px"></div><div class="satir"><button id="pOk" class="yesil">Onayla</button><button id="pVaz">Vazgeç</button></div>');
+ $('pVaz').onclick=panelKapat;
+ $('pOk').onclick=function(){var v=$('pp1').value.replace(/\D/g,'');
+  if(!yeni){if(v===String(var_)){panelKapat();tamam();}else $('pErr').textContent='Şifre yanlış.';return;}
+  var v2=$('pp2').value.replace(/\D/g,'');if(v.length!==4){$('pErr').textContent='4 rakam girin.';return;}if(v!==v2){$('pErr').textContent='İki şifre aynı değil.';return;}
+  lsYaz('bd_pin',v);panelKapat();tamam();};}
+function gercek(){window.scrollTo(0,0);
+ var bg=DY.gercekBugun(K),bugun=DY.gun(),yap=(K.gr||[]).filter(function(x){return x.d===bugun;}).map(function(x){return x.id;});
+ var h='<h2>🗝️ Gerçek görevler</h2>'+sayacHTML()+'<p class="alt">Tabletten kalk, gerçek bir dedektif ol! Görevi yap, bir büyük onaylasın, <b>🗝️ anahtar</b> kazan. Anahtarla taş dükkânındaki özel ödüller açılır.</p>'+
+ '<div class="kart" style="background:#FFFDE7;text-align:center"><div style="font-size:19px;font-weight:800">Bugün: '+bg+'/'+DY.GERCEK_GUN+' görev</div>'+(bg>=DY.GERCEK_GUN?'<div class="not" style="font-size:17px">Bugünlük bu kadar, harika iş! Yarın yeni görevler seni bekliyor. 🌙</div>':'')+'</div><div class="liste">';
+ DY.GERCEK.forEach(function(g){var y=yap.indexOf(g.id)>=0;
+  h+='<div class="oge '+(y?'var':'')+'"><div class="ik">'+g.ik+'</div><div class="ad">'+esc(g.ad)+'</div><div class="ac" style="font-size:16px;text-align:left">'+esc(g.acik)+'</div>'+(y?'<b>✔ Bugün yaptın</b>':'<button data-r="'+g.id+'" '+(bg>=DY.GERCEK_GUN?'disabled':'')+' style="background:#FFF59D;margin-top:8px">✋ Yaptım!</button>')+'</div>';});
+ h+='</div><div class="kart"><div class="not">Özel ödüller: 🔷 Kristal Buldozer, ⚡ Turbo Bıçak (madende), 🔍 Dedektif Kamyonu (Dev Teker Şov), 🕶️ Gece Ajanı (Akıllı Araba Kupası). Her biri 1 anahtar.</div><div class="satir"><button id="dk" class="mor">💎 Taş dükkânına git</button></div></div>';
+ APP.innerHTML=h+geriDugme();
+ APP.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){var g=DY.GERCEK.filter(function(x){return x.id===b.dataset.r;})[0];
+  pinSor(g.ad+' görevini yaptı mı?',function(){if(DY.gercekEkle(K,g.id)){kaydet();SES.fosil();panelAc('<div style="font-size:60px">🗝️</div><div style="font-size:24px;font-weight:800">Anahtar kazandın!</div><div class="not" style="font-size:18px;margin:8px 0">Gerçek bir dedektif gibi düşündün. Taş dükkânında özel bir ödül seç!</div><div class="satir"><button id="pD" class="mor">💎 Dükkâna git</button><button id="pTamam">Tamam</button></div>');$('pD').onclick=function(){panelKapat();dukkan();};$('pTamam').onclick=function(){panelKapat();gercek();};}else gercek();});};});
+ $('dk').onclick=dukkan;$('geri').onclick=ana;}
 function panelAc(html){var p=$('panel');p.innerHTML='<div class="kart">'+html+'</div>';p.style.display='flex';}
 function panelKapat(){$('panel').style.display='none';$('panel').innerHTML='';}
 
@@ -162,20 +217,33 @@ var O=null,W=0,H=0,DPR=1,ust=60;
 function boyut(){DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;ust=($('hud').offsetHeight||56)+4;if(O&&O.depo)zeminCiz();}
 window.addEventListener('resize',boyut);
 function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function golYer(){return {x:W-95,y:ust+80};}
 function alanKur(){var a=O.alan,kat=(K.kat||{})[a.id]||0,R=rnd((Date.now()&0xffffff)^kat*977);O.kayalar=[];O.parca=[];
  var depo={x:70,y:H-80};O.depo=depo;var bas={x:W/2,y:H-90};
+ var st=DY.patronDurum(K,a.id),pt={x:W/2,y:ust+95},prr=Math.min(58,W/7);
+ O.kayalar.push({x:pt.x,y:pt.y,r:prr,b:2,tur:'kaya',patron:true,hp:Math.max(1,st.hp-st.hasar),hp0:st.hp,sek:0.4,no:st.n+1});
+ var gol=kat>=10?golYer():null;
  var ad=98,cols=Math.max(3,Math.floor((W-30)/ad)),rows=Math.max(3,Math.floor((H-ust-30)/ad));
  var ox=(W-cols*ad)/2+ad/2,oy=ust+15+ad/2;var carp=1+0.15*kat;
  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var x=ox+c*ad+(R()-0.5)*26,y=oy+r*ad+(R()-0.5)*26;
-  if(Math.hypot(x-depo.x,y-depo.y)<120||Math.hypot(x-bas.x,y-bas.y)<90)continue;if(R()<0.4)continue;
-  var z=R(),b=z<0.5?0:z<0.85?1:2;var tur=R();tur=tur<0.1?'tas':tur<0.26?'altin':'kaya';
+  if(Math.hypot(x-depo.x,y-depo.y)<120||Math.hypot(x-bas.x,y-bas.y)<90||Math.hypot(x-pt.x,y-pt.y)<prr+60)continue;if(gol&&Math.hypot((x-gol.x)/1.5,y-gol.y)<70)continue;if(R()<0.4)continue;
+  var z=R(),b=z<0.5?0:z<0.85?1:2;var tur=R();tur=tur<0.05?'tas':tur<0.2?'altin':'kaya';
   var hp=[1,2.5,5][b]*a.hp*carp;O.kayalar.push({x:x,y:y,r:[19,27,36][b],b:b,tur:tur,hp:hp,hp0:hp,sek:R()*6.28});}
- if(!O.kayalar.length)O.kayalar.push({x:W/2,y:H/2,r:27,b:1,tur:'kaya',hp:2.5*a.hp,hp0:2.5*a.hp,sek:0});
+ if(O.kayalar.length<2)O.kayalar.push({x:W/2,y:H/2,r:27,b:1,tur:'kaya',hp:2.5*a.hp,hp0:2.5*a.hp,sek:0});
  if(!O.dz)O.dz={x:bas.x,y:bas.y,a:-Math.PI/2};zeminCiz();}
 function zeminCiz(){var a=O.alan;O.zc=document.createElement('canvas');O.zc.width=W*DPR;O.zc.height=H*DPR;var g=O.zc.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
  g.fillStyle=a.zemin;g.fillRect(0,0,W,H);g.fillStyle=a.zemin2;var R=rnd(7);for(var i=0;i<Math.floor(W*H/9000);i++){g.beginPath();g.ellipse(R()*W,R()*H,10+R()*26,6+R()*12,R()*3,0,7);g.fill();}
+ sahneCiz(g,a,(K.kat||{})[a.id]||0);
  /* satış kamyonu durağı */
  var d=O.depo;g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(d.x,d.y,62,0,7);g.fill();g.strokeStyle='#FFB300';g.lineWidth=4;g.setLineDash([10,8]);g.stroke();g.setLineDash([]);}
+/* derine indikçe güzelleşen sahne: hepsi durağan, yanıp sönme yok */
+function sahneCiz(g,a,kat){var R=rnd(31+kat);
+ if(kat>=3){g.strokeStyle='rgba(90,70,50,.28)';g.lineWidth=4;g.beginPath();g.moveTo(0,H-30);g.lineTo(W,H-30);g.moveTo(0,H-18);g.lineTo(W,H-18);g.stroke();g.lineWidth=3;for(var x=8;x<W;x+=22){g.beginPath();g.moveTo(x,H-36);g.lineTo(x,H-12);g.stroke();}}
+ if(kat>=5){var vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);vg.addColorStop(0,'rgba(40,30,60,0)');vg.addColorStop(1,'rgba(40,30,60,'+Math.min(0.28,0.1+0.01*kat)+')');g.fillStyle=vg;g.fillRect(0,0,W,H);var renk=['#80DEEA','#B39DDB','#F48FB1','#A5D6A7'];for(var i=0;i<7;i++){var cx_=i%2?W-14-R()*30:14+R()*30,cy_=ust+60+R()*(H-ust-160);g.save();g.translate(cx_,cy_);for(var j=0;j<3;j++){g.fillStyle=renk[(i+j)%4];g.globalAlpha=0.75;g.beginPath();var s=14+R()*10,an=-0.5+j*0.5;g.rotate(an*0.4);g.moveTo(0,-s*2);g.lineTo(s*0.6,0);g.lineTo(0,s*0.5);g.lineTo(-s*0.6,0);g.closePath();g.fill();}g.restore();}g.globalAlpha=1;}
+ if(kat>=10){var gp=golYer();g.fillStyle='rgba(66,165,245,.55)';g.beginPath();g.ellipse(gp.x,gp.y,95,55,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(gp.x-25,gp.y-12,30,8,0,0,7);g.fill();g.ellipse(gp.x+20,gp.y+14,18,5,0,0,7);g.fill();g.font='26px sans-serif';g.textAlign='center';g.fillText('🐟',gp.x+30,gp.y-5);}
+ if(kat>=15){for(var m=0;m<6;m++){var mx=40+R()*(W-80),my=ust+40+R()*(H-ust-120);g.fillStyle='#FFF3E0';g.fillRect(mx-2,my,4,12);g.fillStyle=m%2?'#CE93D8':'#80CBC4';g.beginPath();g.arc(mx,my,9,Math.PI,0);g.fill();}}
+ if(kat>=20){g.font='30px sans-serif';g.textAlign='center';g.fillText('🏺',W-40,H-60);g.fillText('🗿',W/2+120,ust+50);}
+}
 function oyunAc(alanId){
  APP.style.display='none';cv.style.display='block';$('hud').style.display='flex';document.body.classList.add('oyun');
  K=DY.oku();DY.gunHazir(K);var cevrilen=DY.yakitDoldur(K);kaydet();
@@ -187,19 +255,27 @@ function oyunAc(alanId){
  O.raf=requestAnimationFrame(adim);}
 function oyunKapat(){if(!O)return;cancelAnimationFrame(O.raf);kaydet();O=null;cv.style.display='none';$('hud').style.display='none';$('bal').style.display='none';APP.style.display='block';document.body.classList.remove('oyun');panelKapat();}
 var balT=0;function balon(t,sn){var b=$('bal');b.textContent=t;b.style.display='block';b.style.opacity='1';clearTimeout(balT);balT=setTimeout(function(){b.style.opacity='0';setTimeout(function(){b.style.display='none';},650);},(sn||3)*1000);}
-function kap(){return 8+4*DY.lv(K,'kepce');}
+function kap(){return 8+4*DY.lv(K,'kepce')+DY.makine(K).kap;}
 function hudYaz(){var y=DY.yakit(K),mx=Math.max(60,DY.yakitOrani(K)*10);$('hYb').style.width=Math.min(100,y/mx*100)+'%';$('hYb').style.background=y<10?'#FFB74D':'#66BB6A';
- $('hY').textContent=Math.ceil(y)+' sn';$('hA').textContent='🪙 '+Math.floor(DY.altin(K));$('hT').textContent='💎 '+DY.tas(K);$('hK').textContent='🪣 '+O.yukN()+'/'+kap();}
+ $('hY').textContent=Math.ceil(y)+' sn';$('hA').textContent='🪙 '+Math.floor(DY.altin(K));$('hT').textContent='💎 '+DY.tas(K);$('hK').textContent='🪣 '+O.yukN()+'/'+kap();var m=O.alan.mz;$('hM').textContent=DY.MALZEME[m].ik+' '+DY.malzeme(K,m);}
 $('hEv').onclick=function(){ana();};
 function dokun(e){if(!O||O.dur)return;var r=cv.getBoundingClientRect();O.hedef={x:e.clientX-r.left,y:Math.max(ust+10,e.clientY-r.top)};SES.ac();}
 cv.addEventListener('pointerdown',function(e){O&&(O.bas=true);dokun(e);});
 cv.addEventListener('pointermove',function(e){if(O&&O.bas)dokun(e);});
 window.addEventListener('pointerup',function(){if(O)O.bas=false;});
 function yaziEkle(x,y,t,renk){if(!O)return;O.yazi.push({x:x,y:y,t:t,renk:renk||'#4E342E',z:0});}
+function patronOdul(no){var a=O.alan,ix=DY.ALANLAR.indexOf(a),ag=Math.round(120*a.deger*(1+0.3*(no-1))),tg=2+no,mn=5;
+ K.al=(K.al||0)+ag;K.te=(K.te||0)+tg;DY.malzemeEkle(K,a.mz,mn);var fos='';var var_=(K.kol[a.id]||[]);
+ if(var_.length<6){var eks=[0,1,2,3,4,5].filter(function(x){return var_.indexOf(x)<0;});DY.fosilEkle(K,a.id,eks[0]);fos='<br>🦴 Fosil parçası: '+a.fosilAd+' '+K.kol[a.id].length+'/6';}
+ kaydet();SES.fosil();O.dur=true;O.hedef=null;
+ var yol=(no===1&&ix<DY.ALANLAR.length-1)?'<div class="not" style="font-size:18px;margin-top:6px">🗺️ '+DY.ALANLAR[ix+1].ik+' '+esc(DY.ALANLAR[ix+1].ad)+' yolu açıldı! Haritadan bak.</div>':'';
+ panelAc('<div style="font-size:60px">🧰</div><div style="font-size:24px;font-weight:800">Patron Kaya kırıldı!</div><div class="not" style="font-size:19px;margin:8px 0;line-height:1.6">Hazine sandığı:<br>🪙 +'+ag+'  💎 +'+tg+'  '+DY.MALZEME[a.mz].ik+' +'+mn+fos+'</div>'+yol+'<div class="satir"><button id="pTamam" class="yesil">Harika!</button></div>');
+ $('pTamam').onclick=function(){panelKapat();if(O)O.dur=false;};}
 function kayaKir(k){var a=O.alan,kat=(K.kat||{})[a.id]||0,deger=a.deger*(1+0.1*kat);
  var n=[1,2,4][k.b];var R=Math.random;
- for(var i=0;i<n;i++){var aci=R()*6.28,uz=k.r*0.6+R()*16;O.parca.push({x:k.x,y:k.y,tx:k.x+Math.cos(aci)*uz,ty:k.y+Math.sin(aci)*uz,z:0,tip:'a',v:2*deger*(k.tur==='altin'?2:1)});}
- var tas=k.tur==='tas'?(k.b===2?2:1):(R()<0.04?1:0);
+ for(var i=0;i<n;i++){var aci=R()*6.28,uz=k.r*0.6+R()*16;O.parca.push({x:k.x,y:k.y,tx:k.x+Math.cos(aci)*uz,ty:k.y+Math.sin(aci)*uz,z:0,tip:'a',v:0.8*deger*(k.tur==='altin'?2:1)});}
+ var tas=k.tur==='tas'?(k.b===2?2:1):(R()<0.015?1:0);
+ if(R()<[0.05,0.15,0.4][k.b]){var a3=R()*6.28;O.parca.push({x:k.x,y:k.y,tx:k.x+Math.cos(a3)*(k.r*0.5+14),ty:k.y+Math.sin(a3)*(k.r*0.5+14),z:0,tip:'m',m:a.mz,v:1});}
  for(var j=0;j<tas;j++){var a2=R()*6.28;O.parca.push({x:k.x,y:k.y,tx:k.x+Math.cos(a2)*(k.r*0.5+10),ty:k.y+Math.sin(a2)*(k.r*0.5+10),z:0,tip:'t',v:1});}
  SES.kir();
  /* fosil: büyük kayada %8, eksik parça varsa */
@@ -208,7 +284,7 @@ function kayaKir(k){var a=O.alan,kat=(K.kat||{})[a.id]||0,deger=a.deger*(1+0.1*k
 }
 function adim(now){if(!O)return;var dt=Math.min(0.05,(now-O.son)/1000);O.son=now;
  if(!O.dur)guncelle(dt,now);ciz();O.raf=requestAnimationFrame(adim);}
-function guncelle(dt,now){var d=O.dz,hiz=120+18*DY.lv(K,'hiz'),buyuk=gorunum()==='mega'?1.25:1,R0=24*buyuk;
+function guncelle(dt,now){var MK=DY.makine(K),d=O.dz,hiz=120+18*DY.lv(K,'hiz')+MK.hiz,buyuk=gorunum()==='mega'?1.25:1,R0=24*buyuk;
  if(DY.molaKalan(K)>0){O.dur=true;kaydet();DY.molaGoster&&DY.molaGoster(function(){O&&(O.dur=false);});return;}
  var yak=DY.yakit(K);
  if(yak<=0){if(DY.yildiz(K)>0){var n=DY.yakitDoldur(K);kaydet();balon('🌟 '+n+' yıldız yakıta dönüştü!');}
@@ -217,19 +293,21 @@ function guncelle(dt,now){var d=O.dz,hiz=120+18*DY.lv(K,'hiz'),buyuk=gorunum()==
   if(uz<6)O.hedef=null;else{var ha=Math.atan2(dy,dx);var fark=((ha-d.a+Math.PI*3)%(Math.PI*2))-Math.PI;d.a+=Math.max(-6*dt,Math.min(6*dt,fark));
    var adimU=Math.min(uz,hiz*dt*(Math.abs(fark)>1.2?0.35:1));var nx=d.x+Math.cos(d.a)*adimU,ny=d.y+Math.sin(d.a)*adimU;
    /* kayalara çarpma ve kırma */
-   var gucS=1.3*(1+0.35*DY.lv(K,'guc'))*(buyuk>1?1.2:1);var temas=false;
-   O.kayalar.forEach(function(k){var kd=Math.hypot(nx-k.x,ny-k.y),min=k.r+R0;if(kd<min){temas=true;var on=Math.cos(d.a)*(k.x-d.x)+Math.sin(d.a)*(k.y-d.y);if(on>0){k.hp-=gucS*dt;k.vur=now;}
+   var gucS=1.3*(1+0.35*DY.lv(K,'guc'))*(buyuk>1?1.2:1)*MK.guc;var temas=false,pk=0;
+   O.kayalar.forEach(function(k){var kd=Math.hypot(nx-k.x,ny-k.y),min=k.r+R0;if(kd<min){temas=true;var on=Math.cos(d.a)*(k.x-d.x)+Math.sin(d.a)*(k.y-d.y);if(on>0){k.hp-=gucS*dt;k.vur=now;if(k.patron){pk+=DY.patronVur(K,O.alan.id,gucS*dt);}}
      var px=(nx-k.x)/(kd||1),py=(ny-k.y)/(kd||1);nx=k.x+px*min;ny=k.y+py*min;}});
    d.x=Math.max(R0,Math.min(W-R0,nx));d.y=Math.max(ust+R0,Math.min(H-R0,ny));
-   DY.yakitHarca(K,dt);
-   var kalan=[];O.kayalar.forEach(function(k){if(k.hp<=0)kayaKir(k);else kalan.push(k);});O.kayalar=kalan;
-   if(!O.kayalar.length){K.kat[O.alan.id]=((K.kat||{})[O.alan.id]||0)+1;kaydet();balon('⬇️ Daha derine indin! Katman '+K.kat[O.alan.id]+': taşlar daha değerli.',4);O.dz={x:d.x,y:d.y,a:d.a};alanKur();}
+   DY.yakitHarca(K,dt*MK.yakit);
+   var kalan=[],pno=0;O.kayalar.forEach(function(k){if(k.patron){if(pk>0||k.hp<=0){pno=k.no;SES.kir();}else kalan.push(k);}else if(k.hp<=0)kayaKir(k);else kalan.push(k);});O.kayalar=kalan;
+   if(pno)patronOdul(pno);
+   if(!O.kayalar.filter(function(k){return !k.patron;}).length){K.kat[O.alan.id]=((K.kat||{})[O.alan.id]||0)+1;kaydet();balon('⬇️ Daha derine indin! Katman '+K.kat[O.alan.id]+': taşlar daha değerli.',4);O.dz={x:d.x,y:d.y,a:d.a};alanKur();}
   }}
  /* parçalar: yerine kayar, mıknatısla toplanır */
- var mk=40+18*DY.lv(K,'miknatis'),dolu=O.yukN()>=kap();
+ var mk=40+18*DY.lv(K,'miknatis')+MK.mik,dolu=O.yukN()>=kap();
  O.parca=O.parca.filter(function(p){p.z=Math.min(1,p.z+dt*3);var cx_=p.x+(p.tx-p.x)*p.z,cy_=p.y+(p.ty-p.y)*p.z;p.cx=cx_;p.cy=cy_;
   if(p.z<1)return true;var u=Math.hypot(cx_-d.x,cy_-d.y);
-  if(!dolu&&u<mk){if(u<R0+6){if(p.tip==='a'){K.yuk.a=(K.yuk.a||0)+p.v;SES.al();}else{K.yuk.t=(K.yuk.t||0)+1;SES.tas();}K.yuk.n=(K.yuk.n||0)+1;K.yukT=Date.now();dolu=O.yukN()>=kap();if(dolu)balon('🪣 Kepçe doldu! Sarı kamyona götür, sat.',4);return false;}
+  if(p.tip==='m'&&u<mk+20){if(u<R0+6){DY.malzemeEkle(K,p.m,1);SES.tas();yaziEkle(p.cx,p.cy,DY.MALZEME[p.m].ik+' +1','#37474F');if(!lsAl('bd_maden_mzbilgi',0)){lsYaz('bd_maden_mzbilgi',1);balon(DY.MALZEME[p.m].ik+' '+DY.MALZEME[p.m].ad+' buldun! Atölyede makine parçası yapılır.',4);}return false;}var hm=Math.min(1,dt*6);p.x=p.tx=cx_+(d.x-cx_)*hm;p.y=p.ty=cy_+(d.y-cy_)*hm;return true;}
+  if(!dolu&&u<mk&&p.tip!=='m'){if(u<R0+6){if(p.tip==='a'){K.yuk.a=(K.yuk.a||0)+p.v;SES.al();}else{K.yuk.t=(K.yuk.t||0)+1;SES.tas();}K.yuk.n=(K.yuk.n||0)+1;K.yukT=Date.now();dolu=O.yukN()>=kap();if(dolu)balon('🪣 Kepçe doldu! Sarı kamyona götür, sat.',4);return false;}
    var h=Math.min(1,dt*6);p.x=p.tx=cx_+(d.x-cx_)*h;p.y=p.ty=cy_+(d.y-cy_)*h;}return true;});
  /* satış */
  if(O.yukN()>0&&Math.hypot(d.x-O.depo.x,d.y-O.depo.y)<70){var s=DY.bosalt(K);K.yuk={a:0,t:0,n:0};kaydet();SES.sat();var ad=Math.floor(s.a);yaziEkle(O.depo.x+40,O.depo.y-60,'+'+ad+' 🪙'+(s.t?'  +'+s.t+' 💎':''),'#2E7D32');balon('🚚 Satıldı! +'+ad+' 🪙'+(s.t?' ve +'+s.t+' 💎':''));}
@@ -242,29 +320,38 @@ function yakitBitti(){panelAc('<div style="font-size:50px">⛽</div><div style="
  $('pB').onclick=function(){kaydet();location.href='../';};$('pM').onclick=function(){panelKapat();ana();};}
 /* çizim */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function kayaCiz(k){var c=cx,a=O.alan;var renk=a.kaya;c.save();c.translate(k.x,k.y);c.rotate(k.sek);
+function kayaCiz(k){var c=cx,a=O.alan;var renk=k.patron?'#6D5D55':a.kaya;c.save();c.translate(k.x,k.y);c.rotate(k.sek);
  c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(4,6,k.r,k.r*0.85,0,0,7);c.fill();
  c.fillStyle=renk;c.beginPath();for(var i=0;i<8;i++){var t=i/8*6.283,rr_=k.r*(0.86+0.14*Math.sin(i*2.7+k.sek));c.lineTo(Math.cos(t)*rr_,Math.sin(t)*rr_);}c.closePath();c.fill();
  c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(-k.r*0.3,-k.r*0.3,k.r*0.4,k.r*0.25,-0.6,0,7);c.fill();
  if(k.tur!=='kaya'){c.fillStyle=k.tur==='altin'?'#FFD54F':'#B388FF';for(var j=0;j<5;j++){var aa=j*1.3+k.sek,u=k.r*0.45;c.beginPath();if(k.tur==='altin')c.arc(Math.cos(aa)*u,Math.sin(aa)*u,k.r*0.13,0,7);else{var px=Math.cos(aa)*u,py=Math.sin(aa)*u,s=k.r*0.16;c.moveTo(px,py-s);c.lineTo(px+s*0.8,py);c.lineTo(px,py+s);c.lineTo(px-s*0.8,py);c.closePath();}c.fill();}}
  var hasar=1-k.hp/k.hp0;if(hasar>0.05){c.strokeStyle='rgba(40,30,25,.6)';c.lineWidth=2.5;c.beginPath();var cz=Math.ceil(hasar*4);for(var m=0;m<cz;m++){var b=m*1.7+0.4;c.moveTo(0,0);c.lineTo(Math.cos(b)*k.r*0.5,Math.sin(b)*k.r*0.5);c.lineTo(Math.cos(b+0.35)*k.r*0.85,Math.sin(b+0.35)*k.r*0.85);}c.stroke();}
- c.restore();}
-function dozerCiz(){var d=O.dz,c=cx,g=gorunum(),s=g==='mega'?1.25:1;var govde=g==='altin'?'#E6B422':g==='mega'?'#F57C00':'#FBC02D',koyu=g==='altin'?'#A67C00':'#C17900';
- c.save();c.translate(d.x,d.y);c.rotate(d.a);c.scale(s,s);
+ c.restore();
+ if(k.patron){c.save();c.font='bold 15px sans-serif';c.textAlign='center';c.fillStyle='#3E2723';c.fillText('PATRON '+k.no,k.x,k.y-k.r-18);var w=k.r*2;c.fillStyle='rgba(255,255,255,.7)';rr(c,k.x-w/2,k.y-k.r-12,w,9,4);c.fill();c.fillStyle='#8D6E63';rr(c,k.x-w/2,k.y-k.r-12,w*Math.max(0,1-k.hp/k.hp0),9,4);c.fill();c.font=(k.r*0.7)+'px sans-serif';c.textBaseline='middle';c.fillText('🧰',k.x,k.y+2);c.restore();}}
+function dozerCiz(){var d=O.dz;dozerCizC(cx,d.x,d.y,d.a);}
+function dozerCizC(c,x0,y0,an){var g=gorunum(),s=g==='mega'?1.25:1,B=BOYA[boyaSec()];var govde=g==='altin'?'#E6B422':g==='mega'?'#F57C00':g==='kristal'?'#81D4FA':B[2],koyu=g==='altin'?'#A67C00':g==='mega'?'#C17900':g==='kristal'?'#0277BD':B[3];
+ var P=function(n){return DY.parca(K,n);},KR=function(n){var l=P(n);return l?DY.KADEME[l-1].renk:null;};var kp=P('kepce');
+ c.save();c.translate(x0,y0);c.rotate(an);c.scale(s,s);
  c.fillStyle='rgba(0,0,0,.15)';rr(c,-24,-20,50,44,10);c.fill();
- c.fillStyle='#424242';rr(c,-26,-24,46,12,5);c.fill();rr(c,-26,12,46,12,5);c.fill();
- c.strokeStyle='#616161';c.lineWidth=2;for(var i=0;i<6;i++){var x=-24+i*8;c.beginPath();c.moveTo(x,-24);c.lineTo(x,-12);c.moveTo(x,12);c.lineTo(x,24);c.stroke();}
+ c.fillStyle=P('palet')?'#263238':'#424242';rr(c,-26,-24,46,12,5);c.fill();rr(c,-26,12,46,12,5);c.fill();
+ c.strokeStyle=KR('palet')||'#616161';c.lineWidth=2;for(var i=0;i<6;i++){var x=-24+i*8;c.beginPath();c.moveTo(x,-24);c.lineTo(x,-12);c.moveTo(x,12);c.lineTo(x,24);c.stroke();}
+ if(P('motor')){c.fillStyle='#546E7A';rr(c,-30,-9,10,18,3);c.fill();c.strokeStyle=KR('motor');c.lineWidth=2;c.strokeRect(-29,-7,8,14);}
  c.fillStyle=govde;rr(c,-20,-14,36,28,7);c.fill();
+ if(g==='kristal'){c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(-16,-12);c.lineTo(-4,-12);c.lineTo(-14,10);c.closePath();c.fill();}
+ if(P('sasi')){c.fillStyle=KR('sasi');c.fillRect(-20,-2,36,4);}
  c.fillStyle='#BBDEFB';rr(c,-14,-9,14,18,4);c.fill();c.strokeStyle=koyu;c.lineWidth=2;c.strokeRect(-14,-9,14,18);
+ if(P('kabin')){c.fillStyle=KR('kabin');rr(c,-16,-11,18,22,4);c.globalAlpha=0.55;c.fill();c.globalAlpha=1;}
+ if(P('egzoz')){c.fillStyle='#78909C';c.beginPath();c.arc(-8,-13,4,0,7);c.fill();c.strokeStyle=KR('egzoz');c.lineWidth=2;c.stroke();}
  c.fillStyle=koyu;c.fillRect(16,-6,10,4);c.fillRect(16,2,10,4);
- c.fillStyle='#9E9E9E';rr(c,25,-26,8,52,3);c.fill();c.fillStyle='#757575';c.fillRect(31,-26,3,52);
+ var bw=52+8*kp;c.fillStyle=kp?KR('kepce'):'#9E9E9E';rr(c,25,-bw/2,8+kp,bw,3);c.fill();c.fillStyle='rgba(0,0,0,.25)';c.fillRect(31+kp,-bw/2,3,bw);
+ if(P('isik')){c.fillStyle='#FFF59D';c.beginPath();c.arc(14,-10,3.5,0,7);c.arc(14,10,3.5,0,7);c.fill();c.fillStyle='rgba(255,245,157,.18)';c.beginPath();c.moveTo(16,-12);c.lineTo(16+30+10*P('isik'),-26);c.lineTo(16+30+10*P('isik'),26);c.lineTo(16,12);c.closePath();c.fill();}
  c.restore();}
 function ciz(){var c=cx;c.setTransform(1,0,0,1,0,0);c.drawImage(O.zc,0,0);c.setTransform(DPR,0,0,DPR,0,0);
  /* satış kamyonu */
  var d=O.depo;c.save();c.translate(d.x,d.y);c.fillStyle='#FFB300';rr(c,-34,-18,46,36,6);c.fill();c.fillStyle='#E65100';rr(c,12,-14,22,28,5);c.fill();c.fillStyle='#B3E5FC';c.fillRect(22,-10,9,20);
  c.fillStyle='#333';[-24,0,24].forEach(function(x){c.beginPath();c.arc(x,-20,6,0,7);c.arc(x,20,6,0,7);c.fill();});c.font='bold 13px sans-serif';c.fillStyle='#4E342E';c.textAlign='center';c.fillText('SATIŞ',-10,5);c.restore();
  O.kayalar.forEach(kayaCiz);
- O.parca.forEach(function(p){var x=p.cx==null?p.x:p.cx,y=p.cy==null?p.y:p.cy;if(p.tip==='a'){c.fillStyle='#FFC107';c.strokeStyle='#A1700B';c.lineWidth=1.5;c.beginPath();c.arc(x,y,6,0,7);c.fill();c.stroke();}
+ O.parca.forEach(function(p){var x=p.cx==null?p.x:p.cx,y=p.cy==null?p.y:p.cy;if(p.tip==='m'){c.font='20px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(DY.MALZEME[p.m].ik,x,y);c.textBaseline='alphabetic';}else if(p.tip==='a'){c.fillStyle='#FFC107';c.strokeStyle='#A1700B';c.lineWidth=1.5;c.beginPath();c.arc(x,y,6,0,7);c.fill();c.stroke();}
   else{c.fillStyle='#9C6BFF';c.strokeStyle='#5E35B1';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y-8);c.lineTo(x+6,y);c.lineTo(x,y+8);c.lineTo(x-6,y);c.closePath();c.fill();c.stroke();}});
  if(O.hedef){c.strokeStyle='rgba(78,52,46,.35)';c.lineWidth=3;c.beginPath();c.arc(O.hedef.x,O.hedef.y,12,0,7);c.stroke();}
  dozerCiz();
