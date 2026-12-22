@@ -1500,13 +1500,14 @@ function renderGaraj(){stopTimer();window.scrollTo(0,0);app.innerHTML=homeTop('G
 function renderRozet(){stopTimer();window.scrollTo(0,0);app.innerHTML=homeTop('Rozetlerim')+badgesHTML(S.who);document.getElementById('hback').onclick=()=>renderStart();}
 function renderAyar(){stopTimer();window.scrollTo(0,0);const w=S.who;const it=(id,t,ex)=>'<button class="mi" id="'+id+'"><span>'+t+'</span>'+(ex?'<small>'+ex+'</small>':'')+'<i aria-hidden="true">›</i></button>';
  app.innerHTML=homeTop('Ayarlar')+'<div class="lbl">Oyun</div><div class="menu">'+it('help2','❓ Nasıl oynanır?')+(giftSeen()?it('giftb','🎬 Geçmiş olsun videosu'):'')+'</div>'+
-  '<div class="lbl">Anne-baba için</div><div class="menu">'+(w?it('rep','🔒 '+esc(PL[w].name)+' gelişim raporu','ses, sakin ekran, kayıt kopyalama burada'):'')+it('addp2','👥 Oyuncu ekle')+'</div>'+
+  '<div class="lbl">Anne-baba için</div><div class="menu">'+(w?it('rep','🔒 '+esc(PL[w].name)+' gelişim raporu','ses, sakin ekran, kayıt kopyalama burada'):'')+it('addp2','👥 Oyuncu ekle')+it('gorb','💬 Öneri ve hata bildir','yeni soru çeşidi de önerebilirsin')+'</div>'+
   (w&&!S.with.length&&!isTest()?hakHTML(w):'')+countHTML()+histHTML()+
   '<div class="note" style="text-align:center;margin-top:10px">Bu oyunu Tofita-san için babası yaptı 💛<br><span style="opacity:.7">'+surumYazi()+'</span></div>';
  document.getElementById('hback').onclick=()=>renderStart();
  document.getElementById('help2').onclick=()=>renderHelp(0);
  {const gb=document.getElementById('giftb');if(gb)gb.onclick=()=>giftOpen(0);}
  {const rb=document.getElementById('rep');if(rb)rb.onclick=()=>renderPin();}
+ document.getElementById('gorb').onclick=()=>renderGorusKapi();
  document.getElementById('addp2').onclick=()=>{const go=()=>{S.open='who';S.add=1;S.addPhoto=null;S.addKid=0;renderStart();homeAddFocus();};if(lsGet('bd_pin',null)&&!S.adultOK)return renderPin('',go,'Yeni oyuncu eklemek için bir büyük onaylasın.');go();};}
 function effLv(){return (!isKid(S.who)&&S.with.some(isKid))?Math.min(3,S.lv+2):S.lv;}
 function fullCode(){return S.code+String(Math.min(2,S.lv)*2+(S.count===24?1:0));}
@@ -2079,8 +2080,52 @@ function renderTurKur(){stopTimer();turCss();window.scrollTo(0,0);const now=new 
 {const _a=renderAyar;renderAyar=function(){_a();const ad=document.getElementById('addp2');if(!ad)return;const b=document.createElement('button');b.className='mi';b.id='turkur';b.innerHTML='<span>🏆 Turnuva kur</span><small>davet linki, herkese aynı sorular</small><i aria-hidden="true">›</i>';ad.after(b);
  b.onclick=()=>{const go=()=>renderTurKur();if(lsGet('bd_pin',null)&&!S.adultOK)return renderPin('',go,'Turnuva kurmak için bir büyük onaylasın.');go();};};}
 
-setTimeout(sonucGonder,3000);let seen=false;try{seen=localStorage.getItem('bd_seen')==='1';localStorage.setItem('bd_seen','1');}catch(e){}
-if(turLink())renderTur(turLink());else if(seen)renderStart();else renderHelp(0,1);
+/* ---------- büyükler için öneri / hata / soru çeşidi kutusu (yalnız ekleme; okuma yalnız okuyucu hesap) ---------- */
+const GORUS_COL=window.__BD_TEST?'gorusler_test':'gorusler',GORUS_MAX=800,GORUS_GUN=10;
+const GORUS_TUR=[['oneri','💡 Öneri','Neyi, nasıl değiştirelim?'],['hata','🐞 Hata','Ne yapıyordun, ne oldu? Hangi soruda ya da ekranda?'],['cesit','🧩 Yeni soru çeşidi','Nasıl bir soru olsun? Küçük bir örnek yazabilirsin.']];
+const GORUS_KIM=['Anne-baba','Öğretmen','Diğer'];
+function gorusKuyruk(){try{return JSON.parse(clGet('bdc_gq')||'[]');}catch(e){return [];}}
+/* e-posta ya da telefon numarası varsa gönderilmez */
+function gorusKisisel(t){const y='[\\s().\\/-]*',n='\\d\\d'+y+'\\d{3}'+y+'\\d\\d'+y+'\\d\\d(?!\\d)';return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(t)||new RegExp('(^|\\D)(?:(?:90|0)'+y+'[2-5]|5)'+n).test(t)||new RegExp('\\+(?:'+y+'\\d){10,}').test(t);}
+function gorusBugun(){try{const o=JSON.parse(clGet('bdc_gg')||'{}');return o.d===todayKey()?o.n:0;}catch(e){return 0;}}
+function gorusCihaz(){const u=navigator.userAgent||'';return (/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':'Diğer')+' '+innerWidth+'x'+innerHeight;}
+let GORUS_IS=null;
+function gorusGonder(){return GORUS_IS||(GORUS_IS=gorusYolla().finally(()=>{GORUS_IS=null;}));}
+async function gorusYolla(){try{if(!gorusKuyruk().length)return;const tok=await clToken();if(!tok)return;const base='projects/'+FB.projectId+'/databases/(default)/documents';
+ for(const it of gorusKuyruk()){const body={writes:[{update:{name:base+'/'+GORUS_COL+'/'+it.id,fields:{j:{stringValue:it.j}}},updateTransforms:[{fieldPath:'u',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]};
+  const r=await fetch('https://firestore.googleapis.com/v1/'+base+':commit',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(body)});
+  if(r.ok||r.status===409)clSet('bdc_gq',JSON.stringify(gorusKuyruk().filter(x=>x.id!==it.id)));else break;}
+ }catch(e){}}
+/* küçük büyük-kapısı: çocuk yanlışlıkla girmesin (güvenlik kilidi değil) */
+function renderGorusKapi(err){if(S.adultOK||S.gorusOK)return renderGorus();stopTimer();window.scrollTo(0,0);const a=12+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);
+ app.innerHTML=homeTop('Öneri ve hata bildir')+'<div class="card" style="text-align:center;max-width:420px;margin:20px auto"><div style="font-size:44px">🔒</div><div class="lbl" style="text-align:center;font-size:20px">Burası büyükler için</div><div class="note">Devam etmek için işlemi yap.</div><div style="font-size:30px;font-weight:800;margin:10px 0">'+a+' × '+b+' = ?</div><input class="txt" id="gkc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sonuç" style="max-width:140px;text-align:center;display:block;margin:0 auto">'+(err?'<div class="note" role="alert" style="color:#C62828">'+err+'</div>':'')+'<button class="btn green" id="gkok" style="margin-top:12px">Devam</button></div>';
+ const i=document.getElementById('gkc');i.focus();document.getElementById('hback').onclick=()=>renderAyar();
+ const go=()=>{if(+i.value===a*b){S.gorusOK=1;renderGorus();}else renderGorusKapi('Sonuç doğru değil, yeni işlemi dene.');};document.getElementById('gkok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();};}
+function renderGorus(){stopTimer();window.scrollTo(0,0);let tur='',kim='';
+ app.innerHTML=homeTop('Öneri ve hata bildir')+'<div class="card"><div class="lbl">Ne yazmak istiyorsun?</div><div class="row" role="group">'+GORUS_TUR.map(t=>'<button class="btn" data-gt="'+t[0]+'" aria-pressed="false">'+t[1]+'</button>').join('')+'</div>'+
+  '<div class="lbl" style="margin-top:16px">Sen kimsin? <span style="font-weight:600;opacity:.75">(istersen seç)</span></div><div class="row" role="group">'+GORUS_KIM.map(k=>'<button class="btn" data-gk="'+k+'" aria-pressed="false">'+k+'</button>').join('')+'</div>'+
+  '<label class="lbl" for="gtx" style="display:block;margin-top:16px">Mesajın</label><textarea class="txt" id="gtx" maxlength="'+GORUS_MAX+'" rows="6" placeholder="Önce yukarıdan bir konu seç" style="display:block;box-sizing:border-box;width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid #F2D9C4;border-radius:14px;background:#FFFBF7;color:inherit;resize:vertical"></textarea><div class="note" id="gsay" style="text-align:right;margin-top:4px">0 / '+GORUS_MAX+'</div>'+
+  '<div class="note"><b>İsim, telefon, e-posta ya da okul adı yazma.</b> Yazdığını yalnız oyunu yapan aile okur, oyunda kimseye gösterilmez. Mesajla birlikte yalnız oyunun sürümü, cihazın türü ve ekran boyutu gider. Buradan cevap yazılamaz.</div>'+
+  '<div class="note" id="gmsg" role="alert" style="color:#C62828;font-weight:700"></div><button class="btn green big" id="ggo" style="margin-top:10px">Gönder</button></div>';
+ const el=id=>document.getElementById(id),tx=el('gtx');el('hback').onclick=()=>renderAyar();
+ const sec=(q,b)=>app.querySelectorAll(q).forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});
+ app.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{tur=b.dataset.gt;sec('[data-gt]',b);tx.placeholder=GORUS_TUR.find(t=>t[0]===tur)[2];el('gmsg').textContent='';});
+ app.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{kim=kim===b.dataset.gk?'':b.dataset.gk;sec('[data-gk]',kim?b:null);});
+ tx.oninput=()=>{el('gsay').textContent=tx.value.length+' / '+GORUS_MAX;el('gmsg').textContent='';};
+ el('ggo').onclick=async()=>{const m=tx.value.trim(),u=t=>{el('gmsg').textContent=t;};
+  if(!tur)return u('Önce konuyu seç: öneri, hata ya da yeni soru çeşidi.');if(m.length<5)return u('Mesajını biraz daha açık yaz.');
+  if(gorusKisisel(m))return u('Mesajda telefon numarası ya da e-posta var gibi görünüyor. Onu silip yeniden dene.');
+  if(gorusBugun()>=GORUS_GUN)return u('Bugün bu cihazdan '+GORUS_GUN+' mesaj yazıldı. Yarın yine yazabilirsin.');
+  el('ggo').disabled=true;el('ggo').textContent='Gönderiliyor…';
+  const id=sonucId(),q=gorusKuyruk();q.push({id,j:JSON.stringify({tur,kim,m,v:VER,cihaz:gorusCihaz(),ts:Date.now()})});clSet('bdc_gq',JSON.stringify(q));clSet('bdc_gg',JSON.stringify({d:todayKey(),n:gorusBugun()+1}));
+  if(!gorusKuyruk().some(x=>x.id===id)){el('ggo').disabled=false;el('ggo').textContent='Gönder';return u('Bu cihaz mesajı kaydedemedi. Tarayıcının gizli modunda olabilirsin.');}
+  await Promise.race([(async()=>{await gorusGonder();if(gorusKuyruk().some(x=>x.id===id))await gorusGonder();})(),new Promise(r=>setTimeout(r,8000))]);
+  if(!document.getElementById('ggo'))return;const gitti=!gorusKuyruk().some(x=>x.id===id);window.scrollTo(0,0);
+  app.innerHTML=homeTop('Öneri ve hata bildir')+'<div class="card" id="gson" data-gitti="'+(gitti?1:0)+'" style="text-align:center"><div style="font-size:48px">'+(gitti?'💛':'📥')+'</div><div class="lbl" style="font-size:20px;text-align:center">'+(gitti?'Teşekkürler, mesajın ulaştı.':'Mesajın kaydedildi, henüz gönderilemedi.')+'</div><div class="note">'+(gitti?'Okuyup değerlendireceğiz.':'Oyun bu cihazda yeniden açıldığında kendiliğinden tekrar denenecek. Yeniden yazmana gerek yok.')+'</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="gyeni">Bir tane daha yaz</button><button class="btn green" id="gbit">Ana sayfa</button></div></div>';
+  el('hback').onclick=()=>renderAyar();el('gyeni').onclick=()=>renderGorus();el('gbit').onclick=()=>renderStart();};}
+
+setTimeout(gorusGonder,4000);setTimeout(sonucGonder,3000);let seen=false;try{seen=localStorage.getItem('bd_seen')==='1';localStorage.setItem('bd_seen','1');}catch(e){}
+if(turLink())renderTur(turLink());else if(location.hash==='#gorus')renderGorusKapi();else if(seen)renderStart();else renderHelp(0,1);
 }
 </script>
 </body>
