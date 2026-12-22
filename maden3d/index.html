@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3A2F28">
+<title>Büyük Kazı</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#BFD9E8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#cv{position:fixed;inset:0;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.kutu{white-space:nowrap;pointer-events:auto;background:rgba(40,32,28,.78);color:#FFF8E1;border-radius:14px;padding:6px 10px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sayac{display:grid;grid-template-columns:auto auto;gap:6px}
+.dugme{border:0;font:inherit;cursor:pointer;font-size:24px;padding:6px 12px}
+#asama{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:5;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 6px rgba(0,0,0,.35)}
+#asn{font-size:34px;font-weight:900;letter-spacing:.5px}
+.cubuk{width:220px;height:20px;background:rgba(40,32,28,.7);border-radius:10px;overflow:hidden;position:relative;margin:4px auto 0}
+.cubuk i{display:block;height:100%;width:0;background:#FFC93C;transition:width .6s}
+.cubuk b{position:absolute;inset:0;font-size:14px;line-height:20px;color:#fff}
+#yakit{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 124px);z-index:5;pointer-events:none;display:flex;gap:8px;align-items:center}
+#yakit .cubuk{width:180px;margin:0}
+#yb{transition:width .4s}
+.dolu{background:rgba(190,110,20,.9)!important}
+#bal{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 210px);transform:translateX(-50%);background:#FFF8E1;color:#4E342E;font-weight:800;font-size:19px;padding:10px 16px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;transition:opacity .6s;pointer-events:none;z-index:6;max-width:88vw;text-align:center}
+#bal.acik{opacity:1}
+#ok{opacity:0;transition:opacity .8s;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 166px);white-space:nowrap;transform:translateX(-50%);font-size:20px;font-weight:800;color:#4E342E;background:#FFE082;border-radius:14px;padding:6px 12px;z-index:5;pointer-events:none}
+#yyk{position:fixed;inset:0;pointer-events:none;z-index:6}
+.yy{position:absolute;left:0;top:0;font-size:28px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.5);white-space:nowrap}
+#pn{position:fixed;inset:0;background:rgba(40,30,25,.45);display:none;align-items:center;justify-content:center;z-index:20}
+#pi{background:#FFF8EC;color:#4E342E;border-radius:22px;padding:20px 22px;max-width:420px;width:86vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.pb{font-size:24px;font-weight:900;margin:4px 0 8px}.pm{font-size:19px;margin:6px 0}
+.ps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ps button{font:inherit;font-size:19px;font-weight:800;border:0;border-radius:14px;padding:10px 18px;background:#D7CCC8;color:#3E2723}
+.ps button.yesil{background:#43A047;color:#fff}
+#kum{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none}
+#kum button{pointer-events:auto;font:inherit;border:0;color:#3E2723;background:rgba(255,248,236,.88);box-shadow:0 3px 0 rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.2);touch-action:none;-webkit-tap-highlight-color:transparent}
+#kum button.bas{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25);background:#FFE082}
+.dpad{display:grid;grid-template-columns:78px 78px 78px;grid-template-rows:78px 78px 78px;gap:4px}
+.dpad button{border-radius:20px;font-size:44px;line-height:1}
+.dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}.dpad .r{grid-column:3;grid-row:2}.dpad .d{grid-column:2;grid-row:3}
+.kir{width:150px;height:150px;border-radius:50%;font-size:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FFC93C!important}
+.kir b{font-size:26px;font-weight:900}.kir.bas{background:#F2A900!important}
+.joy{pointer-events:auto;width:210px;height:210px;border-radius:50%;background:rgba(40,32,28,.55);border:4px solid rgba(255,248,236,.7);position:relative;touch-action:none;display:flex;align-items:center;justify-content:center}
+#joyb{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF8E1,#FFC93C 60%,#D69A00);box-shadow:0 4px 10px rgba(0,0,0,.35);pointer-events:none}
+.joy span{position:absolute;left:50%;transform:translateX(-50%);color:#FFF8E1;font-weight:800;font-size:14px;pointer-events:none}.j1{top:8px}.j2{bottom:8px}
+.tus4{display:grid;grid-template-columns:86px 86px;gap:6px}
+.tus4 button{height:64px;border-radius:16px;font-size:20px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.tus4 button i{font-style:normal;font-size:13px;font-weight:700;opacity:.8}
+.t-bom{background:#FFF1C9!important}.t-kol{background:#E3F2FD!important}.t-kep{background:#E8F5E9!important}.t-gov{background:#F3E5F5!important}
+#hpbar{position:fixed;left:0;top:0;width:90px;height:12px;border-radius:6px;background:rgba(40,32,28,.75);overflow:hidden;opacity:0;transition:opacity .5s;pointer-events:none;z-index:6;border:2px solid rgba(255,248,236,.85)}
+#hpbar i{display:block;height:100%;background:#FF9E3D;width:100%;transition:width .3s}
+.ust2{display:flex;gap:6px;flex-wrap:wrap;max-width:46vw}
+#hata{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#FFF8EC;color:#4E342E;font-size:20px;text-align:center;padding:20px;z-index:30}
+#yukl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#E9DCC8;color:#4E342E;font-size:22px;font-weight:800;z-index:25}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+ <div class="ust2"><button class="kutu dugme" id="ev" title="Madene dön">🏠</button><button class="kutu dugme" id="mod" style="font-size:17px"></button><button class="kutu dugme" id="bak" style="font-size:17px">🔧</button><div class="kutu" id="sev" style="font-size:15px"></div></div>
+ <div class="sayac">
+  <div class="kutu">🪙 <span id="al">0</span></div><div class="kutu">💎 <span id="ts">0</span></div>
+  <div class="kutu">🌟 <span id="yz">0</span></div><div class="kutu">🪣 <span id="kp">0/8</span></div>
+ </div>
+</div>
+<div id="asama"><div id="asn">Aşama 1</div><div class="cubuk"><i id="asb"></i><b id="asy">%0</b></div></div>
+<div id="yakit"><div class="kutu" style="pointer-events:none">⛽ <span id="ys">0 sn</span></div><div class="cubuk"><i id="yb"></i></div></div>
+<div id="ok">⬇️ Sarı halkaya git, kamyona yükle</div>
+<div id="bal"></div>
+<div id="kum"></div>
+<div id="hpbar"><i></i></div>
+<div id="yyk"></div>
+<div id="pn"><div id="pi"></div></div>
+<div id="hata"><div>Bu cihazda 3B görüntü açılamadı.<br><br><a href="../madeni/">⛏️ Dedektif Madeni'ne dön</a></div></div>
+<div id="yukl">⛏️ Maden hazırlanıyor…</div>
+<script src="../ortak/yildiz.js"></script>
+<script src="oyun.js"></script>
+<script>document.getElementById('yukl').remove();</script>
+</body>
+</html>

@@ -554,7 +554,7 @@ function gMirror(R,lv){const P=R.shuffle(SIDE);const a=P[0],b=P[1];const side=R.
   const q=choiceQ(R,'mirror',st,ans,ds);q.pr='Ayna '+WH+'. Aynada nasıl görünür? Sıraya da dikkat!';
   return W_(q,hor?'Ayna '+WH+': resimler baş aşağı döner ama sağ-sol sırası değişmez: '+a+' yine solda, '+b+' yine sağda.':'Ayna '+WH+': hem resimler ters döner hem de sıra değişir. Aynaya yakın olan aynada da aynaya yakın görünür.');}
  /* Zor/Uzman: 3 nesne, farklı boy ve eğim; ayrıntıdan tuzak */
- const c=P[2];const sz=R.shuffle([50,38,30]);const tl=R.pick([25,-25,35,-35]);const ti=R.int(3);
+ const c=P[2];const sz=R.shuffle([48,36,28]);const tl=R.pick([25,-25,35,-35]);const ti=R.int(3);
  const items=[a,b,c].map((e,i)=>({e,z:sz[i],r:i===ti?tl:0}));const water=hor;
  const one=(x,o)=>{const tf=[];if(o.mx)tf.push('scaleX(-1)');if(o.my)tf.push('scaleY(-1)');if(x.r)tf.push('rotate('+x.r+'deg)');return '<span style="display:inline-block;font-size:'+x.z+'px;line-height:1.1;'+(tf.length?'transform:'+tf.join(' ')+';':'')+'">'+czH(x.e,1.22)+'</span>';};
  const algn=fl=>side==='b'?(fl?'flex-start':'flex-end'):side==='t'?(fl?'flex-end':'flex-start'):'flex-end';
