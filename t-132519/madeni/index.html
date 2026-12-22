@@ -127,7 +127,7 @@ function ana(){
  var al=alanBul(secAlan());var yk=DY.yakit(K)+DY.yildiz(K)*DY.yakitOrani(K);
  var h='<h1>⛏️ Dedektif Madeni</h1><p class="alt">Bulmacada dikkatle bildiğin her soru buldozerine yakıt olur!</p>'+sayacHTML()+
  '<div class="kart" style="text-align:center"><button class="buyuk" id="git">🚜 Madene in: '+al.ik+' '+esc(al.ad)+'</button>'+
- (yk<1?'<div class="not" style="margin-top:8px;font-size:18px">⛽ Yakıtın yok. Bulmaca çözüp 🌟 topla, sonra gel!</div>':'<div class="not" style="margin-top:8px">Yakıtın yaklaşık '+Math.floor(yk)+' saniye yeter.</div>')+
+ (yk<1?'<div class="not" style="margin-top:8px;font-size:18px">⛽ Yakıtın yok. Bulmaca çözüp 🌟 topla, sonra gel!</div>':'<div class="not" style="margin-top:8px">'+(DY.yildiz(K)>0?'Madene inince 🌟 yıldızların yakıt olur: toplam ':'Yakıtın ')+'yaklaşık '+Math.floor(yk)+' saniye'+(DY.yildiz(K)>0?'.':' yeter.')+'</div>')+
  '<div class="satir"><button id="garaj" class="mavi">🔧 Buldozer garajı</button><button id="harita" class="yesil">🗺️ Maden haritası</button></div>'+
  '<div class="satir"><button id="atolye" class="mavi" style="background:#B2EBF2">🛠️ Dedektif Atölyesi</button><button id="gercek" style="background:#FFF59D">🗝️ Gerçek görevler</button></div>'+
  '<div class="satir"><button id="dukkan" class="mor">💎 Taş dükkânı</button><button id="muze">🦴 Fosil müzesi</button></div>'+

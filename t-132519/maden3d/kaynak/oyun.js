@@ -904,7 +904,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) kayde
 (function basla() {
   const n = DY.yakitDoldur(K); kaydet(); hud();
   if (!lsAl('bd_maden3d_ogren', 0)) {
-    panel('<div style="font-size:46px">🚜</div><div class="pb">Büyük Kazı</div><div class="pm" style="text-align:left;line-height:1.6">1️⃣ Soldaki tuşlarla ekskavatörü sür.<br>2️⃣ Bir bloğun önüne gel, sağdaki <b>KIR</b> tuşuna basılı tut.<br>3️⃣ Çıkan altın ve kristalleri topla.<br>4️⃣ Kepçe dolunca sarı halkaya gel, kamyona yükle!<br>🕹️ Usta olunca üstteki düğmeyle <b>Manuel</b> moda geç: bom, kol ve kepçeyi sen oynat.<br>⛽ Yakıt ve 🔧 bakım bulmacadan gelir. Dikkatle çözdükçe ekskavatörün gelişir!</div><div class="ps"><button id="pT" class="yesil">Hadi kazalım!</button></div>');
+    panel('<div style="font-size:46px">🚜</div><div class="pb">Büyük Kazı</div><div class="pm" style="text-align:left;line-height:1.6">1️⃣ Soldaki tuşlarla ekskavatörü sür.<br>2️⃣ Bir bloğun önüne gel, sağdaki <b>KIR</b> tuşuna basılı tut.<br>3️⃣ Çıkan altın ve kristalleri topla.<br>4️⃣ Kepçe dolunca sarı SAT halkasına gel. Kamyon gelir, yükünü alır!<br>🕹️ Usta olunca üstteki düğmeyle <b>Manuel</b> moda geç: bom, kol ve kepçeyi sen oynat.<br>⛽ Yakıt ve 🔧 bakım bulmacadan gelir. Dikkatle çözdükçe ekskavatörün gelişir!</div><div class="ps"><button id="pT" class="yesil">Hadi kazalım!</button></div>');
     $('pT').onclick = () => { lsYaz('bd_maden3d_ogren', 1); panelKapat(); };
   } else if (SEV > lsAl('bd_maden3d_sev', 1)) {
     const YENI = { 2: 'parlak boya, aynalar ve çalışma lambaları', 3: 'turuncu-beyaz boya, büyük kepçe, çift egzoz, kırmızı kamyon ve madende ağaçlar', 4: 'gece mavisi ve altın boya, altın dişli kepçe ve kristal lambalı maden' }[SEV];
