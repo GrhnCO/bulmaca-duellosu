@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+<script>
+/* TEST SÜRÜMÜ: kayıtlar ayrı alanda (bdtest_ öneki). Gerçek oyunun kayıtlarına dokunmaz. */
+(function(){if(window.__BD_TEST)return;var P='bdtest_',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k=S.key,cl=S.clear,ld=Object.getOwnPropertyDescriptor(S,'length');
+ function L(t){return t===window.localStorage;}
+ function ks(t){var a=[],n=ld.get.call(t);for(var i=0;i<n;i++){var x=k.call(t,i);if(x&&x.indexOf(P)===0)a.push(x.slice(P.length));}return a;}
+ S.getItem=function(x){return L(this)?g.call(this,P+x):g.call(this,x);};
+ S.setItem=function(x,v){return L(this)?st.call(this,P+x,v):st.call(this,x,v);};
+ S.removeItem=function(x){return L(this)?r.call(this,P+x):r.call(this,x);};
+ S.key=function(i){if(!L(this))return k.call(this,i);var a=ks(this);return i<a.length?a[i]:null;};
+ S.clear=function(){if(!L(this))return cl.call(this);var t=this;ks(t).forEach(function(x){r.call(t,P+x);});};
+ Object.defineProperty(S,'length',{configurable:true,get:function(){return L(this)?ks(this).length:ld.get.call(this);}});
+ window.__BD_TEST=1;
+})();
+</script>
+<script>
+(function(){var H='2de3589dccfb8f530b30604e39708f335a0f44cab457d734852d2dcbcc2fcdc7',SALT='bd-test-2026';
+ function ok(){try{return localStorage.getItem('bd_testgiris')===H.slice(0,12);}catch(e){return false;}}
+ if(ok())return;
+ document.documentElement.style.visibility='hidden';
+ document.addEventListener('DOMContentLoaded',function(){
+  var d=document.createElement('div');d.id='tgate';d.style.cssText='position:fixed;inset:0;background:#FFF8F0;z-index:99999;display:flex;align-items:center;justify-content:center;visibility:visible;font-family:system-ui,sans-serif';
+  d.innerHTML='<div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:320px;box-shadow:0 2px 12px rgba(0,0,0,.1)"><div style="font-size:20px;font-weight:700;margin-bottom:6px">🧪 Test sürümü</div><div style="font-size:14px;color:#6D4C41;margin-bottom:12px">Ebeveyn şifresini yaz.</div><input id="tpw" type="password" inputmode="numeric" style="font-size:20px;padding:8px;width:160px;text-align:center;border:2px solid #ccc;border-radius:10px"><br><button id="tgo" style="margin-top:12px;font-size:17px;padding:8px 20px;border:0;border-radius:10px;background:#4527A0;color:#fff">Gir</button><div id="tmsg" style="color:#C62828;font-size:14px;margin-top:8px"></div></div>';
+  document.body.appendChild(d);
+  function dene(){var v=document.getElementById('tpw').value.trim();crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+v)).then(function(b){var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+   if(h===H){localStorage.setItem('bd_testgiris',H.slice(0,12));d.remove();document.documentElement.style.visibility='';}else document.getElementById('tmsg').textContent='Şifre yanlış.';});}
+  document.getElementById('tgo').onclick=dene;document.getElementById('tpw').onkeydown=function(e){if(e.key==='Enter')dene();};
+ });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Plaka Ustası</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#dfeef5;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#2d4a6b;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  button{font:inherit;font-weight:700;font-size:20px;border:0;border-radius:16px;padding:12px 20px;background:#2f73a3;color:#fff;box-shadow:0 4px 0 #225678;cursor:pointer;touch-action:manipulation}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #225678}
+  button.yesil{background:#357f40;box-shadow:0 4px 0 #285f30}
+  button.gri{background:#5f6d7e;box-shadow:0 4px 0 #48535f}
+  .ekran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow:auto;box-sizing:border-box;
+    padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+  .ekran.acik{display:flex;animation:gel .6s ease}
+  @keyframes gel{from{opacity:0}to{opacity:1}}
+  h1{margin:4px 0;font-size:clamp(28px,6vmin,42px);text-align:center}
+  p{font-size:20px;margin:4px 0 12px;text-align:center;line-height:1.35}
+  #garaj{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;max-width:1040px}
+  .yer{background:#fff;border-radius:18px;padding:8px;box-shadow:0 3px 0 #bccfd9;color:#2d4a6b;font-size:16px;display:block;min-width:0}
+  .yer:active{box-shadow:0 1px 0 #bccfd9}
+  .yer svg{width:100%;height:auto;display:block}
+  .yer .ad{min-height:20px;margin-top:4px}
+  @media(max-width:700px){#garaj{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  #ust{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;left:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+  #ust button{pointer-events:auto;padding:10px 14px}
+  #oyun{padding:0;overflow:hidden;touch-action:none}
+  #tuval{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  #yan{position:absolute;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:3}
+  #ornek{background:#fff;border-radius:18px;box-shadow:0 3px 0 #bccfd9;box-sizing:border-box;padding:8px}
+  #ornek svg{width:100%;height:100%;display:block}
+  #turlar{display:flex;gap:8px}
+  #turlar i{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #7f96a8;box-sizing:border-box}
+  #turlar i.dolu{background:#e8a53a;border-color:#b5781a}
+  #soz{position:absolute;left:50%;transform:translateX(-50%);font-size:clamp(20px,3.6vmin,30px);font-weight:800;text-align:center;pointer-events:none;z-index:2}
+  #odul{justify-content:center}
+  #odulKamyon{width:min(560px,88vw,72vh)}
+  #odulKamyon svg{width:100%;height:auto;display:block;overflow:visible}
+  .takilan{animation:tak 1.6s cubic-bezier(.3,0,.3,1) both}
+  @keyframes tak{from{transform:translateY(-110px);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
+  #kagitPlaka{width:min(440px,80vw)}
+  #kagitPlaka svg{width:100%;height:auto;display:block}
+  #kagit,#kilit{justify-content:center}
+  .satir{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  #buyuk>div{max-width:640px;width:100%}
+  #buyuk p,#buyuk li{font-size:17px;text-align:left;line-height:1.45}
+  #buyuk ul{padding-left:22px;margin:6px 0 14px}
+  #buyuk h2{font-size:21px;margin:16px 0 6px}
+  #buyuk table{border-collapse:collapse;width:100%;font-size:17px;background:#fff;border-radius:12px;overflow:hidden}
+  #buyuk td,#buyuk th{padding:8px 10px;text-align:left;border-bottom:1px solid #dde7ec}
+  @media (prefers-reduced-motion:reduce){.takilan,.ekran.acik{animation:none}}
+</style>
+</head>
+<body>
+<div class="ekran" id="kilit"><h1>🔧 Garaj hazırlanıyor</h1><p>26 Aralık'ta açılıyor!</p></div>
+
+<div class="ekran" id="menu">
+  <div id="ust"><button class="gri" id="bButon" aria-label="Büyükler için, basılı tut">⚙️</button><button class="gri" id="sesButon">🔈</button></div>
+  <h1>Plaka Ustası</h1>
+  <p id="menuSoz"></p>
+  <div id="garaj"></div>
+</div>
+
+<div class="ekran" id="oyun">
+  <canvas id="tuval"></canvas>
+  <div id="soz" role="status"></div>
+  <div id="yan">
+    <div id="turlar"><i></i><i></i><i></i></div>
+    <div id="ornek"></div>
+    <button id="goster">▶ Göster</button>
+    <button class="gri" id="geri">Garaj</button>
+  </div>
+</div>
+
+<div class="ekran" id="odul">
+  <h1 id="odulBaslik"></h1>
+  <div id="odulKamyon"></div>
+  <div class="satir"><button class="yesil" id="odulDevam">Devam ▶</button></div>
+</div>
+
+<div class="ekran" id="kagit">
+  <h1>✏️ Bir plaka da kâğıda!</h1>
+  <p>Oyuncak kamyonuna tak, gerçek plakası olsun.</p>
+  <div id="kagitPlaka"></div>
+  <div class="satir"><button class="yesil" id="yazdim">Yazdım!</button><button class="gri" id="sonra">Başka zaman</button></div>
+</div>
+
+<div class="ekran" id="buyuk"><div>
+  <h1>Büyükler için</h1>
+  <h2>Yazan el</h2>
+  <div class="satir" style="justify-content:flex-start;margin:0"><button id="elSol">Sol el</button><button id="elSag">Sağ el</button></div>
+  <p>Örnek rakam ve düğmeler, elin örtmediği tarafta durur.</p>
+  <h2>Kâğıda yazarken (sol el)</h2>
+  <ul><li>Kâğıt gövdenin biraz solunda dursun, sol üst köşesi daha yukarıda olsun.</li>
+  <li>Kalemi ucundan 2-2,5 cm yukarıdan tutsun.</li><li>Tek plaka yeter. Düzeltme; istemezse "Başka zaman" de.</li></ul>
+  <h2>Rakam notları</h2>
+  <p>"Ters başladı", yolun görünmediği 3. turda kamyonun ilk anda ters yöne sürüldüğü sayıdır. Kaba bir ipucudur, bir ölçüm ya da tanı değildir.</p>
+  <table><thead><tr><th>Rakam</th><th>Plaka</th><th>Ters başladı</th></tr></thead><tbody id="notlar"></tbody></table>
+  <div class="satir"><button class="gri" id="bGeri">⬅ Geri</button></div>
+</div></div>
+
+<script>
+'use strict';
+/* Rakam yolları, 100 x 160 kutuda. Her dizi elemanı kalem kaldırmadan yapılan bir hamledir; yön = yazım yönü. */
+var RAKAM = [
+  ['M81 47 A36 66 0 0 0 19 113 A36 66 0 0 0 81 47'],
+  ['M26 48 L56 14 L56 146'],
+  ['M18 46 C18 4 84 4 82 50 C80 84 36 112 16 146 L86 146'],
+  ['M18 34 C30 6 80 6 80 44 C80 68 60 76 44 76 C66 76 86 88 86 112 C86 154 26 156 14 122'],
+  ['M58 14 L14 102 L90 102','M66 60 L66 146'],
+  ['M26 16 L22 72 C40 56 86 58 86 102 C86 152 28 156 14 126','M26 16 L80 16'],
+  ['M74 18 C40 26 16 70 16 106 C16 158 84 158 84 106 C84 64 22 66 17 100'],
+  ['M16 16 L84 16 L40 146'],
+  ['M76 32 C66 4 22 8 24 44 C26 76 82 78 82 116 C82 156 18 156 18 116 C18 80 74 76 78 44 C78 40 77 36 76 32'],
+  ['M81 44 C72 6 18 8 18 50 C18 92 78 92 82 48 L82 146']
+];
+var KAMYON = [
+  {ad:'Bulut',renk:'#4a8fd1',koyu:'#2f6aa3'},{ad:'Turuncu Dev',renk:'#e8913a',koyu:'#b86a1c'},
+  {ad:'Kurbağa',renk:'#5bb25e',koyu:'#3c8440'},{ad:'Mor Roket',renk:'#8d6cc9',koyu:'#66489d'},
+  {ad:'Kum Kaplanı',renk:'#e0b13c',koyu:'#a87f1c'},{ad:'Buz Ayısı',renk:'#8fc3e0',koyu:'#5a93b5'},
+  {ad:'Kiraz',renk:'#c9606b',koyu:'#96404a'},{ad:'Orman Devi',renk:'#4c8f7c',koyu:'#306656'},
+  {ad:'Gece Yolcusu',renk:'#50608c',koyu:'#354166'},{ad:'Şeker',renk:'#d98bb4',koyu:'#a85f86'}
+];
+var ACILIS = Date.UTC(2026,11,25,21,0);   /* 26 Aralık 2026 00:00, Türkiye saati */
+
+/* Kayıt: iki kopyanın birleşimi alınır, kazanılan plaka hiç azalmaz */
+function birlestir(a,b){
+  var o={plaka:[],ters:[]};
+  ['plaka','ters'].forEach(function(k){ for(var i=0;i<10;i++) o[k][i]=Math.max(+((a&&a[k])||[])[i]||0,+((b&&b[k])||[])[i]||0); });
+  return o;
+}
+
+if(typeof document!=='undefined'){(function(){
+  var $=function(i){return document.getElementById(i);}, NS='http://www.w3.org/2000/svg';
+  function oku(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+  function yaz(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  var kayit=birlestir(oku('pu_kayit'),oku('pu_kayit_yedek'));
+  var ayar=Object.assign({el:'sol',ses:true},oku('pu_ayar')||{});
+  function kaydet(){yaz('pu_kayit',kayit);yaz('pu_kayit_yedek',kayit);}
+
+  /* --- Ses --- */
+  var AC=null, sesTR=null;
+  function sesAc(){ if(!ayar.ses)return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume();}catch(e){} }
+  function nota(f,ne,sure,v){ if(!AC||!ayar.ses)return; var t=AC.currentTime+ne,o=AC.createOscillator(),g=AC.createGain(); o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+sure);o.start(t);o.stop(t+sure+.05); }
+  function ezgi(l){ l.forEach(function(f,i){nota(f,i*.14,.3,.09);}); }
+  function sesSec(){ sesTR=speechSynthesis.getVoices().filter(function(x){return /^tr/i.test(x.lang);})[0]||null; }
+  if(window.speechSynthesis){sesSec();speechSynthesis.onvoiceschanged=sesSec;}
+  function soyle(t){ $('soz').textContent=t; if(!ayar.ses||!window.speechSynthesis)return;
+    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(sesTR)u.voice=sesTR;u.volume=.6;speechSynthesis.speak(u);}catch(e){} }
+
+  /* --- Yolu eşit aralıklı noktalara böl --- */
+  var YOL=RAKAM.map(function(h){return h.map(function(d){
+    var p=document.createElementNS(NS,'path');p.setAttribute('d',d);var L=p.getTotalLength(),n=Math.round(L/2),a=[];
+    for(var i=0;i<=n;i++){var q=p.getPointAtLength(L*i/n);a.push([q.x,q.y]);} return a;});});
+  function yon(p,i,ad){ var a=p[Math.max(0,i-(ad||2))],b=p[Math.min(p.length-1,i+(ad||2))]; return Math.atan2(b[1]-a[1],b[0]-a[0]); }
+
+  /* --- SVG parçaları. Rakamlar yazı tipinden değil aynı yollardan çizilir, şekil her yerde aynıdır --- */
+  function rakamSvg(r,x,y,o,renk,kal){ return '<g transform="translate('+x+' '+y+') scale('+o+')" fill="none" stroke="'+renk+'" stroke-width="'+kal+'" stroke-linecap="round" stroke-linejoin="round">'+
+    RAKAM[r].map(function(d){return '<path d="'+d+'"/>';}).join('')+'</g>'; }
+  function plakaSvg(r,bos){ return '<rect width="220" height="62" rx="8" fill="#fff" stroke="#39434d" stroke-width="3"/><path d="M8 2h16v58H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="#2f5fae"/>'+
+    '<text x="98" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="33" fill="#222">TOFİTA</text>'+
+    (bos?'<rect x="171" y="6" width="40" height="50" rx="6" fill="none" stroke="#8b98a3" stroke-width="2" stroke-dasharray="5 5"/>'+rakamSvg(r,177,11,.26,'#b9c4cc',17):rakamSvg(r,175,7,.3,'#222',19)); }
+  function kamyonSvg(r,takili,anim){ var k=KAMYON[r];
+    return '<svg viewBox="0 0 320 236" aria-hidden="true"><ellipse cx="160" cy="222" rx="142" ry="10" fill="#c9d6dd"/>'+
+     '<rect x="86" y="14" width="148" height="78" rx="18" fill="'+k.renk+'"/><rect x="102" y="28" width="116" height="42" rx="10" fill="#dcecf4"/>'+
+     '<rect x="112" y="170" width="96" height="12" rx="6" fill="#5b6570"/>'+
+     '<rect x="8" y="108" width="66" height="114" rx="20" fill="#3b4249"/><rect x="246" y="108" width="66" height="114" rx="20" fill="#3b4249"/>'+
+     [122,142,162,182,202].map(function(y){return '<path d="M14 '+y+'h54M252 '+y+'h54" stroke="#59626b" stroke-width="6" stroke-linecap="round"/>';}).join('')+
+     '<rect x="40" y="78" width="240" height="94" rx="16" fill="'+k.renk+'"/><rect x="40" y="154" width="240" height="18" rx="9" fill="'+k.koyu+'"/>'+
+     '<circle cx="60" cy="97" r="9" fill="#d9695f"/><circle cx="260" cy="97" r="9" fill="#d9695f"/>'+
+     '<g transform="translate(50 90)"><g'+(anim?' class="takilan"':'')+'>'+plakaSvg(r,!takili)+'</g></g></svg>'; }
+  function ornekSvg(r){ /* küçük örnek: yol, hamle numarası, yön okları */
+    var s='<svg viewBox="-14 -10 128 180">'+rakamSvg(r,0,0,1,'#b9c8d2',17);
+    YOL[r].forEach(function(p,h){ for(var i=14;i<p.length-5;i+=20){ var a=yon(p,i)*180/Math.PI; s+='<path transform="translate('+p[i]+') rotate('+a+')" d="M-3 -5L4 0L-3 5" fill="none" stroke="#2d4a6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; }
+      var q=numaraYeri(r,h); s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="10" fill="#357f40"/><text x="'+q[0]+'" y="'+(q[1]+5)+'" text-anchor="middle" font-family="Arial" font-weight="700" font-size="14" fill="#fff">'+(h+1)+'</text>'; });
+    return s+'</svg>'; }
+  function numaraYeri(r,h){ var p=YOL[r][h][0]; /* aynı noktadan başlayan ikinci hamlenin numarası yana kayar */
+    if(h&&Math.hypot(p[0]-YOL[r][0][0][0],p[1]-YOL[r][0][0][1])<12) return [p[0]+22,p[1]]; return p; }
+
+  /* --- Ekranlar --- */
+  var ekran='';
+  function ac(ad){ ekran=ad; document.querySelectorAll('.ekran').forEach(function(e){e.classList.toggle('acik',e.id===ad);});
+    if(ad==='menu')menuCiz(); if(ad==='oyun'){boyut();if(!donuyor){donuyor=true;onceki=0;requestAnimationFrame(dongu);}} if(ad==='buyuk')buyukCiz(); }
+  function menuCiz(){ var n=kayit.plaka.filter(Boolean).length;
+    $('menuSoz').textContent=n===10?'Bütün kamyonların plakası hazır!':n?'Plakası olan kamyon: '+n+'. Sıradakini seç!':'Kamyonlar plakasız kalmış. Birini seç!';
+    $('sesButon').textContent=ayar.ses?'🔈':'🔇';
+    $('garaj').innerHTML=''; KAMYON.forEach(function(k,r){ var b=document.createElement('button');b.className='yer';b.dataset.r=r;
+      b.innerHTML=kamyonSvg(r,kayit.plaka[r]>0)+'<div class="ad">'+k.ad+'</div>'; b.setAttribute('aria-label',k.ad+', rakam '+r);
+      b.onclick=function(){sesAc();basla(r);}; $('garaj').appendChild(b); }); }
+  function buyukCiz(){ $('elSol').className=ayar.el==='sol'?'yesil':'gri'; $('elSag').className=ayar.el==='sag'?'yesil':'gri';
+    $('notlar').innerHTML=RAKAM.map(function(_,r){return '<tr><td>'+r+'</td><td>'+kayit.plaka[r]+'</td><td>'+kayit.ters[r]+'</td></tr>';}).join(''); }
+
+  /* --- Sürüş --- */
+  var cv=$('tuval'),cx=cv.getContext('2d'),W=0,H=0,O=1,OX=0,OY=0,donuyor=false,onceki=0;
+  var g=null; /* {r,tur,h,i,el(pointerId),fx,fy,izler,bekle,demo,bitti,yonBak} */
+  var KAL=[34,24,24], TOL=[25,20,27];   /* yol genişliği ve parmağın yoldan sapma payı (kutu birimi) */
+  function boyut(){ var d=Math.min(2,window.devicePixelRatio||1); W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+    var yatay=W>H, y=$('yan').style, sol=ayar.el==='sol', pw=yatay?Math.min(190,W*.2):110;
+    $('ornek').style.width=pw+'px'; $('ornek').style.height=(yatay?Math.min(pw*1.35,H*.42):pw*1.3)+'px';
+    y.flexDirection='column'; y.left=y.right='auto'; y[sol?'right':'left']='max(14px,env(safe-area-inset-'+(sol?'right':'left')+'))'; y.top=yatay?'50%':'max(12px,env(safe-area-inset-top))'; y.transform=yatay?'translateY(-50%)':'none';
+    var alanW=yatay?W-pw-60:W-40, ust=yatay?64:Math.max(330,H*.3), alanH=H-ust-(yatay?24:34);
+    O=Math.min(alanH/178,alanW/136); OX=(yatay&&!sol?W-alanW-10:yatay?10:20)+(alanW-100*O)/2; OY=ust+(alanH-160*O)/2;
+    $('soz').style.top=yatay?'16px':(ust-46)+'px'; $('soz').style.width=yatay?'60%':'92%'; $('soz').style.left=yatay?(OX+50*O)+'px':'50%'; }
+  addEventListener('resize',function(){if(ekran==='oyun')boyut();});
+  function X(p){return OX+p[0]*O;} function Y(p){return OY+p[1]*O;}
+
+  function basla(r){ g={r:r,tur:0}; turKur(); ac('oyun'); $('ornek').innerHTML=ornekSvg(r); goster(); }
+  function turKur(){ g.h=0;g.i=0;g.el=null;g.izler=[[]];g.bekle=0;g.demo=null;g.bitti=0;g.yonBak=null;g.tersSay=false;
+    [].forEach.call($('turlar').children,function(e,i){e.className=i<g.tur?'dolu':'';}); }
+  function goster(){ g.demo={h:0,i:0,ara:.5}; g.el=null; soyle('Önce izle.'); }
+  function sozTur(){ soyle(['Kamyonu tut, yoldan sür!','Şimdi yol daha dar!','Yolu sen hatırla!'][g.tur]); }
+
+  function yer(e){return [(e.clientX-OX)/O,(e.clientY-OY)/O];}
+  function kamyonNerede(){ var p=YOL[g.r][g.h]; return p[Math.min(g.i,p.length-1)]; }
+  cv.addEventListener('pointerdown',function(e){ e.preventDefault(); if(!g||g.bitti||g.el!==null)return; sesAc();
+    var f=yer(e),k=g.demo?YOL[g.r][0][0]:kamyonNerede();
+    if(g.demo&&(g.h||g.i))k=kamyonNerede();
+    if(Math.hypot(f[0]-k[0],f[1]-k[1])>30)return;   /* avuç ya da başka parmak: yok say */
+    if(g.demo){g.demo=null;$('soz').textContent='';}
+    g.el=e.pointerId;g.f=f;g.bekle=0; if(g.i===0)g.yonBak=f; try{cv.setPointerCapture(e.pointerId);}catch(_){} });
+  cv.addEventListener('pointermove',function(e){ if(!g||g.el!==e.pointerId)return; e.preventDefault();
+    var l=e.getCoalescedEvents?e.getCoalescedEvents():[]; if(!l.length)l=[e]; for(var i=0;i<l.length&&g.el!==null;i++)surukle(yer(l[i])); });
+  function birak(e){ if(g&&g.el===e.pointerId){g.el=null;g.bekle=0;} }
+  cv.addEventListener('pointerup',birak);cv.addEventListener('pointercancel',birak);
+  document.addEventListener('touchmove',function(e){if(ekran==='oyun')e.preventDefault();},{passive:false});
+
+  function surukle(f){ var a=g.f,n=Math.max(1,Math.ceil(Math.hypot(f[0]-a[0],f[1]-a[1])/3)); g.f=f;
+    for(var k=1;k<=n&&g.el!==null;k++)ilerle([a[0]+(f[0]-a[0])*k/n,a[1]+(f[1]-a[1])*k/n]); }
+  function ilerle(f){ var p=YOL[g.r][g.h],en=1e9,j=g.i;
+    if(g.yonBak&&Math.hypot(f[0]-g.yonBak[0],f[1]-g.yonBak[1])>16){ /* yalnız 3. tur: ilk hareket ters yöne mi? */
+      var s=p[Math.min(10,p.length-1)],dx=s[0]-p[0][0],dy=s[1]-p[0][1];
+      if(g.tur===2&&!g.tersSay&&(f[0]-g.yonBak[0])*dx+(f[1]-g.yonBak[1])*dy<0){g.tersSay=true;kayit.ters[g.r]++;kaydet();}
+      g.yonBak=null; }
+    /* kamyon yalnız ileri gider; ileriye dar bir pencereden bakıldığı için yol kesişmelerinde atlamaz */
+    for(var q=g.i;q<=Math.min(p.length-1,g.i+9);q++){var d=Math.hypot(f[0]-p[q][0],f[1]-p[q][1]);if(d<en){en=d;j=q;}}
+    if(en>TOL[g.tur])return;
+    if(j>g.i){g.i=j;g.bekle=0;}
+    g.izler[g.h].push(f);
+    if(g.i>=p.length-7){ /* son küçük parça tamamlanmış sayılır */ g.i=p.length-1;g.el=null;
+      if(g.h<YOL[g.r].length-1){g.h++;g.i=0;g.izler.push([]);nota(523,0,.25,.08);soyle('Şimdi ikinci yol!');}
+      else{g.bitti=.001;ezgi([523,659,784]);soyle(['Tam gaz!','Usta sürücü!','Kendin hatırladın!'][g.tur]);} } }
+  function turBitti(){ if(g.tur<2){g.tur++;turKur();sozTur();return;}
+    var r=g.r; kayit.plaka[r]++;kaydet(); $('odulBaslik').textContent=KAMYON[r].ad+' plakasını aldı!'; $('odulKamyon').innerHTML=kamyonSvg(r,true,true);
+    ac('odul'); ezgi([392,523,659,784,1047]); }
+
+  /* --- Çizim: yavaş ve yumuşak; yanıp sönme, sarsıntı yok --- */
+  function cizgi(l,kal,renk,b,s){ b=b||0;s=s===undefined?l.length-1:s; if(s-b<1)return; cx.strokeStyle=renk;cx.lineWidth=kal*O;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(X(l[b]),Y(l[b]));for(var i=b+1;i<=s;i++)cx.lineTo(X(l[i]),Y(l[i]));cx.stroke(); }
+  function ok(p,i,a){ cx.save();cx.translate(X(p[i]),Y(p[i]));cx.rotate(yon(p,i));cx.strokeStyle='rgba(255,255,255,'+a+')';cx.lineWidth=2.6*O;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(-3*O,-5*O);cx.lineTo(3*O,0);cx.lineTo(-3*O,5*O);cx.stroke();cx.restore(); }
+  function kutu(x,y,w,h,r,c){cx.fillStyle=c;cx.beginPath();cx.moveTo((x+r)*O,y*O);cx.arcTo((x+w)*O,y*O,(x+w)*O,(y+h)*O,r*O);cx.arcTo((x+w)*O,(y+h)*O,x*O,(y+h)*O,r*O);cx.arcTo(x*O,(y+h)*O,x*O,y*O,r*O);cx.arcTo(x*O,y*O,(x+w)*O,y*O,r*O);cx.fill();}
+  function ustKamyon(q,a,alfa){ var k=KAMYON[g.r]; cx.save();cx.globalAlpha=alfa;cx.translate(X(q),Y(q));cx.rotate(a);
+    [[-12,-13],[4,-13],[-12,7],[4,7]].forEach(function(t){kutu(t[0],t[1],10,6,2,'#2f353b');});
+    kutu(-15,-8,30,16,4,k.renk);kutu(-13,-6,11,12,2,k.koyu);kutu(2,-6,6,12,2,'#dcecf4');
+    kutu(12.5,-6.5,2.5,4,1,'#fff3c4');kutu(12.5,2.5,2.5,4,1,'#fff3c4');cx.restore(); }
+  var aci=0,sonYer='';
+  function dongu(t){ if(ekran!=='oyun'){donuyor=false;return;} requestAnimationFrame(dongu);
+    var dt=Math.min(.05,onceki?(t-onceki)/1000:.016);onceki=t; adim(dt); if(ekran==='oyun')ciz(dt); }
+  function adim(dt){ var y=YOL[g.r];
+    if(g.demo){ var d=g.demo; if(d.ara>0)d.ara-=dt; else{d.i+=dt*48; if(d.i>=y[d.h].length-1){ if(d.h<y.length-1){d.h++;d.i=0;d.ara=.6;} else if(!d.son){d.i=y[d.h].length-1;d.son=1;d.ara=.7;} else{g.demo=null;sozTur();} }} return; }
+    if(g.bitti){g.bitti+=dt;if(g.bitti>1.8)turBitti();return;}
+    g.bekle+=dt; }
+  function ciz(dt){ var y=YOL[g.r],gizli=g.tur===2&&!g.demo&&!g.bitti;
+    cx.clearRect(0,0,W,H); cx.fillStyle='#cfe3c4'; kutuPx(OX-22*O,OY-10*O,144*O,180*O,14*O);
+    if(!gizli){ y.forEach(function(p){cizgi(p,KAL[g.tur]+5,'#b3c2ab');}); y.forEach(function(p){cizgi(p,KAL[g.tur],'#7b8791');}); }
+    var dm=g.demo, h=dm?dm.h:g.h, i=dm?Math.floor(dm.i):g.i, p=y[h];
+    if(!gizli){ /* geçilen yol sarıya boyanır */
+      y.forEach(function(q,k){ if(k<h)cizgi(q,8,'#f0c65a'); }); cizgi(p,8,'#f0c65a',0,i);
+      if(g.tur===0||dm)for(var k=i+14;k<p.length-4;k+=14)ok(p,k,.95); }
+    else{ g.izler.forEach(function(l){cizgi(l,10,'#4b5a68');});
+      /* takılırsa sıradaki kısa parça yavaşça belirir */
+      var ip=Math.max(0,Math.min(1,(g.bekle-3)/1.2)); if(ip>0){cx.globalAlpha=ip*.75;cizgi(p,16,'#7b8791',i,Math.min(p.length-1,i+34));for(var m=i+12;m<Math.min(p.length-2,i+34);m+=11)ok(p,m,.95);cx.globalAlpha=1;} }
+    if(g.bitti&&g.tur===2)g.izler.forEach(function(l){cizgi(l,10,'#f0c65a');});
+    if(!gizli&&g.tur===1&&!dm&&g.bekle>3){var a2=Math.min(1,(g.bekle-3)/1.2);for(var n=i+12;n<Math.min(p.length-2,i+40);n+=12)ok(p,n,a2*.95);}
+    if(!dm&&!g.bitti&&g.i===0){ /* başlangıç halkası */ cx.strokeStyle='#357f40';cx.lineWidth=2.5*O;cx.beginPath();cx.arc(X(p[0]),Y(p[0]),21*O,0,7);cx.stroke(); }
+    var q=p[i],ha=yon(p,i,3); if(gizli&&g.el!==null&&g.i>0&&g.izler[g.h].length)q=g.izler[g.h][g.izler[g.h].length-1];
+    var anahtar=h+(dm?'d':'')+g.tur; if(sonYer!==anahtar||i===0){aci=ha;sonYer=anahtar;} var fa=Math.atan2(Math.sin(ha-aci),Math.cos(ha-aci)); aci+=fa*Math.min(1,dt*9);
+    ustKamyon(q,aci,dm?.75:1); }
+  function kutuPx(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.fill();}
+
+  /* --- Düğmeler --- */
+  $('goster').onclick=function(){ if(g.bitti)return; g.i=0;g.h=0;g.izler=[[]];goster(); };
+  $('geri').onclick=function(){ac('menu');};
+  $('odulDevam').onclick=function(){ $('kagitPlaka').innerHTML='<svg viewBox="-3 -3 226 68">'+plakaSvg(g.r)+'</svg>'; ac('kagit'); };
+  $('yazdim').onclick=function(){sesAc();ezgi([523,784]);ac('menu');$('menuSoz').textContent='Artık gerçek bir plakan var!';};
+  $('sonra').onclick=function(){ac('menu');};
+  $('sesButon').onclick=function(){ayar.ses=!ayar.ses;yaz('pu_ayar',ayar);if(!ayar.ses&&window.speechSynthesis)speechSynthesis.cancel();$('sesButon').textContent=ayar.ses?'🔈':'🔇';};
+  var bs=null; /* büyükler bölümü: 2 saniye basılı tut */
+  $('bButon').addEventListener('pointerdown',function(){bs=setTimeout(function(){ac('buyuk');},2000);});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(o){$('bButon').addEventListener(o,function(){clearTimeout(bs);});});
+  $('bGeri').onclick=function(){ac('menu');};
+  $('elSol').onclick=function(){ayar.el='sol';yaz('pu_ayar',ayar);buyukCiz();}; $('elSag').onclick=function(){ayar.el='sag';yaz('pu_ayar',ayar);buyukCiz();};
+  document.addEventListener('contextmenu',function(e){e.preventDefault();});
+  if(/[?&]onizle=1/.test(location.search)) window.__pu={yol:YOL,durum:function(){return g;},ekran:function(){return ekran;},px:function(p){return [X(p),Y(p)];},kayit:function(){return kayit;}};
+  ac(Date.now()<ACILIS&&!/[?&]onizle=1/.test(location.search)?'kilit':'menu');
+})();}
+</script>
+</body>
+</html>
