@@ -131,14 +131,14 @@ function ana(){
  '<div class="satir"><button id="garaj" class="mavi">🔧 Buldozer garajı</button><button id="harita" class="yesil">🗺️ Maden haritası</button></div>'+
  '<div class="satir"><button id="atolye" class="mavi" style="background:#B2EBF2">🛠️ Dedektif Atölyesi</button><button id="gercek" style="background:#FFF59D">🗝️ Gerçek görevler</button></div>'+
  '<div class="satir"><button id="dukkan" class="mor">💎 Taş dükkânı</button><button id="muze">🦴 Fosil müzesi</button></div>'+
- '<div class="satir"><button id="bulmaca" style="background:#FFCC80">🧩 Bulmacaya git, 🌟 topla</button></div></div>'+
+ '<div class="satir"><button id="buyukkazi" style="background:#C5E1A5">🚜 Büyük Kazı (3B, yeni)</button></div><div class="satir"><button id="bulmaca" style="background:#FFCC80">🧩 Bulmacaya git, 🌟 topla</button></div></div>'+
  bugunHTML()+patronHTML(al)+
  '<div class="kart"><div style="font-size:19px;font-weight:800">🌟 Dedektif Yıldızı nasıl kazanılır?</div><div class="not" style="font-size:17px">• Bulmacada soruyu <b>düşünerek</b> bil: 1 🌟<br>• Altın damar türünü bil: 2 🌟<br>• Tekrar Vakası\'nda yeni soruyu bil: 2 🌟<br>• Moladan sonraki ilk oyun: +'+DY.MOLA_ODUL+' 🌟<br>Çok hızlı basılan cevap yakıt olmaz. Dedektif önce iyice bakar! 🔍</div></div>'+
  '<div class="satir"><button id="sesB" style="font-size:16px">🔈 Ses: '+(SES.acik()?'açık':'kapalı')+'</button></div><div class="surum">'+SURUM+'</div>';
  APP.innerHTML=h;
  $('git').onclick=function(){SES.ac();oyunAc(secAlan());};
  $('garaj').onclick=garaj;$('harita').onclick=harita;$('atolye').onclick=atolye;$('gercek').onclick=gercek;$('dukkan').onclick=dukkan;$('muze').onclick=muze;
- $('bulmaca').onclick=function(){location.href='../';};
+ $('bulmaca').onclick=function(){location.href='../';};$('buyukkazi').onclick=function(){kaydet();location.href='../maden3d/';};
  $('sesB').onclick=function(){lsYaz('bd_maden_ses',SES.acik()?0:1);ana();};
  DY.molaGoster&&DY.molaGoster();
 }
