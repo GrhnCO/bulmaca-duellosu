@@ -60,6 +60,7 @@
   #hud .kutu{background:rgba(255,255,255,.85);border-radius:14px;padding:6px 12px;font-size:clamp(15px,3.4vmin,22px);font-weight:700;color:#2d4a6b}
   #hud button{pointer-events:auto;margin:0 0 0 8px;padding:8px 14px;font-size:clamp(18px,3.6vmin,22px)}
   #hud .satir{flex-wrap:nowrap}
+  body.oyunda #cikB{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
   #menuSes{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;margin:0;padding:8px 14px}
   :root{--p:clamp(78px,21vmin,150px);--alt:calc(clamp(14px,5vh,44px) + env(safe-area-inset-bottom))}
   .ped{position:fixed;bottom:0;z-index:10;width:var(--p);height:var(--p);border-radius:50%;display:none;align-items:center;justify-content:center;
@@ -145,6 +146,7 @@
 <div class="ekran" id="durdu">
   <h2>⏸ Mola</h2>
   <div class="satir"><button class="yesil" id="devam">▶ Devam</button><button class="turuncu" id="bastan">↺ Baştan</button><button class="gri" id="anaMenu">🏁 Menü</button></div>
+  <button id="durduCik" style="background:#C2410C;box-shadow:0 4px 0 #8a2d07">⬅ Oyundan çık</button>
 </div>
 
 <div class="ekran" id="sonuc">
@@ -153,8 +155,10 @@
   <p class="para" id="sonucToplam"></p>
   <p id="sonucIpucu"></p>
   <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🏁 Menü</button></div>
+  <button id="sonucCik" style="background:#C2410C;box-shadow:0 4px 0 #8a2d07">⬅ Oyundan çık</button>
 </div>
 
+<script src="../ortak/cikis.js"></script>
 <script>
 'use strict';
 /* ====== SAF MANTIK (tarayıcısız da çalışır; testler bunu kullanır) ====== */
@@ -518,6 +522,7 @@ if (typeof document !== 'undefined') {
     ['gaz','fren','gosteri'].forEach(function(e){ $(e).style.display = oyunda ? 'flex' : 'none'; });
     $('korna').style.display = oyunda ? 'block' : 'none';
     ekranAdi = ad;
+    CIKIS.goster(ad !== 'durdu' && ad !== 'sonuc'); document.body.classList.toggle('oyunda', oyunda);
     if (ad === 'menu') menuYenile();
     if (ad === 'garaj'){ madenEkle(); kaydet(); garajYenile(); }
     if (ad === 'ayarlar') ayarYenile();
@@ -804,6 +809,8 @@ if (typeof document !== 'undefined') {
   $('garajKapat').onclick = function(){ ekranAc('menu'); };
   $('ayarAc').onclick = function(){ sesBaslat(); ekranAc('ayarlar'); };
   $('ayarKapat').onclick = function(){ ekranAc('menu'); };
+  $('durduCik').onclick = $('sonucCik').onclick = function(){ CIKIS.cik(); };
+  window.CIKIS_SOR = function(){ if (ekranAdi!=='oyun') return false; $('hudDur').onclick(); return true; };
   $('hudDur').onclick = function(){ if (ekranAdi==='oyun'){ girdi.gaz = girdi.fren = girdi.gosteri = false; ekranAc('durdu'); muzikDurdur(); motorDurdur(); } };
   $('devam').onclick = function(){ ekranAc('oyun'); muzik.aktif = true; muzik.zaman = AC ? AC.currentTime+0.1 : 0; motorBaslat(); };
   $('bastan').onclick = function(){ bolumBaslat(bolum.no); };

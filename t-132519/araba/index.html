@@ -39,7 +39,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF8EC;color:#3E2723;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#app{max-width:920px;margin:0 auto;padding:14px 14px 40px;min-height:100vh;transition:opacity .4s ease}
+#app{max-width:920px;margin:0 auto;padding:calc(max(8px,env(safe-area-inset-top)) + 60px) 14px 40px;min-height:100vh;transition:opacity .4s ease}
 #app.solgun{opacity:0}
 h1{font-size:30px;margin:6px 0 4px;text-align:center}
 h2{font-size:24px;margin:8px 0;text-align:center}
@@ -110,6 +110,7 @@ a{color:#E65100}
 </head>
 <body>
 <div id="app"></div>
+<script src="../ortak/cikis.js"></script>
 <script>
 /* ===== Akıllı Araba Kupası · saf üreticiler (node ile test edilir) ===== */
 var SURUM='18 Ara 2026 · araba v2';
@@ -402,6 +403,7 @@ if(typeof document!=='undefined'){
  var ipucuSay=function(){return parseInt(LS.al('ay_ipucu')||'0',10)||0;};
 
  var S={ekran:'ana'};
+ window.CIKIS_SOR=function(){if(S.ekran!=='soru'&&S.ekran!=='yaris')return false;CIKIS.sor('Çıkmak istiyor musun? Bu bölüm baştan başlar. Kupaların ve arabaların duruyor.');return true;};
  /* ===== Ses: başta kısık, Ayarlar'dan kapanır ===== */
  var SES={ctx:null,ana:null,mz:null,adim:0,
   acik:function(k){return LS.al(k)!=='0';},
