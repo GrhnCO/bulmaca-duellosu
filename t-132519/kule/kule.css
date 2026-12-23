@@ -1,0 +1,13 @@
+.top{gap:10px}.kbox{background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 1px 5px rgba(0,0,0,.08);max-width:100%}
+.opt{color:#3A2418;font-family:inherit}.stem{overflow-x:auto}
+.mem{grid-template-columns:repeat(var(--g),minmax(0,72px))!important;justify-content:center}.mcell{width:100%;height:auto;aspect-ratio:1}
+.kapi{border-radius:26px;padding:26px 18px;text-align:center;color:#2b1a10;margin-bottom:14px}
+.kapi .em{font-size:96px;line-height:1.15}.kapi h2{font-size:38px;margin:4px 0}.kapi .zor{display:inline-block;background:#fff;border-radius:999px;padding:6px 18px;font-weight:900;font-size:21px;margin:6px 0}.kapi p{font-size:22px;font-weight:700;line-height:1.4;margin:10px auto;max-width:560px}
+.kule{display:flex;flex-direction:column;gap:5px;align-items:center;margin:6px 0 14px}.kule>div{border-radius:12px;padding:8px 12px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;min-height:50px;border:3px solid transparent}
+.kule .ben{border-color:#E0660F}.kule .av{margin:0}.kule .sag{margin-left:auto;display:flex;align-items:center;gap:4px;white-space:nowrap}.kule svg{width:32px;height:32px}
+.ody{font-weight:800;font-size:19px;padding:9px 4px;border-bottom:1px solid #F0E0CC;display:flex;align-items:center;gap:8px}.ody:last-child{border:0}.ody span.d{margin-left:auto;text-align:right}
+.acik{background:#fff;border-radius:18px;padding:14px 18px;font-size:20px;line-height:1.45;margin:14px 0}.acik b{font-size:24px}
+.pl{font-family:inherit}.reklam{background:linear-gradient(#FFE8C2,#FFD3A1);border-radius:24px;padding:22px;text-align:center;margin:14px 0}.reklam h2{font-size:30px;margin:0 0 6px}.reklam p{font-size:20px;font-weight:700;margin:6px 0;line-height:1.4}
+.odakod{font-size:15px;color:#7A5A45;text-align:center;margin-top:10px}
+.bol{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.bol button{font-family:inherit;color:#3A2418;background:#fff;border:3px solid #F0E0CC;border-radius:18px;padding:10px 4px;font-size:14px;line-height:1.35}.bol button.on{border-color:#E0660F;background:#FFF1E0}.bol span{display:block;font-size:36px;line-height:1.2}.bol b{display:block;font-size:17px}
+@media(max-width:480px){.torba{padding:8px 2px 10px}.torba i{width:clamp(12px,4.6vw,22px);height:26px;font-size:14px}}
