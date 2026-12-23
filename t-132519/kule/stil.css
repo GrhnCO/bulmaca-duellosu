@@ -183,7 +183,7 @@ body.calm #tb.late{background:#2BA4C8!important}
 .ktdurt{display:inline-flex;transform:rotate(-8deg) scale(1.15);transition:transform .4s}
 .ktip{position:fixed;left:50%;transform:translateX(-50%);bottom:12%;white-space:nowrap;background:#fff;border-radius:20px;padding:8px 18px;box-shadow:0 2px 10px rgba(0,0,0,.15);text-align:center;font-size:22px;font-weight:900;color:#3A2418;opacity:0;transition:opacity .6s;pointer-events:none}
 
-/* Yılbaşı teması "Lacivert Fener Gecesi" (19.12, Gürhan seçti; 15 Ocak'ta kendiliğinden kalkar). Işık: sabit sıcak, çok yavaş (7 sn) %80-100 nefes, sırayla; sakin ekranda tamamen durağan. */
+/* Yılbaşı teması "Lacivert Fener Gecesi" (19.12; 15 Ocak'ta kendiliğinden kalkar). Işık: sabit sıcak, çok yavaş (7 sn) %80-100 nefes, sırayla; sakin ekranda tamamen durağan. */
 html.yil,body.yil{background:#14213d}body.yil{min-height:100vh;background:linear-gradient(180deg,#14213d 0,#2b3d66 600px,#33477a 100%)}
 body.yil #homescr{position:relative;z-index:1}
 body.yil .hbar h1{color:#f3ead8;text-shadow:0 2px 0 rgba(0,0,0,.25)}
