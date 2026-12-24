@@ -11,5 +11,5 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
 const $=i=>document.getElementById(i),v=$('v');
 $('g').href='./'+(location.search||'?oda=FERCB-YVX5D');
 function oyna(){$('p').style.display=$('s').style.display='none';v.currentTime=0;v.muted=false;v.play().catch(()=>{$('p').style.display='';});}
-$('p').onclick=$('t').onclick=oyna;v.onended=()=>{$('s').style.display='flex';};
+$('p').onclick=$('t').onclick=oyna;v.onended=()=>{try{localStorage.setItem('bdtest_kule_fr_'+(new URLSearchParams(location.search).get('oda')||'FERCB-YVX5D'),'1');}catch(e){}$('s').style.display='flex';};
 </script></body></html>
