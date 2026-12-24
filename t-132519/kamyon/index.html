@@ -496,32 +496,42 @@ if (typeof document !== 'undefined') {
   }
 
   /* Anlatıcı: Türkçe konuşma, aynı cümle peş peşe tekrar etmez */
+  /* 24.12: sözler çoğaltıldı (Ali Mavi aynı sözlerden sıkıldı). Eski sözler başta, numaraları ses dosyalarıyla aynı;
+     yeni sözlerin sesi ses/oyun/kamyon_<tür>_<sıra>.mp3 olarak eklenince kendiliğinden çalar. Dosyası yoksa yalnız yazı çıkar. */
   var CUMLE = {
-    basla: ['Motorlar hazır mı? Hadi gidelim!', 'Gösteri başlıyor!', 'Kemerler takıldı, yola çıkıyoruz!', 'Seyirciler seni bekliyor!', 'Bugün çok güzel bir gün, haydi sür!'],
-    ezme: ['Ezdin!', 'Çatır çatır!', 'Hurda araba dümdüz oldu!', 'Bir tane daha!', 'Krak! Harika!', 'Ezme ustası!'],
-    takla: ['Takla! Muhteşem!', 'Vay, bir tur döndün!', 'Seyirciler alkışlıyor!', 'Bu taklaya bayıldım!', 'Uçan kamyon!'],
-    ciftTakla: ['İki takla! İnanılmaz!', 'Çift takla! Şampiyon!', 'Bu bir rekor olabilir!'],
-    zipla: ['Uçtun!', 'Ne güzel zıpladın!', 'Havada süzülüyorsun!', 'Yüksek zıplama!'],
-    devrildi: ['Ups! Sorun yok, kalkıyoruz.', 'Hop! Kamyon hemen doğruldu.', 'Bir daha deneriz!'],
-    temiz: ['Tertemiz iniş!', 'Mükemmel iniş!'],
-    bitis: ['Bitiş çizgisi! Süpersin!', 'Bölüm tamam! Çok iyi sürdün!', 'Gösteri bitti, herkes alkışlıyor!'],
-    satin: ['Yeni kamyon garajda!', 'Bu kamyon artık senin!', 'Harika seçim!']
+    basla: ['Motorlar hazır mı? Hadi gidelim!', 'Gösteri başlıyor!', 'Kemerler takıldı, yola çıkıyoruz!', 'Seyirciler seni bekliyor!', 'Bugün çok güzel bir gün, haydi sür!', 'Kemer tamam, kask tamam, kuyruk da tamam! Hadi!', 'Teker teker değil, dev teker dev teker!', 'Bugün çamur bizden korksun!', 'Üç, iki, bir... Gaz!', 'Hurda arabalar titriyor, sen geliyorsun!', 'Hav hav! Yani hadi gidelim!', 'Motor gürlüyor, ben de kuyruk sallıyorum!', 'Bu yolda bizi kimse durduramaz!', 'Seyirciler patlamış mısırlarını hazırladı!', 'Kamyon parlıyor, sürücü hazır, gösteri başlasın!', 'Bak bakalım bu bölümde neler var!', 'Gözlerini yoldan ayırma, ben de ayırmayacağım!'],
+    ezme: ['Ezdin!', 'Çatır çatır!', 'Hurda araba dümdüz oldu!', 'Bir tane daha!', 'Krak! Harika!', 'Ezme ustası!', 'Pat! Araba gözleme oldu!', 'Bu arabadan artık tost olur!', 'Kırt kırt kırt!', 'Hurda araba: ah! Kamyon: hah!', 'Dümdüz, tıpkı kâğıt gibi!', 'Bir daha, bir daha!', 'Ezdik geçtik!', 'Ooo, bu sesi çok sevdim!', 'Hurdacı amca çok sevinecek!', 'Araba dedi ki: Bana da mı?', 'Tekerin altında ne vardı öyle?', 'Ezme şampiyonu geliyor!', 'Çıtır çıtır, kurabiye gibi!', 'Bir hurda daha tarihe karıştı!'],
+    takla: ['Takla! Muhteşem!', 'Vay, bir tur döndün!', 'Seyirciler alkışlıyor!', 'Bu taklaya bayıldım!', 'Uçan kamyon!', 'Dünya bir döndü, sen bir döndün!', 'Havada pervane gibisin!', 'Ben bile başım döndü!', 'Takla ustası sahnede!', 'Kuyruğumu kovalar gibi döndün!', 'Ters, düz, yine düz! Bravo!', 'Kamyon uçtu, kamyon döndü, kamyon kondu!', 'O ne öyle, kuş mu, uçak mı? Kamyon!', 'Seyirciler ayağa kalktı!', 'Bu takla ders kitabına girer!', 'Yuvarlak yuvarlak, harika!', 'Ooo, tam tur!'],
+    ciftTakla: ['İki takla! İnanılmaz!', 'Çift takla! Şampiyon!', 'Bu bir rekor olabilir!', 'İki tur! Başım fırıl fırıl!', 'Çift takla, çifte alkış!', 'Bunu gören bir daha görmek ister!', 'Kamyon değil, sanki topaç!', 'İki kere döndün, iki kere alkışlıyorum!', 'Hav hav hav! Bu inanılmazdı!'],
+    zipla: ['Uçtun!', 'Ne güzel zıpladın!', 'Havada süzülüyorsun!', 'Yüksek zıplama!', 'Bulutlara az kaldı!', 'Hop! Havadayız!', 'Kanatların mı var senin?', 'Uçuş başarılı!', 'Yükseklik çok güzel, iniş de güzel olsun!', 'Zıp zıp, kurbağa gibi!', 'Rampa seni sevdi!', 'Bir kuş el salladı sana!', 'Havada biraz bekle, manzaraya bak!', 'Oha, ne kadar yüksek!'],
+    devrildi: ['Ups! Sorun yok, kalkıyoruz.', 'Hop! Kamyon hemen doğruldu.', 'Bir daha deneriz!', 'Hop! Kamyon biraz uyudu, şimdi uyandı.', 'Ters döndük ama dert değil!', 'Kamyon yere bir öpücük verdi!', 'Toz toprak, sorun yok, devam!', 'Kalk bakalım dev teker, kalk!', 'Her şampiyon bazen düşer, sonra kalkar!', 'Bu da bir hareket sayılır!', 'Hiç önemli değil, yola devam!'],
+    temiz: ['Tertemiz iniş!', 'Mükemmel iniş!', 'Tüy gibi indin!', 'Pamuk gibi iniş!', 'Tam on puan!', 'İniş kusursuz, hav!', 'Sanki yere konan kelebek!', 'Dört teker birden, harika!'],
+    bitis: ['Bitiş çizgisi! Süpersin!', 'Bölüm tamam! Çok iyi sürdün!', 'Gösteri bitti, herkes alkışlıyor!', 'Bitiş! Kuyruğum durmadan sallanıyor!', 'Yaptın! Herkes alkışlıyor!', 'Bölüm cepte!', 'Bitiş çizgisi seni bekliyordu!', 'Bu gösteri çok eğlenceliydi!', 'Kupalar, alkışlar, konfeti gibi bir gün!', 'Bir bölüm daha mı? Bence evet!', 'Sürüş harikaydı, kamyon da çok mutlu!'],
+    satin: ['Yeni kamyon garajda!', 'Bu kamyon artık senin!', 'Harika seçim!', 'Garaja yeni bir dev geldi!', 'Bunu sürmek için sabırsızlanıyorum!', 'Yeni teker, yeni macera!', 'Ooo, çok havalı!', 'Bu araçla çok eğleneceğiz!', 'Anahtar senin, yol senin!'],
+    garaj: ['Garaja hoş geldin!', 'Bugün hangisini süreceğiz?', 'Hepsi parlıyor, seçmesi zor!', 'Bir kamyon seç, yola çıkalım!', 'Garaj kokusu, motor kokusu!', 'Altınlarını say, belki yeni biri gelir!', 'Tank mı, kamyon mu, araba mı?', 'Bu garaj gittikçe kalabalıklaşıyor!']
   };
-  var sonCumleler = [], sonKonusma = 0, sesTR = null;
+  var ESKI_SES = {'basla':5, 'ezme':6, 'takla':5, 'ciftTakla':3, 'zipla':4, 'devrildi':3, 'temiz':2, 'bitis':3, 'satin':3};
+  var sonCumleler = {}, sonKonusma = -99999, sesTR = null;
   function sesSec(){ if (!window.speechSynthesis) return; var v = speechSynthesis.getVoices();
     sesTR = v.filter(function(x){ return /^tr/i.test(x.lang); })[0] || null; }
   if (window.speechSynthesis){ sesSec(); speechSynthesis.onvoiceschanged = sesSec; }
   function anlat(tur, zorla){
     var liste = CUMLE[tur]; if (!liste) return;
-    var adaylar = liste.filter(function(c){ return sonCumleler.indexOf(c) < 0; }); if (!adaylar.length) adaylar = liste;
+    /* aynı söz, o türün son sözleri bitmeden bir daha gelmez */
+    var son = sonCumleler[tur] || (sonCumleler[tur] = []);
+    var adaylar = liste.filter(function(c){ return son.indexOf(c) < 0; }); if (!adaylar.length){ son.length = 0; adaylar = liste; }
     var c = adaylar[Math.floor(Math.random()*adaylar.length)];
+    var simdi = performance.now();
+    /* seyrek konuşsun: önemli anlarda (zorla) en az 1,5 sn, ötekilerde en az 8 sn ara */
+    if (simdi - sonKonusma < (zorla ? 1500 : 8000)) return;
+    son.push(c); if (son.length > Math.min(liste.length - 1, 10)) son.shift();
     mesajGoster(c);
     if (!ayar.anlat || !ayar.ses) return;
-    var simdi = performance.now(); if (!zorla && simdi - sonKonusma < 2600) return;
-    sonKonusma = simdi; sonCumleler.push(c); if (sonCumleler.length > 4) sonCumleler.shift();
-    /* Dokuz'un sesi (ElevenLabs kaydı); dosya açılamazsa eski cihaz sesi */
-    var dosya = '../ses/oyun/kamyon_' + tur + '_' + (liste.indexOf(c) + 1) + '.mp3';
-    dokuzCal(dosya, function(){ cihazSesi(c); });
+    sonKonusma = simdi;
+    var no = liste.indexOf(c) + 1, eski = no <= (ESKI_SES[tur] || 0);
+    /* Dokuz'un sesi (ElevenLabs kaydı). Eski sözde dosya açılamazsa cihaz sesi; yeni sözde dosya yoksa sessiz kalır (iki ayrı ses karışmasın) */
+    var dosya = '../ses/oyun/kamyon_' + tur + '_' + no + '.mp3';
+    dokuzCal(dosya, function(){ if (eski) cihazSesi(c); });
   }
   var dokuzSes = null;
   function dokuzCal(dosya, yedek){
@@ -580,7 +590,7 @@ if (typeof document !== 'undefined') {
     if (!sayac) return;
     if (tur === 'zipla'){ efekt.inis(); return; }
     if (tur === 'ezme'){ sayac.ezme++; efekt.ezme(); toz(v.araba.x+40, CK.zemin(bolum, v.araba.x+40)+20, 6);
-      if (sayac.ezme % 3 === 1) anlat('ezme'); }
+      if (sayac.ezme % 4 === 1) anlat('ezme'); }
     else if (tur === 'altin'){ sayac.altin++; efekt.altin(); }
     else if (tur === 'inis' || tur === 'devrildi'){
       efekt.inis(); toz(s.x, CK.zemin(bolum, s.x), tur==='inis'?5:8);
@@ -885,7 +895,7 @@ if (typeof document !== 'undefined') {
   $('oyna').onclick = function(){ bolumBaslat(secBolum); };
   $('bolGeri').onclick = function(){ secBolum--; menuYenile(); };
   $('bolIleri').onclick = function(){ secBolum++; menuYenile(); };
-  $('garajAc').onclick = function(){ sesBaslat(); ekranAc('garaj'); };
+  $('garajAc').onclick = function(){ sesBaslat(); ekranAc('garaj'); anlat('garaj'); };
   $('garajKapat').onclick = function(){ ekranAc('menu'); };
   $('ayarAc').onclick = function(){ sesBaslat(); ekranAc('ayarlar'); };
   $('ayarKapat').onclick = function(){ ekranAc('menu'); };
