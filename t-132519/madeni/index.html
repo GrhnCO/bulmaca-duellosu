@@ -393,6 +393,7 @@ window.__maden={ana:ana,oyunAc:oyunAc,K:function(){return K;},kaydet:function(){
 window.addEventListener('visibilitychange',function(){if(document.hidden&&O)kaydet();});
 window.addEventListener('pagehide',function(){if(O)kaydet();});
 ana();
+if(location.hash==='#dukkan')dukkan();else if(location.hash==='#gercek')gercek();
 })();
 }
 </script>
