@@ -12,12 +12,9 @@ const SORU=t=>t.split(',').map(x=>{const a=x.split(' ');return [a[0],+a[1],+a[2]
 const TURLER=['matrix','yol','odd','rotation','count','sira','shadow','keeper','kup','stroop','mirror','pattern','memory','fold','assoc','harf','top','whole','code','penalty','sym','bag','scale','group','piece','overlay','analogy'].slice(0,25);
 function bolum(b){const c=[0,1,1,2],y=[4,5,6,7],oz={harf:[0,0,1,1],yol:[0,1,2,2],sira:[0,1,2,2],kup:[0,1,2,2],bag:[0,1,2,2]},A=TURLER.map((t,i)=>{const z=(i+b)%4;return {z,s:[t,oz[t]?oz[t][z]:c[z],oz[t]&&t!=='bag'?3:y[z]]};}).sort((p,q)=>p.z-q.z);
  return A.filter((_,i)=>i%2===0).concat(A.filter((_,i)=>i%2).reverse()).map(x=>x.s);}
-/* 50 soruluk iki kat: bütün türler karışık, kolaydan zora. Çok çalışılan beş tür üç kez gelir */
-function uzun(b){const SIK=['sira','yol','rotation','mirror','top'],AZ=['penalty','bag','stroop','harf','sym'],A=TURLER.filter(t=>!SIK.includes(t)&&!AZ.includes(t)),B=[];
- const K=[AZ.slice(0,2+b).concat(A.slice(0,8)),A.slice(8),A.slice(4,12).concat(AZ.slice(2+b)),A.slice(12).concat(A.slice(0,4))];
- for(let g=0;g<4;g++){const L=K[g];L.forEach((t,i)=>{B.push(t);if(i%3===1)B.push(SIK[B.filter(x=>SIK.includes(x)).length%5]);});}
- for(let i=0;B.length<50;i++)B.push(SIK[(i+2)%5],A[(i*3+b)%A.length]);
- return B.slice(0,50).map((t,i)=>{const z=i<10?b:i<30?1:i%4===3?1:2;return [t,/^(harf|bag)$/.test(t)?Math.min(z,1):z,YT[t]?3:b?(i<20?6:7):(i<20?5:6)];});}
+/* 50 soruluk iki kat: bütün türler karışık, kolaydan zora; zorların arasına rahat türler girer */
+const UZUN='shadow pattern sym memory top code whole rotation piece yol scale mirror memory sira shadow pattern top assoc keeper matrix rotation memory kup code fold whole yol analogy mirror count overlay sym harf memory top sira piece scale odd pattern keeper rotation code group mirror shadow sira memory yol stroop'.split(' ');
+function uzun(b){return UZUN.slice(b*23).concat(UZUN.slice(0,b*23)).map((t,i)=>{const z=i<10?b:i<30?1:i%3===0?1:2;return [t,t==='harf'?Math.min(z,1):z,YT[t]?3:b?(i<20?6:7):(i<20?5:6)];});}
 const PLAN={
 kule:{em:'🏰',ad:'Kule',ne:'Gün boyu',katlar:[
  {em:'🦊',ad:'Tilki Katı',resim:'resim/1_tilki.webp',zor:'Isınma',bg:'#FFDDBD',gir:'Tilki kurnazdır ama sen de uyanıksın! Rahat rahat başla.',son:'Tilkiyi kandıramadın, sen onu yakaladın! Yukarıdan bir hırıltı geliyor…',s:SORU('matrix 0 2,shadow 0 2,pattern 0 2,top 0 2,keeper 0 2')},
