@@ -300,7 +300,7 @@ import { sahneKur } from './sahne.js';
   document.addEventListener('visibilitychange', function(){ if (document.hidden && ekranAdi==='oyun') $('hudDur').onclick(); });
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
   ['touchstart','touchmove'].forEach(function(t){ document.addEventListener(t, function(e){
-    if (e.target && e.target.closest && e.target.closest('.ekran') && !e.target.closest('.ped')) return; // menülerde kaydırma serbest
+    if (e.target && e.target.closest && ((e.target.closest('.ekran') && !e.target.closest('.ped')) || e.target.closest('#tgate,input,textarea,select'))) return; // menülerde kaydırma serbest; şifre/kod kutusuna dokunulabilsin (24.12)
     if (e.cancelable) e.preventDefault(); }, {passive:false}); });
   window.addEventListener('pagehide', function(){ kasayaKoy(); kaydet(); });
 

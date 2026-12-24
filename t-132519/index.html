@@ -255,6 +255,9 @@ body.yil .tile.tl-oyn{background:#c8483a;color:#fff;border:3px solid #e8c46a}
 .oyo{font-size:16px;font-weight:700;line-height:1.45;background:#FFF6E5;border-radius:12px;padding:8px 10px;color:#5A3B1E}.oyo small{display:block;margin-top:4px;font-size:15px;color:#7A5A45}
 @media(min-width:700px){.oyg{display:grid;grid-template-columns:1fr 1fr}}
 body.yil #oyunscr .hbar h1{color:#f3ead8}
+
+/* 24.12: iPad Safari'de kutulara yazılabilsin (sayfadaki user-select:none kutulara geçmesin) */
+input,textarea,select{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto!important}
 </style>
 </head>
 <body>
@@ -274,13 +277,13 @@ body.yil #oyunscr .hbar h1{color:#f3ead8}
 })();
 </script>
 <script>
-(function(){var H='2de3589dccfb8f530b30604e39708f335a0f44cab457d734852d2dcbcc2fcdc7',SALT='bd-test-2026';
- function ok(){try{return localStorage.getItem('bd_testgiris')===H.slice(0,12);}catch(e){return false;}}
+(function(){/* 24.12: test şifresi değişti (kule yönetici şifresinden ayrı); önceden girmiş cihaz yine açık */var H='77d21583ff3e3ddc1b1720a517cc37b3f056be99eb46c05eb48af7309757263e',SALT='bd-test-2026';
+ function ok(){try{var t=localStorage.getItem('bd_testgiris');return t===H.slice(0,12)||t==='2de3589dccfb';}catch(e){return false;}}
  if(ok())return;
  document.documentElement.style.visibility='hidden';
  document.addEventListener('DOMContentLoaded',function(){
   var d=document.createElement('div');d.id='tgate';d.style.cssText='position:fixed;inset:0;background:#FFF8F0;z-index:99999;display:flex;align-items:center;justify-content:center;visibility:visible;font-family:system-ui,sans-serif';
-  d.innerHTML='<div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:320px;box-shadow:0 2px 12px rgba(0,0,0,.1)"><div style="font-size:20px;font-weight:700;margin-bottom:6px">🧪 Test sürümü</div><div style="font-size:14px;color:#6D4C41;margin-bottom:12px">Ebeveyn şifresini yaz.</div><input id="tpw" type="password" inputmode="numeric" style="font-size:20px;padding:8px;width:160px;text-align:center;border:2px solid #ccc;border-radius:10px"><br><button id="tgo" style="margin-top:12px;font-size:17px;padding:8px 20px;border:0;border-radius:10px;background:#4527A0;color:#fff">Gir</button><div id="tmsg" style="color:#C62828;font-size:14px;margin-top:8px"></div></div>';
+  d.innerHTML='<div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:320px;box-shadow:0 2px 12px rgba(0,0,0,.1)"><div style="font-size:20px;font-weight:700;margin-bottom:6px">🧪 Test sürümü</div><div style="font-size:14px;color:#6D4C41;margin-bottom:12px">Ebeveyn şifresini yaz.</div><input id="tpw" type="password" inputmode="numeric" style="-webkit-user-select:text;user-select:text;touch-action:auto;font-size:20px;padding:8px;width:160px;text-align:center;border:2px solid #ccc;border-radius:10px"><br><button id="tgo" style="margin-top:12px;font-size:17px;padding:8px 20px;border:0;border-radius:10px;background:#4527A0;color:#fff">Gir</button><div id="tmsg" style="color:#C62828;font-size:14px;margin-top:8px"></div></div>';
   document.body.appendChild(d);
   function dene(){var v=document.getElementById('tpw').value.trim();crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+v)).then(function(b){var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
    if(h===H){localStorage.setItem('bd_testgiris',H.slice(0,12));d.remove();document.documentElement.style.visibility='';}else document.getElementById('tmsg').textContent='Şifre yanlış.';});}

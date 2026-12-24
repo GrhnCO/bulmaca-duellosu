@@ -16,8 +16,8 @@
 })();
 </script>
 <script>
-(function(){var H='2de3589dccfb8f530b30604e39708f335a0f44cab457d734852d2dcbcc2fcdc7',SALT='bd-test-2026';
- function ok(){try{return localStorage.getItem('bd_testgiris')===H.slice(0,12);}catch(e){return false;}}
+(function(){/* 24.12: test şifresi değişti (kule yönetici şifresinden ayrı); önceden girmiş cihaz yine açık */var H='77d21583ff3e3ddc1b1720a517cc37b3f056be99eb46c05eb48af7309757263e',SALT='bd-test-2026';
+ function ok(){try{var t=localStorage.getItem('bd_testgiris');return t===H.slice(0,12)||t==='2de3589dccfb';}catch(e){return false;}}
  if(ok())return;
  document.documentElement.style.visibility='hidden';
  document.addEventListener('DOMContentLoaded',function(){
