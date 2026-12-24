@@ -383,6 +383,24 @@ if (typeof document !== 'undefined') {
   function madenEkle(){ if (!window.DY) return; var ac = []; try { ac = DY.oku().ac || []; } catch(e){}
     CK.KAMYONLAR.forEach(function(k){ if (k.maden && ac.indexOf(k.maden) >= 0 && kayit.sahip.indexOf(k.id) < 0) kayit.sahip.push(k.id); }); }
   madenEkle();
+  /* Maden kamyonu için durum: ne kaldığını yazar. Taş ya da anahtar yetiyorsa garajdan hemen açılır. */
+  function madenDurum(k){
+    var e = window.DY ? DY.ESYA.filter(function(x){ return x.id === k.maden; })[0] : null;
+    if (!e) return {bilgi:'⛏️ Dedektif Madeni ödülü', dugme:'⛏️ Madene git', git:'', al:false};
+    var K; try { K = DY.oku(); } catch(x){ K = DY.bos(); }
+    var d = DY.esyaDurum(K, e), tas = DY.tas(K);
+    if (d === 'alinir') return e.anahtar ? {bilgi:'🗝️ Anahtarın var!', dugme:'🗝️ Anahtarla aç', al:true}
+                                         : {bilgi:'💎 ' + tas + ' taşın var, ' + e.fiyat + ' yeter!', dugme:'💎 ' + e.fiyat + ' taşla aç', al:true};
+    if (d === 'anahtar') return {bilgi:'🗝️ Gerçek bir görev yap, anahtar kazan', dugme:'🗝️ Görevlere git', git:'#gercek', al:false};
+    if (d === 'gun'){ var g = e.gun - DY.kacinciGun(K); return {bilgi:'📅 ' + g + ' gün sonra madende açılır', dugme:'⛏️ Madene git', git:'', al:false}; }
+    if (d === 'tas') return {bilgi:'💎 ' + tas + ' / ' + e.fiyat + ' taş · ' + (e.fiyat - tas) + ' taş daha kaz', dugme:'⛏️ Madende taş kaz', git:'', al:false};
+    return {bilgi:'⛏️ Dedektif Madeni ödülü', dugme:'⛏️ Madene git', git:'#dukkan', al:false};
+  }
+  function madenAl(k){
+    var K; try { K = DY.oku(); } catch(x){ return; }
+    if (!DY.esyaAl(K, k.maden)) { garajYenile(); return; }
+    DY.yaz(K); madenEkle(); kayit.secili = k.id; kaydet(); efekt.satin(); anlat('satin', true); garajYenile();
+  }
   function kaydet(){ try { var j = JSON.stringify(kayit); localStorage.setItem(ANAHTAR, j); localStorage.setItem(YEDEK, j); } catch(e){} }
   kaydet();
   var AYAR_A = 'dt_ayar';
@@ -769,12 +787,14 @@ if (typeof document !== 'undefined') {
       if (!sahip){ g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0,0,380,220); }
       var ad = document.createElement('div'); ad.className = 'ad'; ad.textContent = (k.tur==='tank'?'🪖 ':'') + k.ad; d.appendChild(ad);
       var bilgi = document.createElement('div'); bilgi.className = 'bilgi';
-      bilgi.textContent = (k.maden && !sahip) ? '⛏️ Dedektif Madeni ödülü' : k.tur==='tank' ? 'Tank! Her ezmede +1 altın fazla' : ('Hız ' + '★'.repeat(Math.round((k.hiz-440)/40)+1) + ' · Takla ' + '★'.repeat(Math.round((k.donus-5.6)/0.6)+1));
+      var md = (k.maden && !sahip) ? madenDurum(k) : null;
+      bilgi.textContent = md ? md.bilgi : k.tur==='tank' ? 'Tank! Her ezmede +1 altın fazla' : ('Hız ' + '★'.repeat(Math.round((k.hiz-440)/40)+1) + ' · Takla ' + '★'.repeat(Math.round((k.donus-5.6)/0.6)+1));
       d.appendChild(bilgi);
       var bt = document.createElement('button');
       if (secili){ bt.textContent = '✔ Seçili'; bt.className = 'gri'; bt.disabled = true; }
       else if (sahip){ bt.textContent = 'Bunu sür'; bt.className = 'yesil'; bt.onclick = function(){ kayit.secili = k.id; kaydet(); garajYenile(); }; }
-      else if (k.maden){ bt.textContent = k.maden==='k_dedektif' ? '🗝️ Gerçek görevle açılır' : '💎 Madende açılır'; bt.className = 'gri'; bt.disabled = true; }
+      else if (md){ bt.textContent = md.dugme; bt.className = md.al ? 'yesil' : 'turuncu';
+        bt.onclick = function(){ if (md.al){ madenAl(k); } else { kaydet(); location.href = '../madeni/' + md.git; } }; }
       else { bt.textContent = '🪙 ' + k.fiyat + ' Al'; bt.className = 'turuncu'; bt.disabled = kayit.para < k.fiyat;
         bt.onclick = function(){ if (kayit.para < k.fiyat || kayit.sahip.indexOf(k.id) >= 0) return; kayit.para -= k.fiyat; kayit.sahip.push(k.id); kayit.secili = k.id; kaydet(); efekt.satin(); anlat('satin', true); garajYenile(); }; }
       d.appendChild(bt); l.appendChild(d);
