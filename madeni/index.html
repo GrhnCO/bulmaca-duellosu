@@ -50,6 +50,7 @@ button.mavi{background:#BBDEFB}
 <div id="hud"><button id="hEv">🏠</button><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
 <div id="bal"></div>
 <div id="panel"></div>
+<script src="../ortak/cikis.js"></script>
 <script>
 if(typeof document!=='undefined'){
 (function(){
@@ -245,7 +246,7 @@ function sahneCiz(g,a,kat){var R=rnd(31+kat);
  if(kat>=20){g.font='30px sans-serif';g.textAlign='center';g.fillText('🏺',W-40,H-60);g.fillText('🗿',W/2+120,ust+50);}
 }
 function oyunAc(alanId){
- APP.style.display='none';cv.style.display='block';$('hud').style.display='flex';document.body.classList.add('oyun');
+ APP.style.display='none';cv.style.display='block';$('hud').style.display='flex';document.body.classList.add('oyun');CIKIS.goster(0);
  K=DY.oku();DY.gunHazir(K);var cevrilen=DY.yakitDoldur(K);kaydet();
  O={yukN:function(){return (K.yuk&&K.yuk.n)||0;},alan:alanBul(alanId),hedef:null,bas:false,son:performance.now(),yazi:[],kayit:0,bitti:false,dur:false,mesajT:0};boyut();alanKur();
  hudYaz();
@@ -253,7 +254,7 @@ function oyunAc(alanId){
  else if(cevrilen)balon('🌟 '+cevrilen+' yıldız yakıta dönüştü! ⛽ +'+cevrilen*DY.yakitOrani(K)+' sn');
  if(DY.molaGoster&&DY.molaGoster(function(){}))O.dur=true;
  O.raf=requestAnimationFrame(adim);}
-function oyunKapat(){if(!O)return;cancelAnimationFrame(O.raf);kaydet();O=null;cv.style.display='none';$('hud').style.display='none';$('bal').style.display='none';APP.style.display='block';document.body.classList.remove('oyun');panelKapat();}
+function oyunKapat(){if(!O)return;cancelAnimationFrame(O.raf);kaydet();O=null;cv.style.display='none';$('hud').style.display='none';$('bal').style.display='none';APP.style.display='block';document.body.classList.remove('oyun');CIKIS.goster(1);panelKapat();}
 var balT=0;function balon(t,sn){var b=$('bal');b.textContent=t;b.style.display='block';b.style.opacity='1';clearTimeout(balT);balT=setTimeout(function(){b.style.opacity='0';setTimeout(function(){b.style.display='none';},650);},(sn||3)*1000);}
 function kap(){return 8+4*DY.lv(K,'kepce')+DY.makine(K).kap;}
 function hudYaz(){var y=DY.yakit(K),mx=Math.max(60,DY.yakitOrani(K)*10);$('hYb').style.width=Math.min(100,y/mx*100)+'%';$('hYb').style.background=y<10?'#FFB74D':'#66BB6A';

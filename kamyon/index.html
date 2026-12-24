@@ -116,6 +116,7 @@
 <div class="ekran" id="durdu">
   <h2>⏸ Mola</h2>
   <div class="satir"><button class="yesil" id="devam">▶ Devam</button><button class="turuncu" id="bastan">↺ Baştan</button><button class="gri" id="anaMenu">🏁 Menü</button></div>
+  <button id="durduCik" style="background:#1E5AA8;box-shadow:0 4px 0 #163F75">🎮 Oyunlara dön</button>
 </div>
 
 <div class="ekran" id="sonuc">
@@ -124,8 +125,10 @@
   <p class="para" id="sonucToplam"></p>
   <p id="sonucIpucu"></p>
   <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🏁 Menü</button></div>
+  <button id="sonucCik" style="background:#1E5AA8;box-shadow:0 4px 0 #163F75">🎮 Oyunlara dön</button>
 </div>
 
+<script src="../ortak/cikis.js"></script>
 <script>
 'use strict';
 /* ====== SAF MANTIK (tarayıcısız da çalışır; testler bunu kullanır) ====== */
@@ -514,6 +517,7 @@ if (typeof document !== 'undefined') {
     ['gaz','fren','gosteri'].forEach(function(e){ $(e).style.display = oyunda ? 'flex' : 'none'; });
     $('korna').style.display = oyunda ? 'block' : 'none';
     ekranAdi = ad;
+    CIKIS.goster(ad === 'menu' || ad === 'garaj' || ad === 'ayarlar'); /* sürüşte görünmez; molada ve sonuçta kendi düğmesi var */ document.body.classList.toggle('oyunda', oyunda);
     if (ad === 'menu') menuYenile();
     if (ad === 'garaj'){ madenEkle(); kaydet(); garajYenile(); }
     if (ad === 'ayarlar') ayarYenile();
@@ -839,6 +843,8 @@ if (typeof document !== 'undefined') {
   $('garajKapat').onclick = function(){ ekranAc('menu'); };
   $('ayarAc').onclick = function(){ sesBaslat(); ekranAc('ayarlar'); };
   $('ayarKapat').onclick = function(){ ekranAc('menu'); };
+  $('durduCik').onclick = $('sonucCik').onclick = function(){ CIKIS.cik(); };
+  window.CIKIS_SOR = function(){ if (ekranAdi!=='oyun') return false; $('hudDur').onclick(); return true; };
   $('hudDur').onclick = function(){ if (ekranAdi==='oyun'){ girdi.gaz = girdi.fren = girdi.gosteri = false; ekranAc('durdu'); muzikDurdur(); motorDurdur(); } };
   $('devam').onclick = function(){ ekranAc('oyun'); muzik.aktif = true; muzik.zaman = AC ? AC.currentTime+0.1 : 0; motorBaslat(); };
   $('bastan').onclick = function(){ bolumBaslat(bolum.no); };
