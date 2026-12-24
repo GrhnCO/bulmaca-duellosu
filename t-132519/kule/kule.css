@@ -44,3 +44,4 @@
 @media(orientation:landscape) and (min-width:640px){.karsi{max-width:none;display:flex;gap:18px;align-items:center;min-height:calc(100vh - 60px)}.karsi .kapak{flex:1.4;margin:0}.karsi .kapi{flex:1}}
 .ody .ad{white-space:nowrap}.ody .d{line-height:1.3}
 @media(max-width:480px){.ody{font-size:17px;gap:6px}.ody span.d{font-size:14px}.kule>div{font-size:16px}.simdi p{font-size:21px}}
+.opt.sec{border-color:#1E78C8;background:#E3F1FF;box-shadow:0 0 0 3px #1E78C8}.ileri{position:sticky;bottom:8px;margin-top:12px;z-index:5}
