@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yeni Sorular</title>
+<link rel="stylesheet" href="../kule/stil.css?v=2"><link rel="stylesheet" href="../kule/kule.css?v=3">
+<script>
+/* TEST SÜRÜMÜ: kayıtlar ayrı alanda (bdtest_ öneki). Gerçek oyunun kayıtlarına dokunmaz. */
+(function(){if(window.__BD_TEST)return;var P='bdtest_',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k=S.key,cl=S.clear,ld=Object.getOwnPropertyDescriptor(S,'length');
+ function L(t){return t===window.localStorage;}
+ function ks(t){var a=[],n=ld.get.call(t);for(var i=0;i<n;i++){var x=k.call(t,i);if(x&&x.indexOf(P)===0)a.push(x.slice(P.length));}return a;}
+ S.getItem=function(x){return L(this)?g.call(this,P+x):g.call(this,x);};
+ S.setItem=function(x,v){return L(this)?st.call(this,P+x,v):st.call(this,x,v);};
+ S.removeItem=function(x){return L(this)?r.call(this,P+x):r.call(this,x);};
+ S.key=function(i){if(!L(this))return k.call(this,i);var a=ks(this);return i<a.length?a[i]:null;};
+ S.clear=function(){if(!L(this))return cl.call(this);var t=this;ks(t).forEach(function(x){r.call(t,P+x);});};
+ Object.defineProperty(S,'length',{configurable:true,get:function(){return L(this)?ks(this).length:ld.get.call(this);}});
+ window.__BD_TEST=1;
+})();
+</script>
+<script>
+(function(){var H='2de3589dccfb8f530b30604e39708f335a0f44cab457d734852d2dcbcc2fcdc7',SALT='bd-test-2026';
+ function ok(){try{return localStorage.getItem('bd_testgiris')===H.slice(0,12);}catch(e){return false;}}
+ if(ok())return;
+ document.documentElement.style.visibility='hidden';
+ document.addEventListener('DOMContentLoaded',function(){
+  var d=document.createElement('div');d.id='tgate';d.style.cssText='position:fixed;inset:0;background:#FFF8F0;z-index:99999;display:flex;align-items:center;justify-content:center;visibility:visible;font-family:system-ui,sans-serif';
+  d.innerHTML='<div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:320px;box-shadow:0 2px 12px rgba(0,0,0,.1)"><div style="font-size:20px;font-weight:700;margin-bottom:6px">🧪 Test sürümü</div><div style="font-size:14px;color:#6D4C41;margin-bottom:12px">Ebeveyn şifresini yaz.</div><input id="tpw" type="password" inputmode="numeric" style="font-size:20px;padding:8px;width:160px;text-align:center;border:2px solid #ccc;border-radius:10px"><br><button id="tgo" style="margin-top:12px;font-size:17px;padding:8px 20px;border:0;border-radius:10px;background:#4527A0;color:#fff">Gir</button><div id="tmsg" style="color:#C62828;font-size:14px;margin-top:8px"></div></div>';
+  document.body.appendChild(d);
+  function dene(){var v=document.getElementById('tpw').value.trim();crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+v)).then(function(b){var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+   if(h===H){localStorage.setItem('bd_testgiris',H.slice(0,12));d.remove();document.documentElement.style.visibility='';}else document.getElementById('tmsg').textContent='Şifre yanlış.';});}
+  document.getElementById('tgo').onclick=dene;document.getElementById('tpw').onkeydown=function(e){if(e.key==='Enter')dene();};
+ });
+})();
+</script>
+</head><body class="calm"><div id="app"></div>
+<script src="../kule/soru.js"></script><script src="yeni_tipler.js?v=1"></script>
+<script>
+/* Yeni soru tiplerini deneme sayfası. Süre ve kayıt yok, ana oyuna ve kuleye dokunmaz. */
+(function(){
+const app=document.getElementById('app'),el=i=>document.getElementById(i),SEV=[0,0,1,1,2,2];
+let tip,buyuk,tur=1,no,dogru;
+function ana(){document.body.classList.remove('kid');app.innerHTML='<h1>🧩 Yeni Sorular</h1><p class="sub">Süre yok, rahat rahat dene.</p>'+['kup','harf'].map(t=>'<div class="card"><div class="lbl">'+YTIP_AD[t]+'</div><button class="btn big" data-t="'+t+'">Başla (6 soru)</button><button class="btn" style="width:100%;margin-top:8px" data-t="'+t+'" data-b="1">Büyükler için (3 soru, çok zor)</button></div>').join('');
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tip=b.dataset.t;buyuk=!!b.dataset.b;no=0;dogru=0;document.body.classList.toggle('kid',!buyuk);ornek();});}
+function ornek(){app.innerHTML='<h1>Önce bir örnek</h1><div class="acik">'+YTIP_ORNEK[tip]+'</div><button class="btn big" id="dv">Anladım, başla ➡</button>';el('dv').onclick=soru;scrollTo(0,0);}
+const say=()=>buyuk?3:SEV.length;
+function soru(){const L=buyuk?3:SEV[no],q=YTIP[tip](makeRng(['yeni',tip,tur,no,L].join('|')),L);let kilit=0;
+ app.innerHTML='<div class="top"><button class="btn sm" id="ev">Geri</button><span style="flex:1">Soru '+(no+1)+' / '+say()+'</span><span class="chip">'+YTIP_AD[tip]+'</span></div><div class="prompt"><span>'+q.pr+'</span></div><div class="stem">'+q.stem+'</div><div class="opts">'+q.opts.map((o,i)=>'<button class="opt" data-o="'+i+'">'+o+'</button>').join('')+'</div><div id="son"></div>';
+ el('ev').onclick=ana;scrollTo(0,0);const B=[...app.querySelectorAll('.opt')];
+ for(let z=1;z>=.6;z-=.04){app.querySelectorAll('.stem,.opts').forEach(e=>e.style.zoom=z);if(Math.max(...B.map(b=>b.getBoundingClientRect().bottom))+scrollY<=innerHeight-6)break;}
+ B.forEach((b,i)=>b.onclick=()=>{if(kilit)return;kilit=1;const o=i===q.ans;if(o)dogru++;B[q.ans].classList.add('right');if(!o)b.classList.add('picked');
+  el('son').innerHTML='<div class="acik" style="border:3px solid '+(o?'#2E9E57':'#F2C14E')+'"><b>'+(o?'Bildin! ⭐':'Çok yaklaştın! Bak nasılmış:')+'</b><br>'+q.why+'</div><button class="btn big" id="dv">'+(no+1<say()?'Sıradaki soru ➡':'Bitir')+'</button>';
+  el('dv').onclick=()=>{no++;no<say()?soru():bitti();};el('dv').scrollIntoView({block:'nearest',behavior:'smooth'});});}
+function bitti(){app.innerHTML='<div class="kapi" style="background:#FFF3B8"><div class="em">🌟</div><h2>Bitti!</h2><p>'+dogru+' yıldız topladın. Yeni bir soru çeşidi öğrendin!</p></div><button class="btn big" id="yn">Yeni sorularla bir daha</button><button class="btn" style="width:100%;margin-top:8px" id="ev">Başa dön</button>';el('yn').onclick=()=>{tur++;no=0;dogru=0;soru();};el('ev').onclick=ana;}
+ana();
+})();
+</script></body></html>
