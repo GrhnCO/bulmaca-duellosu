@@ -2,7 +2,7 @@
    Durum Baba'nın final kaydındaki yo alanında: a = adım, n = kaçıncı komut, t = ortak başlangıç anı (sunucu saati), p = prova.
    a: -1 kapalı, 0 toplanma, 1 birinci video, 2-4 bölümler, 5 ikinci video ve son kilit, 6 son yarış, 7 bitiş, 8 sonuçtan sonraki video. */
 const BOLUM={2:0,3:1,4:2,6:3},VID={1:'sahne1',5:'tepe',8:'devam'},BAS_PAY=7000;
-const ADIM=['Toplanma','🎬 1. video','🏁 1. yarış','🏁 2. yarış','🏁 3. yarış','🗝️ Son kilit ve 2. video','🏁 Son yarış','🏆 Bitir'];
+const ADIM=['Toplanma','🎬 1. video','🏁 1. yarış','🏁 2. yarış','🏁 3. yarış','🗝️ Son kilidi aç','🏁 Son yarış','🏆 Bitir'];
 let HZR=0,VB={},SON={a:-1,n:0},ELLE=null,SIN=null,GERI=null,GIRDI=0,CIKTI=0,AGYOK=0;
 /* geçerli komut: Baba kendi kaydından, öbürleri odadan; sunucu yoksa cihazın kendi elle başlatması */
 function odaYo(){if(W==='baba'){const d=yerel('final','baba');return d&&d.yo||null;}const x=HEP.find(y=>y.w==='baba'&&y.m==='final'+SR);return x&&x.yo||null;}
@@ -35,11 +35,11 @@ function adim(){const y=yo();if(!D||!W)return;
  if(D.faz==='oyun')return;if(y===ELLE?y.a===SON.a:y.n===SON.n)return;
  const elle=ELLE&&y!==ELLE;if(elle)ELLE=null;SON={a:y.a,n:y===ELLE?SON.n:y.n};geriDur();videoDur();if(y.p)return video('fragman',y);
  if(y.a===0)return bekle();if(y.a>=7&&D.faz!=='bitti')bitis();if(VID[y.a])return video(VID[y.a],y);if(y.a>=7)return D.faz==='bitti'?0:bitis();
- const k=BOLUM[y.a];if(D.faz==='bitti'||D.kat>k)return bekle();while(D.kat<k)atla();if(k===3)yaz('zirve_'+ODA,1);kayit();salon();geriSay(y.t,katBasla);}
+ yaz('hasan_'+ODA,1);const k=BOLUM[y.a];if(D.faz==='bitti'||D.kat>k)return bekle();while(D.kat<k)atla();if(k===3)yaz('zirve_'+ODA,1);kayit();salon();geriSay(y.t,katBasla);}
 /* geride kalan, atlanan bölümü yıldızsız geçer */
 function atla(){const h=P.katlar.slice(0,D.kat+1).reduce((a,k)=>a+k.s.length,0);while(D.res.length<h)D.res.push({y:'-',o:0,t:0});D.kat++;D.faz='kapi';}
 const bekle=()=>D.faz==='bitti'?bitis():salon();
-async function video(ad,y){const iz='yo_'+ad+'_'+y.n+'_'+ODA+'_'+W,w=W,son=()=>{if(!y.p&&y.a===5)yaz('zirve_'+ODA,1);if(W===w&&D)bekle();};if(y.n&&oku(iz,0))return son();bekle();const u=await Promise.race([indir(ad),new Promise(z=>setTimeout(()=>z(null),Math.max(4000,y.t-simdi()+3000)))]);if(W!==w||SON.a!==y.a||(y.n&&SON.n!==y.n))return;if(!u)return son();
+async function video(ad,y){const iz='yo_'+ad+'_'+y.n+'_'+ODA+'_'+W,w=W,son=()=>{if(!y.p)yaz('hasan_'+ODA,1);if(!y.p&&y.a===5)yaz('zirve_'+ODA,1);if(W===w&&D)bekle();};if(y.n&&oku(iz,0))return son();bekle();if(VB[ad]===null)delete VB[ad];const u=await Promise.race([indir(ad),new Promise(z=>setTimeout(()=>z(null),Math.max(4000,y.t-simdi()+3000)))]);if(W!==w||SON.a!==y.a||(y.n&&SON.n!==y.n))return;if(!u)return son();
  const g=y.t-simdi()<-10000&&!y.p?Object.assign({solo:1},y):y;geriSay(y.t,()=>{yaz(iz,1);oynat(u,g,son);});}
 /* yönetici komutu */
 const sonraki=a=>{let b=Math.min(7,a+1);if(b===1&&VB.sahne1===null)b=2;return b;};
@@ -48,8 +48,8 @@ function komut(a,p){if(!D||W!=='baba')return;const e=D.yo||{n:0};D.yo={a,n:e.n+1
 function finalAc(){const w=W;if(MOD!=='final'){modSec('final');LISTE=HEP.filter(j=>j.m==='final'+SR);const l=oku(anahtar(w),null);D=l&&l.v===SURUM?l:{v:SURUM,tur:1,kat:0,faz:'kapi',res:[]};}CIKTI=0;komut(0);}
 function finalKapat(){komut(-1);}
 /* toplanma ekranı: çocukta ve telefonda tek cümle, Baba'da düğme */
-function salon(){if(!D||MOD!=='final')return;const y=yo()||{a:0};dur();DERSTE=0;if(D.faz!=='bitti')D.faz='kapi';if((D.hzr||0)!==HZR)D.hzr=HZR;kayit();const tepe=y.a>=5&&!!oku('zirve_'+ODA,0),k=tepe?TEPE:null,Y=yonetir(),bas=y.a>1&&D.kat>0&&!tepe;
- app.innerHTML='<div class="top"><span class="av">'+OY[W].av()+'</span><span style="flex:1">🌙 Akşam finali</span><button class="x" id="cik" style="width:auto;font-size:18px">🏠 Kule</button></div><div id="salon" data-i="'+salonIz()+'"><div class="kapi salon" style="background:'+(k?k.bg:'#2B2440;color:#FFF3D6')+'">'+(k?'<span class="bekci"><img src="'+k.resim+'" alt=""></span><h2>'+k.ad+'</h2><p>'+k.gir+'</p>':'<div class="em">'+(bas?'🏁':'🌙')+'</div><h2>'+(bas?D.kat+'. yarış bitti!':'Gizemli Zirve')+'</h2><p>'+(bas?'Su iç, biraz dinlen.':'Ejderhanın bile korktuğu kim?')+'</p>')+'</div>'+
+function salon(){if(!D||MOD!=='final')return;const y=yo()||{a:0};dur();DERSTE=0;if(D.faz!=='bitti')D.faz='kapi';if((D.hzr||0)!==HZR)D.hzr=HZR;kayit();const tepe=y.a>=5&&!!oku('zirve_'+ODA,0),k=tepe?TEPE:null,Y=yonetir(),kac=hasan()&&D.kat===0&&y.a>0,bas=y.a>1&&D.kat>0&&!tepe;
+ app.innerHTML='<div class="top"><span class="av">'+OY[W].av()+'</span><span style="flex:1">🌙 Akşam finali</span><button class="x" id="cik" style="width:auto;font-size:18px">🏠 Kule</button></div><div id="salon" data-i="'+salonIz()+'"><div class="kapi salon" style="background:'+(k?k.bg:'#2B2440;color:#FFF3D6')+'">'+(k?'<span class="bekci"><img src="'+k.resim+'" alt=""></span><h2>'+k.ad+'</h2><p>'+k.gir+'</p>':'<div class="em">'+(bas?'🏁':kac?'🐉💨':'🌙')+'</div><h2>'+(bas?D.kat+'. yarış bitti!':kac?'Ejderha topukladı!':'Gizemli Zirve')+'</h2><p>'+(bas?'Su iç, biraz dinlen.':kac?'Bundan sonra adı Topuk Hasan. Kapıyı da açık bırakmış, final başlıyor!':ejd('Ejderhanın bile korktuğu kim?'))+'</p>')+'</div>'+
   (HZR?Y?'':'<div class="acik" style="text-align:center"><b>Hazırsın! 👍</b><br>Baba başlatınca kendiliğinden açılacak.</div>':'<button class="btn big" id="hzr">Hazırım! 💪</button><div class="note" style="text-align:center">Bir kez dokun, sesin açık olsun 🔊</div>')+(Y?panel(y):'')+'<div class="card" style="margin-top:14px"><div id="oda">'+odaHTML()+'</div></div><div id="ely">'+elleHTML()+'</div></div>';
  el('cik').onclick=()=>{CIKTI=1;ana();};if(el('hzr'))el('hzr').onclick=hazirOl;if(Y)panelBagla(y);elleBagla();nabizAc();}
 const salonIz=()=>{const y=yo()||{};return [y.a,y.n,HZR,D&&D.kat,yonetir()?Object.keys(OY).map(w=>{const x=durumu(w)||{};return [x.m,x.kat,x.faz,x.hzr,x.tm&&!canli(x)?1:0];}):'',VB.sahne1===null?1:0].join();};
