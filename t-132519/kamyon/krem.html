@@ -214,7 +214,14 @@ var CK = (function(){
     {id:'lav',     ad:'Lav Kamyonu',     fiyat:0, maden:'k_lav',      tur:'kamyon', renk:'#2b2b2b', renk2:'#ff8f00', jant:'#ff8f00', desen:'lav',   hiz:620, ivme:750, donus:7.9, teker:35},
     {id:'alevtank',ad:'Alevli Siyah Tank',fiyat:0,maden:'k_alevtank', tur:'tank',   renk:'#1d1d1f', renk2:'#3a3a3d', jant:'#ff7043', desen:'alev',  hiz:580, ivme:800, donus:6.8, teker:29},
     {id:'ejder',   ad:'Ejderha Kamyon',  fiyat:0, maden:'k_ejder',    tur:'kamyon', renk:'#2e7d32', renk2:'#a5d6a7', jant:'#f7e27a', desen:'pul',   hiz:640, ivme:770, donus:8.0, teker:36},
-    {id:'dedektif',ad:'Dedektif Kamyonu', fiyat:0, maden:'k_dedektif', tur:'kamyon', renk:'#5d4037', renk2:'#ffe082', jant:'#ffe082', desen:'goz',   hiz:630, ivme:780, donus:8.0, teker:36}
+    {id:'dedektif',ad:'Dedektif Kamyonu', fiyat:0, maden:'k_dedektif', tur:'kamyon', renk:'#5d4037', renk2:'#ffe082', jant:'#ffe082', desen:'goz',   hiz:630, ivme:780, donus:8.0, teker:36},
+    /* Arabalar (kamyon değil): oyundaki altınla alınır. Eski kamyonlar ve sıraları aynen kalır. */
+    {id:'ari',     ad:'Sarı Arı',       fiyat:150, tur:'araba', renk:'#f2c230', renk2:'#3b3b3b', jant:'#ffffff', desen:'serit',  hiz:560, ivme:640, donus:6.8, teker:24},
+    {id:'gece',    ad:'Gece Mavisi',    fiyat:250, tur:'araba', renk:'#2f5d9e', renk2:'#9cc3ee', jant:'#d7e3f0', desen:'yildiz', hiz:590, ivme:660, donus:7.0, teker:24},
+    {id:'cekirge', ad:'Çekirge Arazi',  fiyat:350, tur:'araba', renk:'#6fb04a', renk2:'#d6edc3', jant:'#f7e27a', desen:'arazi',  hiz:580, ivme:700, donus:7.4, teker:28},
+    {id:'yaris7',  ad:'Yarışçı 7',      fiyat:480, tur:'araba', renk:'#ef8a2b', renk2:'#ffffff', jant:'#3b3b3b', desen:'numara', hiz:640, ivme:720, donus:7.2, teker:24},
+    {id:'seker',   ad:'Pembe Şeker',    fiyat:600, tur:'araba', renk:'#ef8fb8', renk2:'#ffffff', jant:'#ffffff', desen:'nokta',  hiz:620, ivme:700, donus:7.6, teker:25},
+    {id:'gumus',   ad:'Gümüş Ok',       fiyat:800, tur:'araba', renk:'#b9c3cc', renk2:'#5c6b78', jant:'#5c6b78', desen:'ok',     hiz:670, ivme:760, donus:7.8, teker:25}
   ];
   var TEMALAR = [
     {ad:'Çayır',  gok1:'#bfe2f6', gok2:'#e8f5fb', tepe:'#a9d3a0', zemin:'#8cbf6e', zemin2:'#7aa95f', toz:'#cdbb93'},
@@ -755,6 +762,7 @@ if (typeof document !== 'undefined') {
     c.save(); c.translate(sx, sy); c.scale(olc, olc); c.rotate(-aci);
     var don = st ? -(st.x / R) : 0;
     if (k.tur === 'tank'){ tankCiz(c, k, don); c.restore(); return; }
+    if (k.tur === 'araba'){ arabaCiz(c, k, don); c.restore(); return; }
     // süspansiyon
     c.strokeStyle = '#555'; c.lineWidth = 6;
     c.beginPath(); c.moveTo(-wb, 0); c.lineTo(-wb+10, -R*0.9); c.moveTo(wb, 0); c.lineTo(wb-10, -R*0.9); c.stroke();
@@ -773,6 +781,41 @@ if (typeof document !== 'undefined') {
       c.fillStyle = '#777'; c.beginPath(); c.arc(0,0,R*0.15,0,7); c.fill();
       c.restore(); });
     c.restore();
+  }
+  /* Araba çizimi: alçak gövde, küçük tekerler; özgün tasarım, marka yok */
+  function arabaCiz(c, k, don){
+    var R = k.teker, wb = 55, y0 = -R + 4;
+    var arazi = k.desen === 'arazi';
+    // gövde (alt)
+    c.fillStyle = k.renk; rr(c, -88, y0 - 30, 176, 30, 12); c.fill();
+    c.fillStyle = shade(k.renk, -28); rr(c, -88, y0 - 8, 176, 8, 4); c.fill();
+    // tavan
+    c.fillStyle = k.renk; c.beginPath();
+    if (arazi){ c.moveTo(-50, y0 - 30); c.lineTo(-44, y0 - 62); c.lineTo(34, y0 - 62); c.lineTo(46, y0 - 30); }
+    else { c.moveTo(-58, y0 - 28); c.quadraticCurveTo(-34, y0 - 64, 6, y0 - 62); c.quadraticCurveTo(38, y0 - 60, 58, y0 - 28); }
+    c.closePath(); c.fill();
+    // camlar
+    c.fillStyle = '#cfe9f7'; c.beginPath();
+    if (arazi){ c.moveTo(-40, y0 - 34); c.lineTo(-36, y0 - 56); c.lineTo(-6, y0 - 56); c.lineTo(-6, y0 - 34); c.closePath(); c.moveTo(2, y0 - 34); c.lineTo(2, y0 - 56); c.lineTo(28, y0 - 56); c.lineTo(36, y0 - 34); }
+    else { c.moveTo(-44, y0 - 32); c.quadraticCurveTo(-28, y0 - 56, -4, y0 - 56); c.lineTo(-4, y0 - 32); c.closePath(); c.moveTo(4, y0 - 32); c.lineTo(4, y0 - 56); c.quadraticCurveTo(30, y0 - 54, 46, y0 - 32); }
+    c.closePath(); c.fill();
+    // far ve stop (durağan, yanıp sönmez)
+    c.fillStyle = '#fff3b0'; rr(c, 76, y0 - 24, 12, 9, 3); c.fill();
+    c.fillStyle = '#e9a0a0'; rr(c, -88, y0 - 24, 9, 9, 3); c.fill();
+    // desen
+    if (k.desen === 'serit'){ c.fillStyle = k.renk2; c.fillRect(-84, y0 - 20, 168, 5); c.fillRect(-84, y0 - 12, 168, 3); }
+    else if (k.desen === 'yildiz'){ c.fillStyle = k.renk2; [-50, 0, 50].forEach(function(x){ yildiz(c, x, y0 - 16, 7); }); }
+    else if (k.desen === 'arazi'){ c.fillStyle = '#555'; c.fillRect(-36, y0 - 70, 64, 6); c.fillStyle = k.renk2; c.fillRect(-84, y0 - 18, 168, 6); }
+    else if (k.desen === 'numara'){ c.fillStyle = k.renk2; c.beginPath(); c.arc(-10, y0 - 15, 11, 0, 7); c.fill(); c.fillStyle = '#333'; c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('7', -10, y0 - 14); c.textBaseline = 'alphabetic';
+      c.fillStyle = shade(k.renk, -35); c.fillRect(-92, y0 - 46, 6, 18); rr(c, -102, y0 - 50, 26, 6, 2); c.fill(); }
+    else if (k.desen === 'nokta'){ c.fillStyle = k.renk2; [[-60,-18],[-30,-12],[20,-20],[50,-12],[70,-20]].forEach(function(p){ c.beginPath(); c.arc(p[0], y0 + p[1], 4, 0, 7); c.fill(); }); }
+    else if (k.desen === 'ok'){ c.fillStyle = k.renk2; c.beginPath(); c.moveTo(-70, y0 - 19); c.lineTo(40, y0 - 19); c.lineTo(40, y0 - 25); c.lineTo(62, y0 - 15); c.lineTo(40, y0 - 5); c.lineTo(40, y0 - 11); c.lineTo(-70, y0 - 11); c.closePath(); c.fill(); }
+    // tekerler
+    [-wb, wb].forEach(function(wx){ c.save(); c.translate(wx, 0); c.rotate(don);
+      c.fillStyle = '#3a3a3a'; c.beginPath(); c.arc(0,0,R,0,7); c.fill();
+      c.fillStyle = k.jant; c.beginPath(); c.arc(0,0,R*0.5,0,7); c.fill();
+      c.strokeStyle = shade(k.jant, -40); c.lineWidth = 3; for (var i=0;i<5;i++){ var a=i*Math.PI*2/5; c.beginPath(); c.moveTo(0,0); c.lineTo(Math.cos(a)*R*0.48, Math.sin(a)*R*0.48); c.stroke(); }
+      c.restore(); });
   }
   function desenCiz(c, k, R){
     var y = -R-44;
@@ -819,10 +862,11 @@ if (typeof document !== 'undefined') {
       var g = kc.getContext('2d'); g.fillStyle = '#eef5ea'; g.fillRect(0,0,380,220); g.fillStyle = '#cbbf9f'; g.fillRect(0,190,380,30);
       kamyonCiz(g, k, 190, 190 - k.teker*0.95, 0, 0.95, null);
       if (!sahip){ g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0,0,380,220); }
-      var ad = document.createElement('div'); ad.className = 'ad'; ad.textContent = (k.tur==='tank'?'🪖 ':'') + k.ad; d.appendChild(ad);
+      var ad = document.createElement('div'); ad.className = 'ad'; ad.textContent = (k.tur==='tank'?'🪖 ':k.tur==='araba'?'🏎️ ':'') + k.ad; d.appendChild(ad);
       var bilgi = document.createElement('div'); bilgi.className = 'bilgi';
       var md = (k.maden && !sahip) ? madenDurum(k) : null;
-      bilgi.textContent = md ? md.bilgi : k.tur==='tank' ? 'Tank! Her ezmede +1 altın fazla' : ('Hız ' + '★'.repeat(Math.round((k.hiz-440)/40)+1) + ' · Takla ' + '★'.repeat(Math.round((k.donus-5.6)/0.6)+1));
+      var eksik = (!sahip && !k.maden && kayit.para < k.fiyat) ? k.fiyat - kayit.para : 0;
+      bilgi.textContent = md ? md.bilgi : eksik ? ('🪙 ' + eksik + ' altın daha topla · bölüm bitir!') : k.tur==='tank' ? 'Tank! Her ezmede +1 altın fazla' : ('Hız ' + '★'.repeat(Math.round((k.hiz-440)/40)+1) + ' · Takla ' + '★'.repeat(Math.round((k.donus-5.6)/0.6)+1));
       d.appendChild(bilgi);
       var bt = document.createElement('button');
       if (secili){ bt.textContent = '✔ Seçili'; bt.className = 'gri'; bt.disabled = true; }
