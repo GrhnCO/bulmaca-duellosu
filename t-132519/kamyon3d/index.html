@@ -72,12 +72,23 @@
     touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.18)}
   #gaz{right:0;background:#5aa864}
   #fren{left:0;background:#d98b3a}
-  #gosteri{left:0;bottom:calc(var(--p) + 12px);width:calc(var(--p)*0.85);height:calc(var(--p)*0.85);font-size:calc(var(--p)*0.14);line-height:1.15;text-align:center;background:#4f8fc0}
+  .ped.ust{bottom:calc(var(--p) + 12px);width:calc(var(--p)*0.85);height:calc(var(--p)*0.85);font-size:calc(var(--p)*0.14);line-height:1.15;text-align:center}
+  #gosteri{left:0;background:#4f8fc0}
+  #firil{left:calc(var(--p)*0.85 + 12px);background:#8a6fc0}
+  #nitro{right:0;background:#6d7f92;overflow:hidden}
+  #nitroDolu{position:absolute;left:0;right:0;bottom:0;height:100%;background:#2f8f9d;transition:height .25s linear}
+  #nitro span{position:relative}
+  #bolumListe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(760px,94vw)}
+  .bolumK{display:flex;flex-direction:column;align-items:center;margin:0;padding:10px 4px;font-size:17px}
+  .bolumK b{font-size:30px}.bolumK i{font-style:normal;font-size:15px}.bolumK span{white-space:nowrap}
+  @media(max-width:560px){#bolumListe{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .ped.basili{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18);filter:brightness(1.06)}
   #korna{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:10;display:none;margin-bottom:var(--alt);
     font-size:clamp(16px,3.2vmin,24px);padding:10px 16px;background:#8a6fc0;box-shadow:0 4px 0 #634a92}
-  #mesaj{position:fixed;top:22%;left:0;right:0;text-align:center;z-index:11;font-size:38px;font-weight:800;color:#2d4a6b;
+  #mesaj{position:fixed;top:max(72px,12%);left:0;right:0;padding:0 12px;text-align:center;z-index:11;font-size:clamp(20px,4.4vmin,36px);font-weight:800;color:#2d4a6b;
     text-shadow:0 2px 0 #fff,0 0 5px #fff,0 0 9px #fff,0 0 14px rgba(255,255,255,.8);pointer-events:none;opacity:0;transition:opacity .5s ease}
+  #garaj{justify-content:flex-start}
+  #garajKapat{position:sticky;bottom:4px;z-index:2;flex:none}
   .garajliste{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:980px}
   .kart{background:#fff;border-radius:18px;padding:10px;width:210px;text-align:center;box-shadow:0 3px 0 #d5ccb5}
   .kart canvas{position:static;width:190px;height:110px}
@@ -94,6 +105,8 @@
   #sonuc td:last-child{text-align:right;font-weight:800}
   .para{font-size:26px;font-weight:800;color:#b07a10}
 
+  @media(max-height:480px){.ekran{justify-content:flex-start}.bolumK{padding:4px}.bolumK b{font-size:22px}#sonuc table{font-size:16px;margin:2px auto}#sonuc tbody{display:grid;grid-template-columns:auto auto;column-gap:26px}#sonuc tr{display:flex;justify-content:space-between}#sonuc td{padding:1px 14px}#sonuc h2{font-size:22px;margin:0}#sonuc button,#menu button{font-size:17px!important;padding:8px 16px!important;margin:4px}#sonuc .para{font-size:19px;margin:2px}#menu p{font-size:15px!important;margin:3px}#menu,#durdu,#sonuc{padding:8px 20px calc(64px + env(safe-area-inset-bottom))}#sonuc .cik,#menu .cik{bottom:calc(8px + env(safe-area-inset-bottom));margin:0!important}}
+
 /* 24.12: iPad Safari'de kutulara yazılabilsin (sayfadaki user-select:none kutulara geçmesin) */
 input,textarea,select{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto!important}
 </style>
@@ -102,12 +115,14 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <canvas id="sahne"></canvas>
 
 <div id="hud">
-  <div class="satir"><div class="kutu" id="hudPara">🪙 0</div><div class="kutu" id="hudBolum" style="margin-left:8px">Bölüm 1</div></div>
+  <div class="satir"><div class="kutu" id="hudPara">🪙 0</div><div class="kutu" id="hudBolum" style="margin-left:8px">Bölüm 1</div><div class="kutu" id="hudAltin" style="margin-left:8px">✨ 0</div></div>
   <div class="satir"><button id="hudSes" class="gri">🔈</button><button id="hudDur" class="gri">⏸</button></div>
 </div>
 <div id="mesaj"></div>
-<div class="ped" id="fren">◀<br>FREN</div>
-<div class="ped" id="gosteri">🤸<br>ZIPLA<br>TAKLA</div>
+<div class="ped" id="fren">◀<br>GERİ</div>
+<div class="ped ust" id="gosteri">🤸<br>ZIPLA<br>TAKLA</div>
+<div class="ped ust" id="firil">🌀<br>FIRIL</div>
+<div class="ped ust" id="nitro"><div id="nitroDolu"></div><span>🚀<br>NİTRO</span></div>
 <div class="ped" id="gaz">GAZ<br>▶</div>
 <button id="korna">📯 Korna</button>
 
@@ -116,14 +131,21 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   <h1>🛻 Dev Teker Şov 3B</h1>
   <p>Kamyonunu sür, hurda arabaları ez, takla at!</p>
   <p class="para" id="menuPara">🪙 0</p>
-  <p>Deneme: 1 bölüm, 3 araç</p>
   <div class="satir">
     <button class="yesil" id="oyna" style="font-size:30px;padding:18px 40px">Oyna ▶</button>
+    <button id="bolumAc">🗺️ Bölümler</button>
     <button class="turuncu" id="garajAc">🏠 Garaj</button>
     <button class="gri" id="ayarAc">⚙️</button>
   </div>
-  <p style="font-size:16px">Yeşil düğme: gaz. Turuncu düğme: fren. Mavi düğme: zıpla! Havadayken mavi düğmeye basılı tut: takla!</p>
+  <p style="font-size:16px">🤸 Zıpla, havada basılı tut: takla! GERİ ile birlikte: ön takla.<br>🌀 Havada bas: fırıl fırıl dön. 🚀 Nitro: çok hızlı git. Nitro + zıpla: süper zıplama!</p>
   <button class="cik" id="menuCik">🎮 Oyunlara dön</button>
+</div>
+
+<div class="ekran" id="bolumler">
+  <h2>🗺️ Bölümler</h2>
+  <div id="bolumListe"></div>
+  <p style="font-size:16px">Bölümü bitir, sıradaki açılsın. Bütün altınları topla, ⭐ kazan.</p>
+  <button class="gri" id="bolumKapat">⬅ Geri</button>
 </div>
 
 <div class="ekran" id="garaj">
@@ -153,11 +175,11 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   <h2 id="sonucBaslik">Bölüm bitti! 🎉</h2>
   <table id="sonucTablo"></table>
   <p class="para" id="sonucToplam"></p>
-  <div class="satir"><button class="yesil" id="sonraki">↺ Tekrar oyna</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🏁 Menü</button></div>
+  <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button id="tekrar">↺ Tekrar</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🗺️ Bölümler</button></div>
   <button class="cik" id="sonucCik">🎮 Oyunlara dön</button>
 </div>
 <div id="hata"><div>Bu cihazda 3B görüntü açılamadı.<br><br><a href="../kamyon/">🛻 Eski Dev Teker Şov'u aç</a></div></div>
 <div id="yukl">🛻 Pist hazırlanıyor…</div>
-<script src="oyun.js"></script>
+<script src="oyun.js?v=2"></script>
 </body>
 </html>

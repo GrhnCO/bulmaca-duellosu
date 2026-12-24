@@ -1,5 +1,5 @@
 'use strict';
-/* t-132519/kamyon/index.html içindeki sürüş ve bölüm mantığının birebir kopyası. Burada değiştirme. */
+/* t-132519/kamyon/index.html'deki mantığın PR 61 günündeki kopyası (2B oyun sonradan değişti). 3B sürüş ve bölümler mantik3.js'te; buradan araç listesi, zemin ve kayıt işleri kullanılır. */
 /* ====== SAF MANTIK (tarayıcısız da çalışır; testler bunu kullanır) ====== */
 var CK = (function(){
   function rng(seed){ var a = seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
