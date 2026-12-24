@@ -39,3 +39,8 @@
 .ders .bekci{width:min(220px,50vw)}.ders .soz{font-size:23px;line-height:1.45}.kucuk .opt{min-height:70px;zoom:.7}#ac{text-align:center}span.mcell{display:block}span.mcell.right{background:#2E9E57}
 .sfr{display:block;width:min(260px,80%);margin:10px auto;padding:14px;font-size:30px;text-align:center;letter-spacing:.3em;border:3px solid #F2B84B;border-radius:16px;background:#fff;color:#2B2440;-webkit-text-security:disc}.yld{margin-left:auto;font-size:22px;font-weight:800}
 .bes{color:#E0A100;letter-spacing:1px;white-space:nowrap}.bes i{color:#DDD3C5;font-style:normal}
+/* giriş: resim, tek cümle, tek düğme; yatayda yan yana */
+.karsi{max-width:640px;margin:0 auto}.karsi .kapak{margin:4px 0 12px;border-width:4px}.karsi .kapak img{opacity:1}.karsi .kapak span{left:auto;top:auto;right:10px;bottom:10px;transform:none;font-size:17px;padding:10px 16px}.karsi .kapi{padding:20px 18px;margin:0}.karsi h2{font-size:28px;line-height:1.2;margin:0 0 12px}#kkapi .sfr{width:min(300px,100%);font-size:32px;padding:12px;margin:0 auto 12px}#kkapi .sfr::placeholder{letter-spacing:normal;color:#A79BC4}.karsi .btn.big{width:min(300px,100%);margin:0 auto;display:block}.karsi .note:empty{display:none}
+@media(orientation:landscape) and (min-width:640px){.karsi{max-width:none;display:flex;gap:18px;align-items:center;min-height:calc(100vh - 60px)}.karsi .kapak{flex:1.4;margin:0}.karsi .kapi{flex:1}}
+.ody .ad{white-space:nowrap}.ody .d{line-height:1.3}
+@media(max-width:480px){.ody{font-size:17px;gap:6px}.ody span.d{font-size:14px}.kule>div{font-size:16px}.simdi p{font-size:21px}}
