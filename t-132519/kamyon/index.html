@@ -921,7 +921,7 @@ if (typeof document !== 'undefined') {
   }
   ped('gaz','gaz'); ped('fren','fren'); ped('gosteri','gosteri');
   var TUS = {ArrowRight:'gaz', KeyD:'gaz', ArrowLeft:'fren', KeyA:'fren', ArrowUp:'gosteri', KeyW:'gosteri'};
-  window.addEventListener('keydown', function(e){ if (TUS[e.code]){ girdi[TUS[e.code]] = true; sesBaslat(); e.preventDefault(); } if (e.code==='Space' && ekranAdi==='oyun') efekt.korna(); });
+  window.addEventListener('keydown', function(e){ if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; /* kutuya A, D, W yazılabilsin */ if (TUS[e.code]){ girdi[TUS[e.code]] = true; sesBaslat(); e.preventDefault(); } if (e.code==='Space' && ekranAdi==='oyun') efekt.korna(); });
   window.addEventListener('keyup', function(e){ if (TUS[e.code]){ girdi[TUS[e.code]] = false; } });
   document.addEventListener('visibilitychange', function(){ if (document.hidden && ekranAdi==='oyun') $('hudDur').onclick(); });
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
