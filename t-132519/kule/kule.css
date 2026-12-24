@@ -55,3 +55,4 @@
 #perde{z-index:9999}#perde .gec{width:auto;border-radius:999px;padding:0 20px}#perde .yan{display:none}@media(max-width:620px) and (orientation:portrait){#perde .yan{display:block;position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));text-align:center;color:#8D7FB5;font-size:16px;font-weight:700}}
 .yonpan summary{font-size:17px;font-weight:800;padding:10px 0;cursor:pointer}.yonpan .bol{grid-template-columns:repeat(2,1fr)}.yonpan .bol button{font-size:17px;min-height:52px;font-weight:800}.yonpan .btn.big{width:100%;margin:8px 0}.yonpan .note{font-size:18px}
 @media(max-width:620px){.salon{padding:14px 12px}.salon .em{font-size:60px}.salon h2{font-size:30px}.salon p{font-size:19px}.salon .bekci{width:46vw}}
+#perde.sonuyor{opacity:0;transition:opacity 1s linear;pointer-events:none}

@@ -1,7 +1,7 @@
 /* Yönetilen final: Baba'nın cihazı adımı başlatır, öbür cihazlar aynı anda açar.
    Durum Baba'nın final kaydındaki yo alanında: a = adım, n = kaçıncı komut, t = ortak başlangıç anı (sunucu saati), p = prova.
-   a: -1 kapalı, 0 toplanma, 1 birinci video, 2-4 bölümler, 5 ikinci video ve son kilit, 6 son yarış, 7 bitiş. */
-const BOLUM={2:0,3:1,4:2,6:3},VID={1:'sahne1',5:'tepe'},BAS_PAY=7000;
+   a: -1 kapalı, 0 toplanma, 1 birinci video, 2-4 bölümler, 5 ikinci video ve son kilit, 6 son yarış, 7 bitiş, 8 sonuçtan sonraki video. */
+const BOLUM={2:0,3:1,4:2,6:3},VID={1:'sahne1',5:'tepe',8:'devam'},BAS_PAY=7000;
 const ADIM=['Toplanma','🎬 1. video','🏁 1. yarış','🏁 2. yarış','🏁 3. yarış','🗝️ Son kilit ve 2. video','🏁 Son yarış','🏆 Bitir'];
 let HZR=0,VB={},SON={a:-1,n:0},ELLE=null,SIN=null,GERI=null,GIRDI=0,CIKTI=0,AGYOK=0;
 /* geçerli komut: Baba kendi kaydından, öbürleri odadan; sunucu yoksa cihazın kendi elle başlatması */
@@ -16,7 +16,7 @@ async function indir(ad){if(VB[ad]!==undefined)return VB[ad];try{const r=await f
 /* "Hazırım" dokunuşu aynı video öğesini sesli çalmaya açar; Safari sonraki videoları dokunmadan sesli başlatır */
 function perde(){if(SIN)return SIN;SIN=document.createElement('div');SIN.className='sinema';SIN.id='perde';SIN.style.display='none';SIN.innerHTML='<video id="pv" playsinline webkit-playsinline preload="auto"></video><div class="yan">Telefonu yan çevirirsen büyük görürsün</div><button class="kpt gec" id="pg">Geç ➡</button><button class="ses" id="ps" style="display:none">🔊 Sesi aç</button>';document.body.appendChild(SIN);return SIN;}
 async function hazirOl(){perde();const v=el('pv'),b=el('hzr');v.src='sessiz.mp4';v.play().catch(()=>{});try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}
- b.disabled=true;b.textContent='Video hazırlanıyor…';await Promise.race([Promise.all(['sahne1','tepe','fragman'].map(indir)),new Promise(z=>setTimeout(z,25000))]);HZR=1;if(!D)return;D.hzr=1;kayit();salon();esitle(1);}
+ b.disabled=true;b.textContent='Video hazırlanıyor…';await Promise.race([Promise.all(['sahne1','tepe','devam','fragman'].map(indir)),new Promise(z=>setTimeout(z,25000))]);HZR=1;if(!D)return;D.hzr=1;kayit();salon();esitle(1);}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&HZR)try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}});
 /* ortak ana kadar geri sayım; geçmiş an için beklemeden başlar */
 function geriSay(t,f){geriDur();const o=document.createElement('div');o.className='sayac';o.innerHTML='<b></b>';document.body.appendChild(o);const G2=GERI={o,z:0,f};const don=()=>{if(GERI!==G2)return;const k=t-simdi();if(k<=0){geriDur();return f();}o.firstChild.textContent=k>3000?'Hazır ol!':Math.ceil(k/1000);G2.z=setTimeout(don,Math.min(k,k>3000?k-3000:k%1000||1000));};don();}
@@ -25,7 +25,7 @@ let OYN=null;
 /* video: başlangıç anına göre konumlanır, fark büyürse atlar, küçükse hızını biraz değiştirir */
 function oynat(url,y,bitti){videoDur();perde();const v=el('pv'),s=el('ps'),g=el('pg'),id=OYN={a:y.a,z:0,at:0},k=()=>{if(OYN!==id)return;videoDur();bitti();};
  const yer=()=>(simdi()-y.t)/1000,uy=()=>{if(OYN!==id||v.paused||y.solo)return;const d=yer()-v.currentTime;window.__fark=d;if(Math.abs(d)>.4&&id.at<6){id.at++;v.currentTime=Math.max(0,yer()+.05);v.playbackRate=1;}else v.playbackRate=Math.abs(d)<.05?1:d>0?1.05:.95;};
- if(v.getAttribute('src')!==url){v.src=url;v.load();}v.muted=false;v.playbackRate=1;v.onended=k;v.onerror=k;s.style.display='none';SIN.style.display='';g.style.display=yonetir()||ELLE||y.solo?'':'none';g.onclick=()=>{if(yonetir()&&!y.solo&&!y.p){videoDur();salon();return komut(sonraki(y.a));}k();};
+ if(v.getAttribute('src')!==url){v.src=url;v.load();}v.muted=false;v.playbackRate=1;v.onended=()=>{if(OYN!==id)return;SIN.classList.add('sonuyor');setTimeout(k,1000);};v.onerror=k;s.style.display='none';SIN.classList.remove('sonuyor');SIN.style.display='';g.style.display=yonetir()||ELLE||y.solo?'':'none';g.onclick=()=>{if(yonetir()&&!y.solo&&!y.p){videoDur();salon();return komut(sonraki(y.a));}k();};
  const bas=()=>{if(OYN!==id)return;try{v.currentTime=y.solo?0:Math.max(0,yer());}catch(e){}v.play().then(()=>{const l=yer();if(OYN===id&&!y.solo&&l>.3)v.currentTime=l+.05;}).catch(()=>{if(OYN!==id)return;v.muted=true;s.style.display='';s.onclick=()=>{s.style.display='none';v.muted=false;v.play().catch(()=>{});uy();};v.play().catch(()=>{});});id.z=setInterval(uy,500);};bas();}
 function videoDur(){if(!OYN)return;clearInterval(OYN.z);OYN=null;const v=el('pv');v.onended=v.onerror=null;v.pause();SIN.style.display='none';}
 /* komut geldiyse uygula. Soru çözen cihaz bölünmez, bölümü bitince doğru adımdan katılır */
@@ -34,7 +34,7 @@ function adim(){const y=yo();if(!D||!W)return;
  if(MOD!=='final'){if(CIKTI||GIRDI===1||!(el('ana')||el('gorev')||el('hz'))||tutuyor||DERSTE)return;GIRDI=1;return finale();}
  if(D.faz==='oyun')return;if(y===ELLE?y.a===SON.a:y.n===SON.n)return;
  const elle=ELLE&&y!==ELLE;if(elle)ELLE=null;SON={a:y.a,n:y===ELLE?SON.n:y.n};geriDur();videoDur();if(y.p)return video('fragman',y);
- if(y.a===0)return bekle();if(VID[y.a])return video(VID[y.a],y);if(y.a>=7)return D.faz==='bitti'?0:bitis();
+ if(y.a===0)return bekle();if(y.a>=7&&D.faz!=='bitti')bitis();if(VID[y.a])return video(VID[y.a],y);if(y.a>=7)return D.faz==='bitti'?0:bitis();
  const k=BOLUM[y.a];if(D.faz==='bitti'||D.kat>k)return bekle();while(D.kat<k)atla();if(k===3)yaz('zirve_'+ODA,1);kayit();salon();geriSay(y.t,katBasla);}
 /* geride kalan, atlanan bölümü yıldızsız geçer */
 function atla(){const h=P.katlar.slice(0,D.kat+1).reduce((a,k)=>a+k.s.length,0);while(D.res.length<h)D.res.push({y:'-',o:0,t:0});D.kat++;D.faz='kapi';}
@@ -66,4 +66,9 @@ function elleBagla(){if(el('elac'))el('elac').onclick=e=>{e.preventDefault();ELL
 function elleAcHTML(){return AG.err?'<div class="card" style="text-align:center"><b>📶 Bağlantı yok</b><div class="note">Bir büyük şifresini yazıp finali bu cihazda açabilir.</div><input id="esf" class="sfr" type="text" inputmode="numeric" autocomplete="off"><button class="btn" id="eac">Finali aç</button><div class="note" id="ems"></div></div>':'';}
 function elleAcBagla(){if(!el('eac'))return;el('eac').onclick=async()=>{const h=await ozet(el('esf').value);if(h!==KIM.anne&&h!==KILIT){el('ems').textContent='Bu şifre uymadı.';return;}ELLE={a:0,n:0,t:0};SON={a:0,n:0};salon();};}
 /* her eşitlemede çağrılır: ekran değiştiyse yenile, yeni komut varsa uygula */
-function finalCiz(){adim();if(el('salon')&&D&&MOD==='final'){const k=el('kdt'),a=k&&k.open;if(el('salon').dataset.i!==salonIz()&&!(el('hzr')&&el('hzr').disabled)){salon();if(a&&el('kdt'))el('kdt').open=true;}else if(!el('elbas')!==!(AG.err||ELLE)){el('ely').innerHTML=elleHTML();elleBagla();}}}
+/* sonuç ekranı: üçü de bitirince Baba son videoyu herkeste başlatır */
+function sonHTML(){if(!D||D.faz!=='bitti'||!yoAcik()||VB.devam===null)return '';const y=yo(),b=(y.a===8?'🔁 Yeniden oynat':'Herkeste başlat:<br>🎬 Bir sürpriz daha');
+ if(yonetir()){const e=eksik(y).filter(x=>!/Hazırım/.test(x));return '<div class="card yonpan"><div class="note">'+(e.length?'⏳ '+e.join('<br>⏳ '):'✅ Herkes bitirdi.')+'</div><button class="btn big yesil" id="sbas">'+b+'</button></div>';}
+ return AG.err?'<div class="card" style="text-align:center"><b>📶 Bağlantı takıldı</b><div class="note">Baba “üç, iki, bir” desin, hep birlikte basın.</div><button class="btn big" id="sbas">Başlat: 🎬 Bir sürpriz daha</button></div>':'';}
+function sonCiz(){const k=el('sonv');if(!k)return;const h=sonHTML();if(k.dataset.h===h)return;k.dataset.h=h;k.innerHTML=h;if(el('sbas'))el('sbas').onclick=()=>{if(yonetir())return komut(8);ELLE={a:8,n:0,t:simdi()+300};SON.a=7;adim();};}
+function finalCiz(){adim();sonCiz();if(el('salon')&&D&&MOD==='final'){const k=el('kdt'),a=k&&k.open;if(el('salon').dataset.i!==salonIz()&&!(el('hzr')&&el('hzr').disabled)){salon();if(a&&el('kdt'))el('kdt').open=true;}else if(!el('elbas')!==!(AG.err||ELLE)){el('ely').innerHTML=elleHTML();elleBagla();}}}
