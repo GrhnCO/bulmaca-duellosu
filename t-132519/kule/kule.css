@@ -37,3 +37,5 @@
 .iki{display:flex;gap:14px;justify-content:center;margin:10px 0}.iki>div{flex:0 1 190px;text-align:center}.iki small{display:block;font-weight:800;font-size:15px;margin-bottom:4px}.iki .opt{display:flex;align-items:center;justify-content:center;width:100%;min-height:90px;zoom:1!important}.kisa{font-size:21px;font-weight:800;text-align:center;margin:8px 0}.acik details{margin-top:8px;font-size:18px}.acik summary{font-weight:800;color:#8A4B12;padding:6px 0;cursor:pointer}
 #dv{margin-top:12px}
 .ders .bekci{width:min(220px,50vw)}.ders .soz{font-size:23px;line-height:1.45}.kucuk .opt{min-height:70px;zoom:.7}#ac{text-align:center}span.mcell{display:block}span.mcell.right{background:#2E9E57}
+.sfr{display:block;width:min(260px,80%);margin:10px auto;padding:14px;font-size:30px;text-align:center;letter-spacing:.3em;border:3px solid #F2B84B;border-radius:16px;background:#fff;color:#2B2440;-webkit-text-security:disc}.yld{margin-left:auto;font-size:22px;font-weight:800}
+.bes{color:#E0A100;letter-spacing:1px;white-space:nowrap}.bes i{color:#DDD3C5;font-style:normal}
