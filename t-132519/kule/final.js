@@ -31,7 +31,7 @@ function videoDur(){if(!OYN)return;clearInterval(OYN.z);OYN=null;const v=el('pv'
 /* komut geldiyse uygula. Soru çözen cihaz bölünmez, bölümü bitince doğru adımdan katılır */
 function adim(){const y=yo();if(!D||!W)return;
  if(!y||y.a<0){if(y)GIRDI=CIKTI=0;if(MOD==='final'&&y&&D.faz!=='oyun'){SON={a:-1,n:y.n};geriDur();videoDur();const w=W;modSec('kule');return sec(w,1);}return;}
- if(MOD!=='final'){if(CIKTI||GIRDI===1||!(el('ana')||el('gorev')||el('hz'))||tutuyor||DERSTE||D.faz==='oyun')return;GIRDI=1;return finale();}
+ if(MOD!=='final'){if(CIKTI||GIRDI===1||!(el('ana')||el('gorev')||el('hz'))||tutuyor||DERSTE)return;GIRDI=1;return finale();}
  if(D.faz==='oyun')return;if(y===ELLE?y.a===SON.a:y.n===SON.n)return;
  const elle=ELLE&&y!==ELLE;if(elle)ELLE=null;SON={a:y.a,n:y===ELLE?SON.n:y.n};geriDur();videoDur();if(y.p)return video('fragman',y);
  if(y.a===0)return bekle();if(VID[y.a])return video(VID[y.a],y);if(y.a>=7)return D.faz==='bitti'?0:bitis();
