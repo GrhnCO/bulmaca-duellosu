@@ -64,7 +64,7 @@ async function jeton(){const j=oku('tok',null);if(j&&Date.now()<j.x-60000)return
 async function istek(yol,o){const t=await jeton();const c=new AbortController(),z=setTimeout(()=>c.abort(),8000);try{return await fetch('https://firestore.googleapis.com/v1/projects/'+FB.p+'/databases/(default)/documents/families/'+ODA+yol,Object.assign({signal:c.signal,headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'}},o||{}));}finally{clearTimeout(z);}}
 /* kendi durumunu yaz, sonra herkesi oku. İnternet yoksa oyun sürer. */
 async function esitle(){if(AG.yaz){AG.bek=1;return;}AG.yaz=1;const mod=MOD;try{
-  if(W&&D){const j={m:MOD+SR,w:W,kr:D.kart||0,tur:D.tur,kat:D.kat,faz:D.faz,ac:D.ac||0,sc:D.sc||{},i:D.res.length,s:D.res.filter(r=>r.o).length,ks:katPuan(D),r:D.res.map(r=>[r.y,r.o?1:0,r.t])};
+  if(W&&D){const j={m:MOD+SR,w:W,kr:D.kart||0,dr:D.ders||1,tur:D.tur,kat:D.kat,faz:D.faz,ac:D.ac||0,sc:D.sc||{},i:D.res.length,s:D.res.filter(r=>r.o).length,ks:katPuan(D),r:D.res.map(r=>[r.y,r.o?1:0,r.t])};
    const r=await istek('/p/'+MOD+SR+'_'+W,{method:'PATCH',body:JSON.stringify({fields:{j:{stringValue:JSON.stringify(j)},u:{timestampValue:new Date().toISOString()},gar:{integerValue:'0'},garp:{integerValue:'0'},t:{integerValue:'0'}}})});if(!r.ok)throw 0;AG.tm=Date.parse((await r.json()).updateTime)||AG.tm;}
   const r=await istek('/p?pageSize=50');if(!r.ok)throw 0;const L=((await r.json()).documents||[]).map(d=>{let j={};try{j=JSON.parse(d.fields.j.stringValue);}catch(e){}j.tm=Date.parse(d.updateTime)||0;return j;}).filter(j=>OY[j.w]&&Array.isArray(j.ks));
   HEP=L;if(mod===MOD)LISTE=L.filter(j=>j.m===mod+SR);AG.err=0;AG.tm=Math.max(AG.tm,...L.map(x=>x.tm));}catch(e){AG.err=1;}
@@ -75,7 +75,7 @@ const digerleri=()=>LISTE.filter(x=>x.w!==W);
 const hazirMi=(x,k)=>x.tur>D.tur||x.faz==='bitti'||x.kat>k||(x.kat===k&&!/^(kapi|gorev)$/.test(x.faz));
 function nabizAc(){clearInterval(nabiz);esitle();surumBak();let n=0;nabiz=setInterval(()=>{esitle();if(++n%5===0)surumBak();},4000);}
 /* yeni sürüm çıktıysa yalnız kapıda, girişte ve bitişte kendiliğinden alınır; oyuncu ve kaldığı yer korunur */
-async function surumBak(){try{const r=await fetch('surum.txt?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const y=(await r.text()).trim();if(!y||y===window.KSURUM||sessionStorage.getItem('kule_yeni')===y||tutuyor||FR||(el('tpw')&&el('tpw').value)||(D&&!/^(kapi|gorev|bitti)$/.test(D.faz)&&!el('ana')))return;
+async function surumBak(){try{const r=await fetch('surum.txt?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const y=(await r.text()).trim();if(!y||y===window.KSURUM||sessionStorage.getItem('kule_yeni')===y||tutuyor||FR||DERSTE||(el('tpw')&&el('tpw').value)||(D&&!/^(kapi|gorev|bitti)$/.test(D.faz)&&!el('ana')))return;
  sessionStorage.setItem('kule_yeni',y);if(W)sessionStorage.setItem('kule_don',JSON.stringify([MOD,W,el('ana')?1:0]));location.replace(location.pathname+'?oda='+ODA+'&s='+encodeURIComponent(y));}catch(e){}}
 /* kat arası kapı: ac = açılan en üst kapı, sc = kapı başına seçilen görev; ikisi de odadan paylaşılır */
 let tutuyor=0;const ayni=()=>LISTE.filter(x=>x.tur===D.tur),acik=()=>Math.max(D.ac||0,...ayni().map(x=>x.ac||0));
@@ -86,7 +86,7 @@ function tanidik(){if(MOD==='final')return 99;let n=0;Object.keys(OY).forEach(w=
 function dur(){clearInterval(nabiz);nabiz=null;clearInterval(zam);zam=null;if(G&&G.b)clearTimeout(G.b);const c=el('cd10');if(c)c.remove();window.scrollTo(0,0);}
 
 /* oyuncunun son hâli: final başladıysa final, yoksa kule */
-function durumu(w){if(w===W&&D)return {w,m:MOD+SR,tur:D.tur,kat:D.kat,faz:D.faz,i:D.res.length,s:D.res.filter(r=>r.o).length,ben:1};const A=HEP.filter(x=>x.w===w);return A.find(x=>x.m==='final'+SR)||A.find(x=>x.m==='kule'+SR)||null;}
+function durumu(w){if(w===W&&D)return {w,m:MOD+SR,tur:D.tur,kat:D.kat,faz:D.faz,i:D.res.length,s:D.res.filter(r=>r.o).length,ben:1};const A=HEP.filter(x=>x.w===w);return A.find(x=>x.m==='final'+SR)||A.find(x=>x.m==='kule'+SR)||A.filter(x=>(x.r||[]).length>3).map(x=>({w,m:'kule'+SR,tm:x.tm,tur:1,kat:1,faz:'gorev',i:5,s:x.r.slice(0,5).filter(r=>r[1]).length+(x.r.length<5?1:0)}))[0]||null;}
 const finalAcik=()=>HEP.some(x=>x.m==='final'+SR&&x.ac>=1)||(MOD==='final'&&D&&D.ac>=1);
 const takim=()=>Object.keys(OY).reduce((a,w)=>{const x=durumu(w);return a+(x?x.s:0);},0);
 function odaHTML(){return Object.keys(OY).map(w=>{const x=durumu(w);let t='Henüz gelmedi';if(x){const f=x.m[0]==='f',yer=f?'Final '+(x.kat+1)+'. bölüm':(x.kat+1)+'. kat',on=x.ben||canli(x);t=(x.faz==='bitti'?(f?'🏆 Zirvede!':'🏰 Kuleyi bitirdi'):x.faz==='gorev'?(f?'🌙 Final kapısında':'🎯 '+x.kat+'. kat bitti'):x.faz==='oyun'?'🧗 '+yer:x.faz==='hazir'?'👍 '+yer+' hazır':'🚪 '+yer)+' · ⭐ '+x.s+(on?'':' · ara verdi');}
@@ -102,9 +102,9 @@ function kimsin(){dur();document.body.classList.remove('kid');D=null;W=null;modS
 const anahtar=w=>MOD+SR+'_'+ODA+'_'+w;
 /* bugünkü eski kayıt: 1. katı geçen geçmiş sayılır, yıldızları durur (eski kayıt silinmez) */
 function eskiden(w){const A=['kule','demo'].map(m=>{const x=oku(m+'_'+ODA+'_'+w,null);return x&&x.v===2?x.res||[]:[];}).concat(HEP.filter(x=>x.w===w&&(x.m==='kule'||x.m==='demo')).map(x=>(x.r||[]).map(r=>({y:r[0],o:r[1],t:r[2]}))));
- const r=A.sort((a,b)=>b.length-a.length)[0]||[];if(r.length<4)return null;const R=r.slice(0,5);while(R.length<5)R.push({y:'hediye',o:1,t:0});return {v:SURUM,tur:1,kat:1,faz:'gorev',res:R};}
+ const r=A.sort((a,b)=>b.length-a.length)[0]||[];if(r.length<4)return null;const R=r.slice(0,5);while(R.length<5)R.push({y:'hediye',o:1,t:0});return {v:SURUM,tur:1,kat:1,faz:'gorev',ders:1,res:R};}
 /* bu cihazda kayıt yoksa ya da oda daha ilerideyse odadaki kayıttan devam edilir */
-function odadan(w){const x=LISTE.find(y=>y.w===w);return x&&Array.isArray(x.r)&&x.r.length?{v:SURUM,tur:x.tur,kat:x.kat,faz:x.faz==='hazir'?'kapi':x.faz,ac:x.ac||0,sc:x.sc||{},kart:x.kr||0,res:x.r.map(r=>({y:r[0],o:r[1],t:r[2]}))}:null;}
+function odadan(w){const x=LISTE.find(y=>y.w===w);return x&&Array.isArray(x.r)&&x.r.length?{v:SURUM,tur:x.tur,kat:x.kat,faz:x.faz==='hazir'?'kapi':x.faz,ac:x.ac||0,sc:x.sc||{},kart:x.kr||0,ders:x.dr||1,res:x.r.map(r=>({y:r[0],o:r[1],t:r[2]}))}:null;}
 /* ev: doğruysa ana ekran, değilse doğrudan kalınan yer */
 async function sec(w,ev){dur();W=null;D=null;if(MOD!=='kule'&&ev)modSec('kule');if(!HEP.length){app.innerHTML='<h1>🏰</h1><p class="sub">Kulede yerini buluyorum…</p>';esitle();for(let i=0;i<60&&(AG.yaz||AG.bek);i++)await new Promise(z=>setTimeout(z,150));}
  W=w;document.body.classList.toggle('kid',!!OY[w].c);let m=oku(anahtar(w),null);if(m&&m.v!==SURUM)m=null;const o=odadan(w);if(o&&(!m||o.tur>m.tur||(o.tur===m.tur&&o.res.length>m.res.length)))m=o;
@@ -113,19 +113,19 @@ function git(){if(D.faz==='bitti')return bitis();if(D.faz==='oyun')return katBas
 /* ana ekran: tek cümle, tek büyük düğme */
 const ileri=()=>MOD==='kule'&&D.faz!=='bitti'&&!OY[W].c?LISTE.filter(x=>x.w!==W&&x.tur===D.tur&&x.faz!=='bitti'&&x.kat>D.kat).sort((a,b)=>b.kat-a.kat)[0]:null;
 const anaIz=()=>[finalAcik(),D&&D.kat,(ileri()||{}).kat].join();
-function ana(){dur();if(MOD!=='kule'&&!finalAcik()){const w=W;modSec('kule');return sec(w,1);}
+function ana(){DERSTE=0;dur();if(MOD!=='kule'&&!finalAcik()){const w=W;modSec('kule');return sec(w,1);}
  const n=D.kat+1,k=P.katlar[D.kat],f=finalAcik(),il=ileri();let c,b,x=git;
  if(f&&MOD==='kule'){c='Akşam finali başladı! Hep birlikte zirveye!';b='🌙 Finale gir';x=finale;}
  else if(MOD==='final'){c=D.faz==='bitti'?'Zirveye çıktınız! 🏆':'Final: '+n+'. bölümdesin.';b=D.faz==='bitti'?'🏆 Sonucu gör':'▶ Devam: '+n+'. bölüm';}
  else if(D.faz==='bitti'){c='Kuleyi bitirdin! Akşam finalde buluşuyoruz.';b='🏰 Sonucu gör';}
  else if(D.faz==='oyun'){const i=P.katlar.slice(0,D.kat).reduce((a,y)=>a+y.s.length,0);c=n+'. kattasın. '+(D.res.length-i)+' soru bitti, '+(i+k.s.length-D.res.length)+' soru kaldı.';b='▶ Devam: '+n+'. kat';}
- else if(gorevli()){c=D.kat+'. kat bitti! Şimdi bekçinin görevi var, sonra '+n+'. kat açılacak.';b='🎯 Göreve bak';}
+ else if(gorevli()){const dr=(D.ders||1)<D.kat;c=D.kat+'. kat bitti! '+(dr?'Bekçi seni bekliyor: anahtar onda.':'Şimdi bekçinin görevi var, sonra '+n+'. kat açılacak.');b=dr?'🗝️ Bekçiye git':'🎯 Göreve bak';}
  else{c='Sırada '+n+'. kat var: '+k.s.length+' soru.';b='▶ Başla: '+n+'. kat';}
  app.innerHTML='<div id="ana" data-i="'+anaIz()+'"><h1>🏰 Çılgın Kule</h1><div class="card simdi"><div class="kim">'+OY[W].av()+'<b>'+OY[W].n+'</b></div><p>'+c+'</p><button class="btn big" id="dvm">'+b+'</button>'+(il?'<button class="btn" id="ktl" style="width:100%;margin-top:10px">⏫ '+OY[il.w].n+' '+(il.kat+1)+'. katta. Yanına çık</button>':'')+'</div><div class="card"><div class="lbl">Kulede kimler var?</div><div id="oda">'+odaHTML()+'</div></div>'+(MOD==='kule'?'<button class="fsatir" id="fnl">🌙 <b>Akşam finali</b><span>100 soru · hep birlikte'+(f?' · AÇIK':' 🔒')+'</span></button>':'')+kuleHTML()+'<div class="odakod"><a href="#" id="frg">🎬 Fragmanı izle</a> · <a href="#" id="dgs">Oyuncu değiştir</a></div></div>';
  el('dvm').onclick=x;if(el('fnl'))el('fnl').onclick=finale;if(il)el('ktl').onclick=()=>katil(il.kat);el('frg').onclick=e=>{e.preventDefault();fragman();};el('dgs').onclick=e=>{e.preventDefault();yaz('ben_'+ODA,'');kimsin();};nabizAc();}
 function finale(){const w=W;modSec('final');LISTE=HEP.filter(j=>j.m==='final'+SR);sec(w);}
 /* geride kalan büyük, öndekinin katına çıkar; atlanan sorular yıldızsız geçer */
-function katil(kat){const h=P.katlar.slice(0,kat).reduce((a,k)=>a+k.s.length,0);while(D.res.length<h)D.res.push({y:'-',o:0,t:0});D.kat=kat;D.kart=kat;D.ac=Math.max(D.ac||0,kat);D.faz='kapi';kapi();}
+function katil(kat){const h=P.katlar.slice(0,kat).reduce((a,k)=>a+k.s.length,0);while(D.res.length<h)D.res.push({y:'-',o:0,t:0});D.kat=kat;D.kart=kat;D.ders=kat;D.ac=Math.max(D.ac||0,kat);D.faz='kapi';kapi();}
 function yeni(t){D={v:SURUM,tur:t,kat:0,faz:'kapi',res:[]};kayit();kapi();}
 function kayit(){yaz(anahtar(W),D);}
 function kapi(){if(gorevli())return gorev();if(MOD==='final'&&D.kat>=2&&acik()>=9)return bitis();dur();D.faz='kapi';delete D.ust;const k=P.katlar[D.kat];if(k===TEPE)yaz('zirve_'+ODA,1);kayit();
@@ -141,7 +141,7 @@ function kartBagla(n,sonra){const b=el('kart');b.onclick=()=>{b.onclick=null;b.q
 function tutBagla(ac){const b=el('tut');let z=null;const birak=()=>{clearTimeout(z);z=null;tutuyor=0;b.classList.remove('bas');};b.oncontextmenu=e=>e.preventDefault();
  b.onpointerdown=e=>{e.preventDefault();birak();tutuyor=1;b.classList.add('bas');z=setTimeout(()=>{birak();ac();},2000);};b.onpointerup=b.onpointercancel=b.onpointerleave=birak;}
 const tutHTML=t=>'<button class="tut" id="tut"><span>'+t+'</span></button>';
-function gorev(){dur();tutuyor=0;D.faz='gorev';kayit();const alt='<div class="card" style="margin-top:14px"><div id="oda">'+odaHTML()+'</div></div>',ust='<div class="top"><span class="av">'+OY[W].av()+'</span><span style="flex:1">💾 Kaldığın yer saklandı</span><button class="x" id="cik" style="width:auto;font-size:18px">🏠 Kule</button></div>';
+function gorev(){if(MOD==='kule'&&(D.ders||1)<D.kat)return ders(D.kat,gorev);dur();tutuyor=0;D.faz='gorev';kayit();const alt='<div class="card" style="margin-top:14px"><div id="oda">'+odaHTML()+'</div></div>',ust='<div class="top"><span class="av">'+OY[W].av()+'</span><span style="flex:1">💾 Kaldığın yer saklandı</span><button class="x" id="cik" style="width:auto;font-size:18px">🏠 Kule</button></div>';
  if(MOD==='final'){if(acik()>=1)return kapi();app.innerHTML=ust+'<div id="gorev" data-i="'+gorevIz()+'"><div class="kapi" style="background:#2B2440;color:#FFF3D6"><div class="em">🌙</div><h2>Gizemli Zirve</h2><p>Kapı bu akşam yemekten sonra açılacak. Hep birlikte!</p>'+resimHTML((oku('kule'+SR+'_'+ODA+'_'+W,null)||{}).kart||0,0)+'<p>Ejderhanın bile korktuğu kim?</p></div>'+tutHTML('🔑 Hepimiz hazırız!<small>Bir büyük 2 saniye basılı tutsun</small>')+'</div>'+alt;
   el('cik').onclick=ana;tutBagla(()=>{D.ac=1;kayit();kapi();});nabizAc();return;}
  const g=D.kat,i=g-1,k=P.katlar[i],y=P.katlar[g],p=katPuan(D)[i],ac=acik()>=g,sc=secim(g),dis=DISARI[i]||sc==='d',X=DISARI[i]||DISARI[i<3?2:5],E=GOREV[i];
@@ -152,6 +152,59 @@ function gorev(){dur();tutuyor=0;D.faz='gorev';kayit();const alt='<div class="ca
  const secY=t=>{D.sc=Object.assign({},D.sc,{[g]:[t,Date.now()]});kayit();gorev();};
  el('cik').onclick=ana;if(el('dsr'))el('dsr').onclick=e=>{e.preventDefault();secY(sc==='d'?'e':'d');};app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>secY(b.dataset.g));
  if(ac){D.ac=Math.max(D.ac||0,g);kayit();kartBagla(g,()=>{el('yk').style.display='';});el('yk').onclick=kapi;}else tutBagla(()=>{D.ac=g;kayit();gorev();});nabizAc();}
+/* ---------- kat sonu dersi: bekçi yanlışları anlatır, örnek soru çözülünce anahtarı verir ---------- */
+const BEKCILER=['tilki','kaplan','kopekbaligi','trex','robot','yanardag','ejderha'],SOZ={
+ "kule_tilki_giris": "Hey, kurnaz Tilki burada! Seni hemen yukarı gönderemem. Tepedeki, hazırlıksız yolcuları hiç sevmez; sonra benim kuyruğumu düğüm yapar! Önce birlikte biraz çalışalım.",
+ "kule_tilki_yanlis": "Hadi, kaçırdığın sorulara birlikte bakalım. Tilkiler bir kez görünce unutmaz!",
+ "kule_tilki_takil": "Takılmak çok normal. Tilkiler de bazen yolu şaşırır. Bir daha bak, sen bulursun!",
+ "kule_tilki_anahtar": "İşte bu! Örnek soruyu çözdün. Al bakalım, sıradaki katın anahtarı senin!",
+ "kule_kaplan_giris": "Grrr, ben Kaplan! Yukarıya hazırlıksız birini yollarsam, tepedeki benim çizgilerimi tek tek siler! Önce biraz antrenman yapalım.",
+ "kule_kaplan_yanlis": "Şimdi yanlışlara bakalım. Kaplan gibi sessizce, dikkatle.",
+ "kule_kaplan_takil": "Kaplanlar da ilk zıplayışta yakalayamaz. Sakin ol, bir daha dene!",
+ "kule_kaplan_anahtar": "Grrr, harika! Pençe gibi bir çözüm. Anahtar senin!",
+ "kule_kopekbaligi_giris": "Blup blup, ben Köpekbalığı! Seni hazırlıksız yukarı yüzdürürsem, tepedeki beni küçük bir akvaryuma koyar! Önce birlikte dalalım.",
+ "kule_kopekbaligi_yanlis": "Derinlere dalıp yanlışlara bakalım. Her birinde gizli bir hazine var.",
+ "kule_kopekbaligi_takil": "Dalga geldi diye yüzmeyi bırakmayız! Bir nefes al, tekrar bak.",
+ "kule_kopekbaligi_anahtar": "Blup! Tam isabet! Al, bu parlak anahtar senin.",
+ "kule_trex_giris": "GÜM GÜM! Ben T-Rex! Kollarım kısa ama sözüm net: hazırlıksız birini yukarı gönderirsem, tepedeki bana bir yıl diş fırçalatır! Önce biraz çalışalım.",
+ "kule_trex_yanlis": "Yanlışlara bakalım. Ben de bazen kendi kuyruğuma basarım, olur öyle şeyler!",
+ "kule_trex_takil": "Dev adımlar küçük adımlarla başlar. Yavaş yavaş, bir daha dene!",
+ "kule_trex_anahtar": "GÜM! Süper çözdün! Kısa kollarımla anahtarı uzatıyorum, al bakalım!",
+ "kule_robot_giris": "BİP BİP! Ben Dev Robot. Hesapladım: hazırlıksız birini yukarı gönderirsem, tepedeki beni oyuncak arabaya çevirir! Önce eğitim modu açılıyor.",
+ "kule_robot_yanlis": "BİP! Yanlışları ekrana getiriyorum. Birlikte inceleyelim.",
+ "kule_robot_takil": "Robotlar da bazen yeniden başlar. Sorun yok, bir daha dene!",
+ "kule_robot_anahtar": "BİP BİP! Görev tamam! Anahtar yükleniyor… Hazır, senin!",
+ "kule_yanardag_giris": "Fokur fokur! Ben Yanardağ! Hazırlıksız birini yukarı yollarsam, tepedeki üstüme buz koyar, ben de dondurma dağı olurum! Önce biraz ısınalım.",
+ "kule_yanardag_yanlis": "Şimdi yanlışlara bakalım. Sıcak sıcak, taze taze öğreneceğiz!",
+ "kule_yanardag_takil": "Lav da yavaş akar, acele yok. Bir daha bak, bulacaksın!",
+ "kule_yanardag_anahtar": "Fokur! Harika! Bu anahtar sıcacık, dikkatli tut, senin!",
+ "kule_ejderha_giris": "Hoş geldin! Ben Ejderha. Ama patron değilim, sadece kapıyı ben bekliyorum. Hazırlıksız birini yukarı gönderirsem, tepedeki kanatlarımı düğüm yapar! Önce son bir antrenman.",
+ "kule_ejderha_yanlis": "Son kattayız. Yanlışlara birlikte bakalım, her biri seni daha güçlü yapacak.",
+ "kule_ejderha_takil": "Ejderhalar da ilk uçuşta tökezler. Kanatlarını aç, bir daha dene!",
+ "kule_ejderha_anahtar": "Muhteşem! Bu son anahtar. Al, yukarıda seni biri bekliyor!"
+};
+let DERSTE=0;const SESVAR=0;/* kayıtlar ses/ klasörüne gelince 1 yapılır */let ses=null;
+function soyle(b,n){if(!SESVAR)return;try{if(ses)ses.pause();ses=new Audio('ses/kule_'+b+'_'+n+'.mp3');ses.play().catch(()=>{});}catch(e){}}
+const bekciHTML=(g,n,ek)=>{const k=PLAN.kule.katlar[g-1],b=BEKCILER[g-1];return '<div class="kapi ders" style="background:'+k.bg+'"><span class="bekci"><img src="'+k.resim+'" alt=""></span><p class="soz">'+(ek||SOZ['kule_'+b+'_'+n])+'</p></div>';};
+/* kaçırılan sorular: her türden bir tane, önce üstünde çalıştığımız türler */
+const ONCE=['sira','yol','rotation','mirror','top'];
+function kacan(bas,son,en){const g=new Set(),A=[];for(let i=bas;i<son;i++){const r=D.res[i];if(r&&!r.o&&r.y!=='-'&&r.y!=='hediye'&&!g.has(r.y)){g.add(r.y);A.push(i);}}return A.sort((a,b)=>(ONCE.includes(D.res[b].y)?1:0)-(ONCE.includes(D.res[a].y)?1:0)||a-b).slice(0,en);}
+function ders(g,sonra){dur();DERSTE=1;kayit();const b=BEKCILER[g-1],bas=P.katlar.slice(0,g-1).reduce((a,k)=>a+k.s.length,0),K=kacan(bas,bas+P.katlar[g-1].s.length,3),bitir=()=>ornekSoru(g,K,0,()=>{D.ders=g;kayit();DERSTE=0;sonra();});
+ app.innerHTML='<div class="top"><button class="ev" id="ev">🏠</button><span style="flex:1">'+g+'. katın bekçisi</span></div>'+bekciHTML(g,'giris')+'<button class="btn big" id="dd">'+(K.length?'Hadi, birlikte bakalım! 🔍':'Hazırım, örnek soruyu ver! 💪')+'</button>';soyle(b,'giris');
+ el('ev').onclick=ana;el('dd').onclick=()=>{if(!K.length)return bitir();soyle(b,'yanlis');anlat(K,0,bitir,SOZ['kule_'+b+'_yanlis']);};nabizAc();}
+/* tek tek anlatım: soru, senin seçtiğin ile doğrusu, tek cümle; uzun açıklama isteyene */
+function anlat(K,i,sonra,ust){dur();DERSTE=1;const q=soru(K[i]),r=D.res[K[i]],O=q.opts||q.items,c=r.c>=0&&r.c!==q.ans?r.c:-1;let g='';
+ if(q.kind==='memory')g='<div class="mem" style="--g:'+q.g+'">'+Array.from({length:q.g*q.g},(_,j)=>'<span class="mcell'+(q.cells.includes(j)?' right':'')+'"></span>').join('')+'</div>';
+ else g=(q.kind==='odd'?'<div class="odd kucuk">'+O.map((h,j)=>'<span class="opt'+(j===q.ans?' right':'')+'">'+h+'</span>').join('')+'</div>':'<div class="stem">'+q.stem+'</div>')+'<div class="iki">'+(c>=0?'<div><small>Senin seçtiğin</small><span class="opt">'+O[c]+'</span></div>':'')+'<div><small>Doğrusu ✅</small><span class="opt right">'+O[q.ans]+'</span></div></div>';
+ app.innerHTML='<div class="top"><button class="ev" id="ev">🏠</button><span style="flex:1">'+(K.length>1?(i+1)+' / '+K.length:'Birlikte bakalım')+'</span><span class="chip">'+TNAME[q.type]+'</span></div>'+(ust&&!i?'<div class="kisa">'+ust+'</div>':'')+'<div class="prompt"><span>'+(q.pr||PROMPT[q.type])+'</span></div>'+g+'<div class="acik" id="ac">'+(YT[q.type]?q.why:(KISA[q.type]?'<div class="kisa">💡 '+KISA[q.type]+'</div>':'')+(OY[W].c?'<details><summary>🔍 Daha çok anlat</summary>'+q.why+'</details>':q.why))+'</div><button class="btn big" id="dd">'+(i+1<K.length?'Anladım, sıradaki ➡':'Anladım! 👍')+'</button>';
+ if(q.pk){pkYukle(q.pk);pkOyna(q);}el('ev').onclick=ana;el('dd').onclick=()=>i+1<K.length?anlat(K,i+1,sonra):sonra();window.scrollTo(0,0);}
+/* örnek soru: süresiz, puansız. Yanlışta ipucu ve daha kolayı gelir; üçüncüden sonra anahtar yine verilir */
+function ornekSoru(g,K,den,sonra){dur();DERSTE=1;const b=BEKCILER[g-1],S=P.katlar[g-1].s,A=K.map(i=>D.res[i].y).concat(S.map(x=>x[0])).filter(t=>t!=='memory'&&t!=='penalty'),t=A[0],[,c,y]=S.find(x=>x[0]===t),L=OY[W].c?Math.max(0,c-den):YT[t]?[3,2,1][den]:Math.max(4,y-den),R=makeRng(['ders',ODA,D.tur,g,W,den].join('|')),q=YT[t]?YT[t](R,L):L>3?EKS[t](R,L-4):genAlt(t,'',R,L),O=q.opts||q.items;
+ app.innerHTML='<div class="top"><button class="ev" id="ev">🏠</button><span style="flex:1">🗝️ Anahtar sorusu</span><span class="chip">'+TNAME[t]+'</span></div><div class="prompt"><span>'+(q.pr||PROMPT[t])+'</span></div>'+(den&&KISA[t]?'<div class="kisa">💡 '+KISA[t]+'</div>':'')+(q.kind==='odd'?'<div class="odd">':'<div class="stem">'+q.stem+'</div><div class="opts'+(t==='order'?' uc':'')+'">')+O.map((h,i)=>'<button class="opt" data-o="'+i+'">'+h+'</button>').join('')+'</div><div id="son"></div>';
+ el('ev').onclick=ana;let bt=0;app.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{if(bt)return;bt=1;const v=+x.dataset.o,o=v===q.ans;x.classList.add(o?'right':'picked');
+  if(o||den>=2){soyle(b,'anahtar');el('son').innerHTML=bekciHTML(g,'anahtar',o?'':'Üç kez denedin, hiç pes etmedin! İşte gerçek kahramanlık bu. Anahtar senin!')+'<div style="text-align:center;font-size:84px;line-height:1.1">🗝️</div><button class="btn big" id="dd">Anahtarı al! ➡</button>';el('dd').onclick=sonra;}
+  else{soyle(b,'takil');el('son').innerHTML='<div class="acik" style="text-align:center"><div class="kisa">'+SOZ['kule_'+b+'_takil']+'</div></div><button class="btn big" id="dd">Bir daha dene 💪</button>';el('dd').onclick=()=>ornekSoru(g,K,den+1,sonra);}
+  el('dd').scrollIntoView({block:'nearest',behavior:'smooth'});});G={qs:[q],i:0,bas:0};sigdir();}
 /* aynı oda + aynı tırmanış + aynı soru = aynı soru; çocuk ve yetişkin ayrı tohum */
 function soru(n){let i=n,k=0;while(i>=P.katlar[k].s.length){i-=P.katlar[k].s.length;k++;}const [t,c,y]=P.katlar[k].s[i],L=OY[W].c?c:y;const R=makeRng(['kule1',MOD,ODA,D.tur,n,L].join('|'));const q=YT[t]?YT[t](R,L):L>3?EKS[t](R,L-4):genAlt(t,'',R,L);q.lv=L;return q;}
 function katBasla(){dur();D.faz='oyun';kayit();const bas=P.katlar.slice(0,D.kat).reduce((a,k)=>a+k.s.length,0);G={bas,i:D.res.length,qs:[]};if(G.i>=bas+P.katlar[D.kat].s.length)return katSon();for(let i=G.i;i<bas+P.katlar[D.kat].s.length;i++){G.qs[i]=soru(i);if(G.qs[i].pk)pkYukle(G.qs[i].pk);}esitle();sor();}
@@ -176,11 +229,11 @@ const DOGRU=['Bildin! ⭐','Harika bakış! ⭐','İşte bu! ⭐','Süper dikkat
 function cevap(v){if(G.kilit)return;G.kilit=1;clearInterval(zam);const c=el('cd10');if(c)c.remove();const q=G.qs[G.i],t=G.t0?Math.round((Date.now()-G.t0)/100)/10:0;let o;
  if(q.kind==='memory'){o=v!==null&&q.cells.every(i=>v.has(i));app.querySelectorAll('.mcell').forEach((c,i)=>{c.classList.remove('sel');if(o&&q.cells.includes(i))c.classList.add('right');});el('tm').style.display='none';}
  else{o=v===q.ans;const B=app.querySelectorAll('[data-o]');if(o)B[q.ans].classList.add('right');else if(v!==null)B[v].classList.add('picked');}
- D.res.push({y:q.type,o:o?1:0,t});kayit();esitle();const A=o?DOGRU:OLSUN;const son=G.i+1>=G.bas+P.katlar[D.kat].s.length;
+ D.res.push({y:q.type,o:o?1:0,t,c:typeof v==='number'?v:-1});kayit();esitle();const A=o?DOGRU:OLSUN;const son=G.i+1>=G.bas+P.katlar[D.kat].s.length;
  el('son').innerHTML='<button class="btn big" id="dv">'+(son?(MOD==='final'?'Bölümü bitir ':'Katı bitir '):'Sıradaki soru ')+'➡</button><div class="acik" style="text-align:center;border:3px solid '+(o?'#2E9E57':'#F2C14E')+'"><b>'+(o?A[G.i%A.length]:v===null?'Süre doldu, olsun! 💪':A[G.i%A.length])+'</b></div>';
  el('dv').onclick=()=>{G.i++;if(son)return katSon();if(durakMi(G.i-G.bas,P.katlar[D.kat].s.length))return durak();sor();};el('dv').scrollIntoView({block:'nearest',behavior:'smooth'});}
 /* çocuğa tek kısa cümle (bekçinin anlatımında) */
-const KISA={matrix:'Her satırda ne değişiyor? Ona bak.',shadow:'Kenarlara bak: hangisi aynı?',pattern:'Baştan say, sırayı tekrar et.',top:'Yukarıdan bakınca en üstteki görünür.',keeper:'Her ok bir kare. Parmağınla izle.',odd:'Üçü aynı, biri değil. Tek tek bak.',sym:'Ortadan katla: iki yan aynı olsun.',rotation:'Çevir ama ters çevirme!',stroop:'Yazıyı değil, rengi oku.',count:'Sayarken parmağınla dokun.',mirror:'Aynada sağ ile sol yer değiştirir.',group:'Kutudakilerin ortak yanı ne?',memory:'Kareleri bir şekle benzet.',whole:'Parçaları kafanda birleştir.',assoc:'Hangisi onunla işe yarar?',code:'Anahtara dön, tek tek eşle.',piece:'Çizgiler nereden devam ediyor?',scale:'İki yanı eşit yap.',penalty:'Golleri parmağınla say.',analogy:'Üstte ne değiştiyse altta da o.',fold:'Açınca delik karşıya da geçer.',overlay:'Kartları üst üste koy, ikisi de görünür.',bag:'Harfleri tek tek işaretle.'};
+const KISA={sira:'Önce kesin yeri belli olanı koy.',yol:'Parmağınla ok ok ilerle.',harf:'İki kez geçen harfi bul, iki kez geçen rakamla eşle.',kup:'Kat kat say: üsttekinin altı da dolu.',matrix:'Her satırda ne değişiyor? Ona bak.',shadow:'Kenarlara bak: hangisi aynı?',pattern:'Baştan say, sırayı tekrar et.',top:'Yukarıdan bakınca en üstteki görünür.',keeper:'Her ok bir kare. Parmağınla izle.',odd:'Üçü aynı, biri değil. Tek tek bak.',sym:'Ortadan katla: iki yan aynı olsun.',rotation:'Çevir ama ters çevirme!',stroop:'Yazıyı değil, rengi oku.',count:'Sayarken parmağınla dokun.',mirror:'Aynada sağ ile sol yer değiştirir.',group:'Kutudakilerin ortak yanı ne?',memory:'Kareleri bir şekle benzet.',whole:'Parçaları kafanda birleştir.',assoc:'Hangisi onunla işe yarar?',code:'Anahtara dön, tek tek eşle.',piece:'Çizgiler nereden devam ediyor?',scale:'İki yanı eşit yap.',penalty:'Golleri parmağınla say.',analogy:'Üstte ne değiştiyse altta da o.',fold:'Açınca delik karşıya da geçer.',overlay:'Kartları üst üste koy, ikisi de görünür.',bag:'Harfleri tek tek işaretle.'};
 /* uzun katlarda mini durak: en çok 9 soruda bir */
 function durakMi(i,n){const c=Math.ceil(n/9);for(let j=1;j<c;j++)if(i===Math.round(n*j/c))return j;return 0;}
 const DURAK=['💧 Bir yudum su iç.','🙆 Ayağa kalk, uzan, esne.','👀 Pencereden uzağa bak, gözlerin dinlensin.','🤸 Kollarını kocaman çevir.'];
@@ -191,9 +244,9 @@ function katSon(){dur();const k=P.katlar[D.kat],p=katPuan(D)[D.kat];if(D.kat+1>=
  D.kat++;D.faz='kapi';if(gorevli())return gorev();kayit();D.ust=1;const y=gz(P.katlar[D.kat]);
  app.innerHTML='<div class="kapi" style="background:'+k.bg+'"><div class="em">'+k.em+' ✅</div><h2>Bunu da başardın!</h2><div class="zor">⭐ '+p[0]+' / '+p[1]+'</div><p>'+k.son+'</p></div>'+'<div class="acik" style="text-align:center"><b>Üçünüzün yıldızı: ⭐ '+takim()+'</b></div>'+ipucu(D.kat-1)+(k.mola?'<div class="acik" style="text-align:center">🥤 <b>Mola!</b><br>Su iç, biraz dolaş. Kaldığın yer saklandı.</div>':'')+'<button class="btn big" id="yk">'+'Sıradaki bölüm: '+y.em+' '+y.ad+' ⬆'+'</button><div class="card" style="margin-top:14px"><div id="oda">'+odaHTML()+'</div></div>';el('yk').onclick=kapi;nabizAc();}
 /* bitiş: rekor yalnız bu cihazda. Finalde erken zirve seçilirse sürpriz yine gösterilir */
-function bitis(){dur();if(MOD==='final'){yaz('zirve_'+ODA,1);if(acik()>=9)D.ac=9;}D.faz='bitti';const s=D.res.filter(r=>r.o).length,rk='rekor'+SR+'_'+MOD+'_'+W,eski=oku(rk,null),K=MOD==='kule';
+function bitis(){if(MOD==='kule'&&(D.ders||1)<7)return ders(7,bitis);dur();if(MOD==='final'){yaz('zirve_'+ODA,1);if(acik()>=9)D.ac=9;}D.faz='bitti';const s=D.res.filter(r=>r.o).length,rk='rekor'+SR+'_'+MOD+'_'+W,eski=oku(rk,null),K=MOD==='kule';
  if(!D.say){D.say=1;D.rek=eski===null?'':s>eski?'🏅 Yeni rekor! Geçen sefer '+eski+', bu sefer '+s+'.':'🏅 Rekorun: '+eski+' yıldız.';if(eski===null||s>eski)yaz(rk,s);}kayit();
- app.innerHTML='<h1>'+(K?'🏰 7 katın hepsini çıktın!':BEKCI.em+' ZİRVEDESİN! 🏆')+'</h1>'+(K?'':'<div class="kapi" style="background:'+TEPE.bg+'"><span class="bekci"><img src="'+BEKCI.resim+'" alt=""></span><p>Ejderhanın bile korktuğu patron: '+BEKCI.ad+'! '+TEPE.son+'</p></div>')+'<div class="res">⭐ '+s+'</div><div class="card" style="text-align:center;font-size:21px;font-weight:700;line-height:1.45">'+(K?'Ejderhayı bile aştın. Akşam finalde buluşuyoruz!':'Yorulduk ama başardık! Üçünüz birlikte ⭐ '+takim()+' yıldız topladınız.')+(D.rek?'<br>'+D.rek:'')+'</div>'+(K?((D.kart||0)<7?'<div class="acik" style="text-align:center"><b>Son sır kartı!</b></div>'+kartHTML():'<div class="ipucu"><b>🔍 Zirvenin sırrı</b>'+resimHTML(7,0)+'<ol>'+IPUCU.kule.map(x=>'<li>'+x+'</li>').join('')+'</ol>Sence tepede kim var?</div>')+'<div class="gorevler"><div class="gkart on"><small>🎯 Akşama kadar</small><span>'+GOREV[6].em+'</span><b>'+GOREV[6].ad+'</b>'+GOREV[6].ne+'</div></div>':'')+'<div class="card" style="margin-top:14px"><div class="lbl">Kulede kimler var?</div><div id="oda">'+odaHTML()+'</div></div><button class="btn big" id="cik">🏠 Kuleye dön</button>';
+ app.innerHTML='<h1>'+(K?'🏰 7 katın hepsini çıktın!':BEKCI.em+' ZİRVEDESİN! 🏆')+'</h1>'+(K?'':'<div class="kapi" style="background:'+TEPE.bg+'"><span class="bekci"><img src="'+BEKCI.resim+'" alt=""></span><p>Ejderhanın bile korktuğu patron: '+BEKCI.ad+'! '+TEPE.son+'</p></div>')+'<div class="res">⭐ '+s+'</div><div class="card" style="text-align:center;font-size:21px;font-weight:700;line-height:1.45">'+(K?'Ejderhayı bile aştın. Akşam finalde buluşuyoruz!':'Yorulduk ama başardık! Üçünüz birlikte ⭐ '+takim()+' yıldız topladınız.')+(D.rek?'<br>'+D.rek:'')+'</div>'+(K?((D.kart||0)<7?'<div class="acik" style="text-align:center"><b>Son sır kartı!</b></div>'+kartHTML():'<div class="ipucu"><b>🔍 Zirvenin sırrı</b>'+resimHTML(7,0)+'<ol>'+IPUCU.kule.map(x=>'<li>'+x+'</li>').join('')+'</ol>Sence tepede kim var?</div>')+'<div class="gorevler"><div class="gkart on"><small>🎯 Akşama kadar</small><span>'+GOREV[6].em+'</span><b>'+GOREV[6].ad+'</b>'+GOREV[6].ne+'</div></div>':'')+'<div class="card" style="margin-top:14px"><div class="lbl">Kulede kimler var?</div><div id="oda">'+odaHTML()+'</div></div>'+(K||s===D.res.length?'':'<button class="btn" id="yan" style="width:100%;margin-bottom:10px">🔍 Kaçırdıklarıma bak</button>')+'<button class="btn big" id="cik">🏠 Kuleye dön</button>';if(el('yan'))el('yan').onclick=()=>anlat(kacan(0,D.res.length,5),0,bitis);
  el('cik').onclick=ana;if(el('kart'))kartBagla(7,()=>{});nabizAc();}
 /* ---------- karşılama: fragman herkese açık, kule kapısı kilitli ---------- */
 /* şifre bir cihazda girilince oda kaydına (p/kilit_baba) yazılır; aynı linki açan bütün cihazlarda kapı açılır */
