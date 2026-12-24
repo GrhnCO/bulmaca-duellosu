@@ -81,6 +81,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFD9E8;font-family:sy
 .ust2{display:flex;gap:6px;flex-wrap:wrap;max-width:46vw}
 #hata{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#FFF8EC;color:#4E342E;font-size:20px;text-align:center;padding:20px;z-index:30}
 #yukl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#E9DCC8;color:#4E342E;font-size:22px;font-weight:800;z-index:25}
+#ev{display:none!important}
+@media (max-width:700px){body:not(.panelAcik) #cikB{bottom:calc(270px + env(safe-area-inset-bottom))!important;font-size:18px!important;min-height:50px!important;padding:10px 18px!important}}
 </style>
 </head>
 <body>
@@ -104,6 +106,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFD9E8;font-family:sy
 <div id="yukl">⛏️ Maden hazırlanıyor…</div>
 <script src="../ortak/yildiz.js"></script>
 <script src="oyun.js"></script>
+<script src="../ortak/cikis.js"></script>
+<script>
+/* 24.12: çıkış altta ortada (üstteki "Çık" Safari sekmelerine çok yakındı). Kazarken yanlışlıkla çıkılmasın diye önce sorar. */
+window.CIKIS_SOR=function(){CIKIS.sor('Kazıdan çıkmak istiyor musun? Taşların ve yükün kayıtlı.');return true;};
+/* Pencere açıkken tuşlar kapalı: düğme yine en alta iner, pencereyle çakışmaz. */
+setInterval(function(){var p=document.getElementById('pn');document.body.classList.toggle('panelAcik',!!(p&&p.style.display==='flex'));},250);
+</script>
 <script>document.getElementById('yukl').remove();</script>
 </body>
 </html>

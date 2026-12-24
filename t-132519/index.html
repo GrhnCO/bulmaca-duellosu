@@ -1582,8 +1582,8 @@ function renderOyunlar(){stopTimer();window.scrollTo(0,0);let K=null;try{if(type
   kart('kazigo','maden3d/',OY_RESIM.kazi,'🚜 Büyük Kazı','Kocaman madende kepçeyle kaz, kamyona yükle.','🌟 Bu da bulmaca yıldızınla çalışır.','#43A047')+
   kart('kamyongo','kamyon/',OY_RESIM.kamyon,'🛻 Dev Teker Şov','Kamyonunu sür, zıpla, takla at!','🛻 Yeni kamyon: Madende 💎 taş kaz, Taş dükkânından al.<br>🚗 Yeni araba: Yarışta 🪙 altın topla.','#1E88E5')+
   kart('arabago','araba/',OY_RESIM.araba,'🏁 Akıllı Araba Kupası','Soruları bil, yıldız topla, sonra yarış!','🚗 Her yarışı bitirince yeni bir araba açılır.','#2E7D32')+
-  '</div></div>';
- document.getElementById('hback').onclick=()=>renderStart();}
+  '</div><button class="btn big" id="oyalt" style="display:block;margin:20px auto calc(28px + env(safe-area-inset-bottom));min-height:60px;font-size:22px">🏠 Ana ekrana dön</button></div>';
+ document.getElementById('hback').onclick=()=>renderStart();document.getElementById('oyalt').onclick=()=>renderStart();}
 function renderRozet(){stopTimer();window.scrollTo(0,0);app.innerHTML=homeTop('Rozetlerim')+badgesHTML(S.who);document.getElementById('hback').onclick=()=>renderStart();}
 function renderAyar(){stopTimer();window.scrollTo(0,0);const w=S.who;const it=(id,t,ex)=>'<button class="mi" id="'+id+'"><span>'+t+'</span>'+(ex?'<small>'+ex+'</small>':'')+'<i aria-hidden="true">›</i></button>';
  app.innerHTML=homeTop('Ayarlar')+'<div class="lbl">Oyun</div><div class="menu">'+it('help2','❓ Nasıl oynanır?')+(giftSeen()?it('giftb','🎬 Geçmiş olsun videosu'):'')+'</div>'+
@@ -1783,6 +1783,8 @@ function bdHashImport(){const h=location.hash||'';if(h.indexOf('#BD1:')===0||h.i
  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){try{location.hash='';}catch(e2){}}
  if(n){const t=document.createElement('div');t.textContent='✅ Eski kayıtların bu oyuna taşındı!';t.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:9998;background:#2E7D32;color:#fff;font-weight:800;font-size:19px;padding:12px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)';document.body.appendChild(t);setTimeout(()=>t.remove(),5000);}return n;}return 0;}
 bdHashImport();window.addEventListener('hashchange',()=>{if(bdHashImport()&&document.getElementById('homescr'))renderStart();});
+/* Oyunlardan "🎮 Oyunlara dön" ile gelince (../#oyunlar) doğrudan Oyunlar sayfası açılır */
+if(location.hash==='#oyunlar'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>{try{renderOyunlar();}catch(e){renderStart();}},0);}
 /* ---------- Dedektif Okulu (arayüz) ---------- */
 function dedSt(w){const A=lsGet('bd_ded',{});const x=A[w]||{};return {r:x.r||0,at:x.at||0,b:x.b||0,t:x.t||0,u:x.u||{},g:x.g||{},ls:x.ls||0};}
 function dedSave(w,x){const A=lsGet('bd_ded',{});const g={};Object.keys(x.g||{}).sort((a,b)=>bdDay(b)-bdDay(a)).slice(0,14).forEach(k=>{g[k]=x.g[k];});x.g=g;A[w]=x;lsSet('bd_ded',A);}
