@@ -242,6 +242,19 @@ body.mar0{background:#EFF7EA}body.mar1{background:#E9F4FA}body.mar2{background:#
 .msah .md{left:14%;transform:rotate(7deg)}.msah .mm{right:14%;transform:rotate(-8deg)}
 .mlaf{width:100%;max-width:560px;display:grid;gap:8px;margin:10px 0}.mlaf div{background:#fff;border-radius:18px;padding:10px 14px;font-size:20px;font-weight:700;line-height:1.35;box-shadow:0 2px 8px rgba(60,40,20,.08);max-width:88%;opacity:0;animation:tkin .9s ease forwards}.mlaf .r{justify-self:end;background:#FFF1E0}.mlaf b{display:block;font-size:14px;color:#7A5A45}
 @media (prefers-reduced-motion:reduce){.mlaf div{opacity:1;animation:none}}
+
+/* Oyunlar sayfası (24.12) */
+.tile.tl-oyn{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:84px;background:#FF7043;color:#fff}
+.tile.tl-oyn .ic{font-size:40px}.tile.tl-oyn>span:last-child{flex:1;text-align:left}.tile.tl-oyn b{font-size:22px}
+body.yil .tile.tl-oyn{background:#c8483a;color:#fff;border:3px solid #e8c46a}
+.oyg{display:flex;flex-direction:column;gap:14px;margin-bottom:20px}
+.oyk{display:block;text-decoration:none;color:#3A2418;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 3px 12px rgba(60,40,20,.12);border:3px solid var(--oyr)}
+.oyr svg{display:block;width:100%;height:auto;max-height:180px}
+.oyb{padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.oyb b{font-size:24px;font-weight:900}.oyb>span{font-size:19px;font-weight:700;line-height:1.35}
+.oyo{font-size:16px;font-weight:700;line-height:1.45;background:#FFF6E5;border-radius:12px;padding:8px 10px;color:#5A3B1E}.oyo small{display:block;margin-top:4px;font-size:15px;color:#7A5A45}
+@media(min-width:700px){.oyg{display:grid;grid-template-columns:1fr 1fr}}
+body.yil #oyunscr .hbar h1{color:#f3ead8}
 </style>
 </head>
 <body>
@@ -1401,7 +1414,7 @@ function homeGameLabel(){if(S.codeMan)return 'Kod '+fullCode()+' · '+LVN[S.lv]+
 function homeRow(id,k,v,body){const op=S.open===id;return '<button class="ar'+(op?' op':'')+'" data-acc="'+id+'" aria-expanded="'+(op?'true':'false')+'"><span class="k">'+k+'</span><span class="v">'+v+'</span><span class="ch" aria-hidden="true">'+(op?'▲':'▼')+'</span></button>'+(op?'<div class="ap">'+body+'</div>':'');}
 function homeTiles(w){const t=(id,cls,ic,ad,alt,href)=>(href?'<a class="tile '+cls+'" id="'+id+'" href="'+href+'">':'<button class="tile '+cls+'" id="'+id+'">')+'<span class="ic">'+ic+'</span><span><b>'+ad+'</b><small'+(id==='madengo'?' id="madenst"':'')+'>'+alt+'</small></span>'+(href?'</a>':'</button>');
  const ds=dedSt(w),bc=lsGet('bd_badge_'+w,{}),bk=Object.keys(BADGE).filter(k=>(bc[k]||0)>=NEED).length;let h='<div class="tiles">'+t('dedgo','tl-ded','🔍','Dedektif Okulu','Rütbe: '+DED_RANKS[ds.r]);
- if(w==='ali'&&typeof DY!=='undefined')h+=t('madengo','tl-mad','⛏️','Dedektif Madeni','Yakıt: …','madeni/')+t('kamyongo','tl-kam','🛻','Dev Teker Şov','Kamyon yarışı','kamyon/')+t('arabago','tl-ara','🏁','Araba Kupası','Akıllı araba','araba/');
+ if(w==='ali'&&typeof DY!=='undefined')h=h.replace('<div class="tiles">','<div class="tiles">'+t('oyunlar','tl-oyn','🎮','Oyunlar','Maden, kamyon, araba'));
  return h+t('garb','tl-gar','🔧','Garajım','Anahtar: '+garAvail(w))+t('rozb','tl-roz','🏅','Rozetlerim',bk+' / '+Object.keys(BADGE).length)+'</div>';}
 function renderStart(){stopTimer();if(typeof sesDur==='function'&&typeof TK!=='undefined'&&TK)sesDur();if(typeof dedMusic==='function')dedMusic(0);{const c=document.getElementById('cd10');if(c)c.remove();}document.body.classList.toggle('kid',!!(S.who&&isKid(S.who)));if(!S.codeMan&&S.who&&(!S.pick||playedCodes(S.who).includes(S.code)))autoCode();
  if(!S.who&&S.open===undefined)S.open='who';window.scrollTo(0,0);
@@ -1430,7 +1443,7 @@ function renderStart(){stopTimer();if(typeof sesDur==='function'&&typeof TK!=='u
  document.getElementById('help').onclick=()=>renderHelp(0);
  document.getElementById('gear').onclick=()=>{sync();renderAyar();};
  {const dg=document.getElementById('dedgo');if(dg)dg.onclick=()=>renderDedHome();}
- {const g=document.getElementById('garb');if(g)g.onclick=()=>renderGaraj();}
+ {const g=document.getElementById('garb');if(g)g.onclick=()=>renderGaraj();}{const o=document.getElementById('oyunlar');if(o)o.onclick=()=>renderOyunlar();}
  {const r=document.getElementById('rozb');if(r)r.onclick=()=>renderRozet();}
  const sync=()=>{const e=document.getElementById('cd');if(!e||!S.codeMan)return;const v=e.value.replace(/\D/g,'').slice(0,6);if(v.length<4)return;S.code=v.slice(0,4);const kc=kodCoz(v);if(kc){S.lv=kc.lv;S.count=kc.n;S.codeLv=1;}};
  {const d=document.getElementById('dice');if(d)d.onclick=()=>{S.codeMan=0;S.code=String(1000+Math.floor(Math.random()*9000));S.pick=1;close();renderStart();};}
@@ -1540,7 +1553,7 @@ function yilPets(){return '<span>'+avDokuz()+yilKostum('dokuz')+'</span><span>'+
 function yilKar(on){let k=document.getElementById('yilkar');if(!on){if(k)k.remove();return;}if(k)return;k=document.createElement('div');k.id='yilkar';k.setAttribute('aria-hidden','true');
  let h='';for(let i=0;i<16;i++){const s=3+((i*7)%4),x=(i*61+13)%100,du=16+((i*11)%10),de=-((i*37)%du);h+='<i style="left:'+x+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+du+'s;animation-delay:'+de+'s"></i>';}
  k.innerHTML=h;document.body.insertBefore(k,document.body.firstChild);}
-function yilGuncelle(){const ev=!!document.getElementById('homescr')&&yilOn();document.body.classList.toggle('yil',ev);document.documentElement.classList.toggle('yil',ev);yilKar(ev);}
+function yilGuncelle(){const ev=!!(document.getElementById('homescr')||document.getElementById('oyunscr'))&&yilOn();document.body.classList.toggle('yil',ev);document.documentElement.classList.toggle('yil',ev);yilKar(ev);}
 try{new MutationObserver(yilGuncelle).observe(app,{childList:true});}catch(e){}
 function homeAddFocus(keep){const p=document.getElementById('pn');if(!p)return;try{p.scrollIntoView({block:'center'});}catch(e){}if(!keep)try{p.focus({preventScroll:true});}catch(e){}}
 function homeTop(t,back){return '<div class="hbar"><button class="ib" id="'+(back||'hback')+'" aria-label="Geri">⬅</button><h1>'+t+'</h1><span style="width:48px"></span></div>';}
@@ -1555,6 +1568,22 @@ function renderHazir(){stopTimer();window.scrollTo(0,0);const w=S.who,dt=dailyTa
 function renderGaraj(){stopTimer();window.scrollTo(0,0);app.innerHTML=homeTop('Garajım')+garHTML(S.who,S.justBuilt);
  document.getElementById('hback').onclick=()=>renderStart();
  const bd=document.getElementById('build');if(bd)bd.onclick=()=>{const n=garInst(S.who),nx=PARTS[n];if(!nx||garAvail(S.who)<nx[1])return;const P=lsGet('bd_garp',{});P[S.who]=n+1;lsSet('bd_garp',P);S.justBuilt=nx[0];renderGaraj();setTimeout(()=>{S.justBuilt=null;},100);};}
+/* ---------- Oyunlar sayfası (24.12, Gürhan: Bulmaca dışındaki oyunlar tek yerde, açıklamalar basit). Kart id'leri eski ana ekran kareleriyle aynı (madengo, kazigo, kamyongo, arabago). ---------- */
+const OY_RESIM={
+ maden:'<svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#FFE0A3"/><path d="M0 92 Q80 78 160 90 T320 86 V130 H0Z" fill="#B9773F"/><path d="M0 108 Q90 98 170 108 T320 104 V130 H0Z" fill="#8D5524"/><g transform="translate(70 40)"><rect x="18" y="8" width="46" height="34" rx="6" fill="#F6A623"/><rect x="26" y="14" width="22" height="16" rx="3" fill="#BDE6FF"/><rect x="10" y="40" width="80" height="16" rx="6" fill="#F6A623"/><rect x="4" y="54" width="92" height="18" rx="9" fill="#424242"/><circle cx="18" cy="63" r="6" fill="#9E9E9E"/><circle cx="50" cy="63" r="6" fill="#9E9E9E"/><circle cx="82" cy="63" r="6" fill="#9E9E9E"/><path d="M92 36 L128 30 L134 66 L104 66Z" fill="#757575"/><path d="M96 42 L88 46" stroke="#F6A623" stroke-width="6"/></g><g fill="#7E57C2" stroke="#fff" stroke-width="2"><path d="M240 96 l10 -12 l10 12 l-10 12z"/><path d="M270 108 l8 -10 l8 10 l-8 10z" fill="#26C6DA"/></g><g transform="translate(230 30)"><path d="M0 0 l6 14 l15 1 l-12 9 l4 15 l-13 -8 l-13 8 l4 -15 l-12 -9 l15 -1z" fill="#FFD54F" stroke="#E0A800" stroke-width="2"/></g></svg>',
+ kazi:'<svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#C8E6C9"/><path d="M0 70 L90 70 L120 110 L230 110 L260 70 L320 70 V130 H0Z" fill="#A1887F"/><path d="M120 110 L230 110 L260 70 L90 70Z" fill="#8D6E63"/><g transform="translate(130 52)"><rect x="0" y="30" width="70" height="14" rx="7" fill="#424242"/><rect x="8" y="10" width="44" height="22" rx="4" fill="#FBC02D"/><rect x="14" y="14" width="16" height="12" rx="2" fill="#BDE6FF"/><path d="M50 16 L86 -14 L96 -6 L62 22Z" fill="#F9A825"/><path d="M86 -14 L104 10 L96 14 L82 -4Z" fill="#F9A825"/><path d="M96 10 l16 6 l-6 14 l-16 -8z" fill="#616161"/></g><g fill="#80DEEA" stroke="#fff" stroke-width="2"><path d="M60 100 l9 -11 l9 11 l-9 11z"/></g><g transform="translate(252 40)"><rect x="0" y="12" width="50" height="22" rx="4" fill="#1E88E5"/><rect x="34" y="4" width="16" height="12" rx="2" fill="#1E88E5"/><circle cx="12" cy="36" r="7" fill="#424242"/><circle cx="40" cy="36" r="7" fill="#424242"/></g><text x="16" y="34" font-size="22" font-weight="900" fill="#2E7D32" font-family="system-ui,sans-serif">3B</text></svg>',
+ kamyon:'<svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#BBDEFB"/><rect y="104" width="320" height="26" fill="#8D6E63"/><path d="M200 104 L250 70 L300 104Z" fill="#6D4C41"/><g transform="translate(70 26)"><rect x="20" y="22" width="110" height="30" rx="8" fill="#1E88E5"/><path d="M46 22 L60 2 L104 2 L116 22Z" fill="#1565C0"/><rect x="66" y="6" width="34" height="14" rx="3" fill="#BDE6FF"/><path d="M20 30 h110" stroke="#FFD54F" stroke-width="4"/><g fill="#212121"><circle cx="38" cy="60" r="22"/><circle cx="114" cy="60" r="22"/></g><g fill="#9E9E9E"><circle cx="38" cy="60" r="9"/><circle cx="114" cy="60" r="9"/></g></g><g transform="translate(250 20)"><circle r="12" cx="14" cy="14" fill="#FFD54F" stroke="#E0A800" stroke-width="3"/></g></svg>',
+ araba:'<svg viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" fill="#DCEDC8"/><rect y="88" width="320" height="42" fill="#616161"/><path d="M0 109 h320" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/><g transform="translate(60 34)"><path d="M10 50 Q14 28 46 24 L80 8 Q120 2 150 22 L186 30 Q200 34 200 50 Z" fill="#FB8C00"/><path d="M86 14 Q118 8 140 24 L84 24Z" fill="#BDE6FF"/><rect x="2" y="20" width="10" height="20" rx="2" fill="#424242"/><g fill="#212121"><circle cx="52" cy="54" r="16"/><circle cx="160" cy="54" r="16"/></g><g fill="#BDBDBD"><circle cx="52" cy="54" r="7"/><circle cx="160" cy="54" r="7"/></g></g><g transform="translate(262 14)"><rect x="0" y="0" width="4" height="44" fill="#424242"/><g fill="#212121"><rect x="4" y="0" width="10" height="8"/><rect x="24" y="0" width="10" height="8"/><rect x="14" y="8" width="10" height="8"/><rect x="4" y="16" width="10" height="8"/><rect x="24" y="16" width="10" height="8"/></g><rect x="4" y="0" width="30" height="24" fill="none" stroke="#212121" stroke-width="1.5"/></g></svg>'};
+function renderOyunlar(){stopTimer();window.scrollTo(0,0);let K=null;try{if(typeof DY!=='undefined'){K=DY.oku();}}catch(e){K=null;}
+ const yz=K?DY.yildiz(K):0,ts=K?DY.tas(K):0;
+ const kart=(id,href,res,ad,cumle,odul,renk)=>'<a class="oyk" id="'+id+'" href="'+href+'" style="--oyr:'+renk+'"><div class="oyr">'+res+'</div><div class="oyb"><b>'+ad+'</b><span>'+cumle+'</span><div class="oyo">'+odul+'</div></div></a>';
+ app.innerHTML='<div id="oyunscr">'+homeTop('Oyunlar')+'<div class="oyg">'+
+  kart('madengo','madeni/',OY_RESIM.maden,'⛏️ Dedektif Madeni','Buldozerle kaz. Taş ve fosil bul.','🌟 Yakıt bulmacadan gelir. Dikkatle bildiğin her soru yakıt olur.<br>💎 Kazdığın taşla Dev Teker Şov\'da yeni kamyon alırsın.<br><small>Sende: 🌟 '+yz+' yıldız · 💎 '+ts+' taş</small>','#F6A623')+
+  kart('kazigo','maden3d/',OY_RESIM.kazi,'🚜 Büyük Kazı','Kocaman madende kepçeyle kaz, kamyona yükle.','🌟 Bu da bulmaca yıldızınla çalışır.','#43A047')+
+  kart('kamyongo','kamyon/',OY_RESIM.kamyon,'🛻 Dev Teker Şov','Kamyonunu sür, zıpla, takla at!','🛻 Yeni kamyon: Madende 💎 taş kaz, Taş dükkânından al.<br>🚗 Yeni araba: Yarışta 🪙 altın topla.','#1E88E5')+
+  kart('arabago','araba/',OY_RESIM.araba,'🏁 Akıllı Araba Kupası','Soruları bil, yıldız topla, sonra yarış!','🚗 Her yarışı bitirince yeni bir araba açılır.','#2E7D32')+
+  '</div></div>';
+ document.getElementById('hback').onclick=()=>renderStart();}
 function renderRozet(){stopTimer();window.scrollTo(0,0);app.innerHTML=homeTop('Rozetlerim')+badgesHTML(S.who);document.getElementById('hback').onclick=()=>renderStart();}
 function renderAyar(){stopTimer();window.scrollTo(0,0);const w=S.who;const it=(id,t,ex)=>'<button class="mi" id="'+id+'"><span>'+t+'</span>'+(ex?'<small>'+ex+'</small>':'')+'<i aria-hidden="true">›</i></button>';
  app.innerHTML=homeTop('Ayarlar')+'<div class="lbl">Oyun</div><div class="menu">'+it('help2','❓ Nasıl oynanır?')+(giftSeen()?it('giftb','🎬 Geçmiş olsun videosu'):'')+'</div>'+
