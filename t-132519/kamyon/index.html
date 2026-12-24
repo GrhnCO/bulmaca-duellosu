@@ -190,7 +190,7 @@ var CK = (function(){
     {id:'yaris7',  ad:'Yarışçı 7',      fiyat:480, tur:'araba', renk:'#ef8a2b', renk2:'#ffffff', jant:'#3b3b3b', desen:'numara', hiz:640, ivme:720, donus:7.2, teker:24},
     {id:'seker',   ad:'Pembe Şeker',    fiyat:600, tur:'araba', renk:'#ef8fb8', renk2:'#ffffff', jant:'#ffffff', desen:'nokta',  hiz:620, ivme:700, donus:7.6, teker:25},
     {id:'gumus',   ad:'Gümüş Ok',       fiyat:800, tur:'araba', renk:'#b9c3cc', renk2:'#5c6b78', jant:'#5c6b78', desen:'ok',     hiz:670, ivme:760, donus:7.8, teker:25},
-    /* 24.12: Ali Mavi'nin istediği yeni tank. Diğer tanklardan farkı: çift namlu, kocaman palet, her ezmede +3 altın fazla, en hızlı tank. */
+    /* 24.12: istenen yeni tank. Diğer tanklardan farkı: çift namlu, kocaman palet, her ezmede +3 altın fazla, en hızlı tank. */
     {id:'mamut',   ad:'Mamut Süper Tank', fiyat:950, tur:'tank', ezmeEk:2, renk:'#3f5a73', renk2:'#9fb8cc', jant:'#f2c94c', desen:'super', hiz:620, ivme:860, donus:7.0, teker:34}
   ];
   var TEMALAR = [
@@ -496,7 +496,7 @@ if (typeof document !== 'undefined') {
   }
 
   /* Anlatıcı: Türkçe konuşma, aynı cümle peş peşe tekrar etmez */
-  /* 24.12: sözler çoğaltıldı (Ali Mavi aynı sözlerden sıkıldı). Eski sözler başta, numaraları ses dosyalarıyla aynı;
+  /* 24.12: sözler çoğaltıldı (aynı sözler sıkıcı olmuştu). Eski sözler başta, numaraları ses dosyalarıyla aynı;
      yeni sözlerin sesi ses/oyun/kamyon_<tür>_<sıra>.mp3 olarak eklenince kendiliğinden çalar. Dosyası yoksa yalnız yazı çıkar. */
   var CUMLE = {
     basla: ['Motorlar hazır mı? Hadi gidelim!', 'Gösteri başlıyor!', 'Kemerler takıldı, yola çıkıyoruz!', 'Seyirciler seni bekliyor!', 'Bugün çok güzel bir gün, haydi sür!', 'Kemer tamam, kask tamam, kuyruk da tamam! Hadi!', 'Teker teker değil, dev teker dev teker!', 'Bugün çamur bizden korksun!', 'Üç, iki, bir... Gaz!', 'Hurda arabalar titriyor, sen geliyorsun!', 'Hav hav! Yani hadi gidelim!', 'Motor gürlüyor, ben de kuyruk sallıyorum!', 'Bu yolda bizi kimse durduramaz!', 'Seyirciler patlamış mısırlarını hazırladı!', 'Kamyon parlıyor, sürücü hazır, gösteri başlasın!', 'Bak bakalım bu bölümde neler var!', 'Gözlerini yoldan ayırma, ben de ayırmayacağım!'],
