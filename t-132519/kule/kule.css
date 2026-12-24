@@ -49,3 +49,9 @@
 .dolar{position:relative;overflow:hidden;isolation:isolate;background:#D9C9B8!important;color:#5A3A22!important;opacity:1!important}.dolar:before{content:"";position:absolute;inset:0;z-index:-1;background:#F2B27A;transform:scaleX(0);transform-origin:left}.dolar.dolu:before{transform:scaleX(1);transition:transform var(--ms) linear}
 .ileri.yan{display:block;width:min(46%,340px);margin:30px 0 0 auto}.ileri.yan.sol{margin:30px auto 0 0}
 .btn.yesil{display:block;width:100%;margin:10px 0;background:#2F7D4B;color:#fff}.buyuk{background:#fff;border:3px solid #2F7D4B;border-radius:22px;padding:16px;text-align:center;margin:0 0 14px;font-size:20px}.buyuk b{display:block;margin-bottom:10px}
+
+/* yönetilen final */
+.sayac{position:fixed;inset:0;z-index:9998;background:rgba(43,36,64,.94);color:#FFD166;display:flex;align-items:center;justify-content:center;text-align:center;font-size:min(34vw,220px);font-weight:900}.sayac b{font-size:1em;line-height:1.05;max-width:92vw}
+#perde{z-index:9999}#perde .gec{width:auto;border-radius:999px;padding:0 20px}#perde .yan{display:none}@media(max-width:620px) and (orientation:portrait){#perde .yan{display:block;position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));text-align:center;color:#8D7FB5;font-size:16px;font-weight:700}}
+.yonpan summary{font-size:17px;font-weight:800;padding:10px 0;cursor:pointer}.yonpan .bol{grid-template-columns:repeat(2,1fr)}.yonpan .bol button{font-size:17px;min-height:52px;font-weight:800}.yonpan .btn.big{width:100%;margin:8px 0}.yonpan .note{font-size:18px}
+@media(max-width:620px){.salon{padding:14px 12px}.salon .em{font-size:60px}.salon h2{font-size:30px}.salon p{font-size:19px}.salon .bekci{width:46vw}}
