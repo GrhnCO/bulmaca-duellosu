@@ -887,7 +887,10 @@ if (typeof document !== 'undefined') {
   $('aSakin').onclick = function(){ ayar.sakin = !ayar.sakin; ayarKaydet(); ayarYenile(); };
   $('kodKopyala').onclick = function(){ var k = CK.kodYap(kayit); $('kodAlan').value = k;
     try { navigator.clipboard.writeText(k).then(function(){ $('kodNot').textContent = 'Kod kopyalandı ✔'; }, function(){ $('kodNot').textContent = 'Kodu seçip kopyala.'; }); } catch(e){ $('kodNot').textContent = 'Kodu seçip kopyala.'; } };
-  $('kodYukle').onclick = function(){ var o = CK.kodCoz($('kodAlan').value);
+  $('kodYukle').onclick = function(){
+    /* 24.12 YALNIZ TEST: kısa kod TANK3000 parayı en az 3000 altına tamamlar, hiçbir şey silmez */
+    if ($('kodAlan').value.replace(/\s+/g,'').toUpperCase() === 'TANK3000'){ if (kayit.para < 3000){ kayit.para = 3000; } kayit.kazanilan = Math.max(kayit.kazanilan||0, kayit.para); kaydet(); $('kodNot').textContent = 'Kod tamam ✔ Şimdi 🪙 ' + kayit.para + ' altının var.'; return; }
+    var o = CK.kodCoz($('kodAlan').value);
     if (!o){ $('kodNot').textContent = 'Bu kod okunamadı. DT1- ile başlamalı.'; return; }
     kayit = CK.birlestir(kayit, o); kaydet(); $('kodNot').textContent = 'Yüklendi ✔ Hiçbir şey silinmedi, ikisi birleşti.'; };
 
