@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script>
+/* 24.12: test adresinde oynanan 3B kaydı varsa ana adrese bir kez, silmeden taşınır (oyun açılışta ana kayıt ile yedeği birleştirir). */
+(function(){try{var L=localStorage;if(L.getItem('dt3d_testten'))return;var t=L.getItem('bdtest_dt3d_kayit');if(t&&!L.getItem('dt3d_kayit')&&!L.getItem('dt3d_kayit_yedek'))L.setItem('dt3d_kayit_yedek',t);L.setItem('dt3d_testten','1');}catch(e){}})();
+</script>
+<script src="../ortak/yildiz.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dev Teker Şov 3B</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfe8f5;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .ekran{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
+    background:rgba(247,241,226,.96);z-index:20;padding:20px;box-sizing:border-box;overflow:auto;
+    transition:opacity .6s ease;opacity:0}
+  .ekran.acik{display:flex;opacity:1;animation:sol .6s ease}
+  @keyframes sol{from{opacity:0}to{opacity:1}}
+  h1{margin:0 0 6px;font-size:clamp(28px,6vmin,44px);color:#2d4a6b;text-align:center}
+  h2{margin:0 0 12px;font-size:32px;color:#2d4a6b}
+  p{font-size:20px;color:#40506a;margin:6px 0;text-align:center}
+  button{font:inherit;font-weight:700;font-size:22px;border:none;border-radius:18px;padding:14px 26px;margin:8px;
+    background:#4f8fc0;color:#fff;box-shadow:0 4px 0 #2f6690;cursor:pointer;touch-action:manipulation}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #2f6690}
+  button.yesil{background:#5aa864;box-shadow:0 4px 0 #3a7a44}
+  button.turuncu{background:#e39a3b;box-shadow:0 4px 0 #b06f20}
+  button.gri{background:#8a97a8;box-shadow:0 4px 0 #627083}
+  button:disabled{opacity:.45}
+  #hud{position:fixed;top:0;left:0;right:0;display:none;justify-content:space-between;align-items:center;
+    padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));z-index:10;pointer-events:none;box-sizing:border-box}
+  #hud .kutu{background:rgba(255,255,255,.85);border-radius:14px;padding:6px 12px;font-size:clamp(15px,3.4vmin,22px);font-weight:700;color:#2d4a6b}
+  #hud button{pointer-events:auto;margin:0 0 0 8px;padding:8px 14px;font-size:clamp(18px,3.6vmin,22px)}
+  #hud .satir{flex-wrap:nowrap}
+  .cik{background:#C2410C;box-shadow:0 4px 0 #8a2d07;font-size:24px;padding:16px 34px}
+  #menu,#durdu,#sonuc{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .ekran .cik{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));margin:0;white-space:nowrap}
+  .ekran .cik:active{transform:translate(-50%,3px)}
+  #hata{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#FFF8EC;color:#4E342E;font-size:20px;text-align:center;padding:20px;z-index:30}
+  #yukl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#e4f0f6;color:#2d4a6b;font-size:22px;font-weight:800;z-index:25}
+  #menuSes{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;margin:0;padding:8px 14px}
+  :root{--p:clamp(78px,21vmin,150px);--alt:calc(clamp(14px,5vh,44px) + env(safe-area-inset-bottom))}
+  .ped{position:fixed;bottom:0;z-index:10;width:var(--p);height:var(--p);border-radius:50%;display:none;align-items:center;justify-content:center;
+    font-size:calc(var(--p)*0.2);font-weight:800;color:#fff;margin:clamp(10px,3vmin,22px);margin-bottom:var(--alt);
+    touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+  #gaz{right:0;background:#5aa864}
+  #fren{left:0;background:#d98b3a}
+  .ped.ust{bottom:calc(var(--p) + 12px);width:calc(var(--p)*0.85);height:calc(var(--p)*0.85);font-size:calc(var(--p)*0.14);line-height:1.15;text-align:center}
+  #gosteri{left:0;background:#4f8fc0}
+  #firil{left:calc(var(--p)*0.85 + 12px);background:#8a6fc0}
+  #nitro{right:0;background:#6d7f92;overflow:hidden}
+  #nitroDolu{position:absolute;left:0;right:0;bottom:0;height:100%;background:#2f8f9d;transition:height .25s linear}
+  #nitro span{position:relative}
+  #bolumListe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(760px,94vw)}
+  .bolumK{display:flex;flex-direction:column;align-items:center;margin:0;padding:10px 4px;font-size:17px}
+  .bolumK b{font-size:30px}.bolumK i{font-style:normal;font-size:15px}.bolumK span{white-space:nowrap}
+  @media(max-width:560px){#bolumListe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .ped.basili{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18);filter:brightness(1.06)}
+  #korna{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:10;display:none;margin-bottom:var(--alt);
+    font-size:clamp(16px,3.2vmin,24px);padding:10px 16px;background:#8a6fc0;box-shadow:0 4px 0 #634a92}
+  #mesaj{position:fixed;top:max(72px,12%);left:0;right:0;padding:0 12px;text-align:center;z-index:11;font-size:clamp(20px,4.4vmin,36px);font-weight:800;color:#2d4a6b;
+    text-shadow:0 2px 0 #fff,0 0 5px #fff,0 0 9px #fff,0 0 14px rgba(255,255,255,.8);pointer-events:none;opacity:0;transition:opacity .5s ease}
+  #garaj{justify-content:flex-start}
+  #garajKapat{position:sticky;bottom:4px;z-index:2;flex:none}
+  .garajliste{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:980px}
+  .kart{background:#fff;border-radius:18px;padding:10px;width:210px;text-align:center;box-shadow:0 3px 0 #d5ccb5}
+  .kart canvas{position:static;width:190px;height:110px}
+  .kart .ad{font-size:20px;font-weight:800;color:#2d4a6b}
+  .kart .bilgi{font-size:15px;color:#6a7486;min-height:20px}
+  .kart button{font-size:18px;padding:10px 16px;margin:6px 0 2px}
+  .kart.secili{outline:5px solid #5aa864}
+  .satir{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+  .ayar{font-size:20px;color:#40506a;display:flex;align-items:center;gap:10px;margin:6px}
+  .ayar button{font-size:18px;padding:8px 14px;margin:0}
+  textarea{font-size:16px;width:min(520px,90vw);height:70px;border-radius:12px;border:2px solid #c9bfa6;padding:8px}
+  #sonuc table{font-size:22px;color:#2d4a6b;border-collapse:collapse;margin:6px auto}
+  #sonuc td{padding:4px 14px}
+  #sonuc td:last-child{text-align:right;font-weight:800}
+  .para{font-size:26px;font-weight:800;color:#b07a10}
+
+  @media(max-height:480px){.ekran{justify-content:flex-start}.bolumK{padding:4px}.bolumK b{font-size:22px}#sonuc table{font-size:16px;margin:2px auto}#sonuc tbody{display:grid;grid-template-columns:auto auto;column-gap:26px}#sonuc tr{display:flex;justify-content:space-between}#sonuc td{padding:1px 14px}#sonuc h2{font-size:22px;margin:0}#sonuc button,#menu button{font-size:17px!important;padding:8px 16px!important;margin:4px}#sonuc .para{font-size:19px;margin:2px}#menu p{font-size:15px!important;margin:3px}#menu,#durdu,#sonuc{padding:8px 20px calc(64px + env(safe-area-inset-bottom))}#sonuc .cik,#menu .cik{bottom:calc(8px + env(safe-area-inset-bottom));margin:0!important}}
+
+/* 24.12: iPad Safari'de kutulara yazılabilsin (sayfadaki user-select:none kutulara geçmesin) */
+input,textarea,select{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto!important}
+</style>
+</head>
+<body>
+<canvas id="sahne"></canvas>
+
+<div id="hud">
+  <div class="satir"><div class="kutu" id="hudPara">🪙 0</div><div class="kutu" id="hudBolum" style="margin-left:8px">Bölüm 1</div><div class="kutu" id="hudAltin" style="margin-left:8px">✨ 0</div></div>
+  <div class="satir"><button id="hudSes" class="gri">🔈</button><button id="hudDur" class="gri">⏸</button></div>
+</div>
+<div id="mesaj"></div>
+<div class="ped" id="fren">◀<br>GERİ</div>
+<div class="ped ust" id="gosteri">🤸<br>ZIPLA<br>TAKLA</div>
+<div class="ped ust" id="firil">🌀<br>FIRIL</div>
+<div class="ped ust" id="nitro"><div id="nitroDolu"></div><span>🚀<br>NİTRO</span></div>
+<div class="ped" id="gaz">GAZ<br>▶</div>
+<button id="korna">📯 Korna</button>
+
+<div class="ekran acik" id="menu">
+  <button class="gri" id="menuSes">🔈 Ses</button>
+  <h1>🛻 Dev Teker Şov 3B</h1>
+  <p>Kamyonunu sür, hurda arabaları ez, takla at!</p>
+  <p class="para" id="menuPara">🪙 0</p>
+  <div class="satir">
+    <button class="yesil" id="oyna" style="font-size:30px;padding:18px 40px">Oyna ▶</button>
+    <button id="bolumAc">🗺️ Bölümler</button>
+    <button class="turuncu" id="garajAc">🏠 Garaj</button>
+    <button class="gri" id="ayarAc">⚙️</button>
+  </div>
+  <p style="font-size:16px">🤸 Zıpla, havada basılı tut: takla! GERİ ile birlikte: ön takla.<br>🌀 Havada bas: fırıl fırıl dön. 🚀 Nitro: çok hızlı git. Nitro + zıpla: süper zıplama!</p>
+  <button class="cik" id="menuCik">🎮 Oyunlara dön</button>
+</div>
+
+<div class="ekran" id="bolumler">
+  <h2>🗺️ Bölümler</h2>
+  <div id="bolumListe"></div>
+  <p style="font-size:16px">Bölümü bitir, sıradaki açılsın. Bütün altınları topla, ⭐ kazan.</p>
+  <button class="gri" id="bolumKapat">⬅ Geri</button>
+</div>
+
+<div class="ekran" id="garaj">
+  <h2>🏠 Garaj</h2>
+  <p class="para" id="garajPara">🪙 0</p>
+  <div class="garajliste" id="garajListe"></div>
+  <button class="gri" id="garajKapat">⬅ Geri</button>
+</div>
+
+<div class="ekran" id="ayarlar">
+  <h2>⚙️ Ayarlar</h2>
+  <div class="ayar">Ses: <button id="aSes" class="gri"></button></div>
+  <div class="ayar">Müzik: <button id="aMuzik" class="gri"></button></div>
+  <div class="ayar">Anlatıcı: <button id="aAnlat" class="gri"></button></div>
+  <div class="ayar">Sakin ekran: <button id="aSakin" class="gri"></button></div>
+  <p style="font-size:15px" id="sakinNot"></p>
+  <button class="gri" id="ayarKapat">⬅ Geri</button>
+</div>
+
+<div class="ekran" id="durdu">
+  <h2>⏸ Mola</h2>
+  <div class="satir"><button class="yesil" id="devam">▶ Devam</button><button class="turuncu" id="bastan">↺ Baştan</button><button class="gri" id="anaMenu">🏁 Menü</button></div>
+  <button class="cik" id="durduCik">🎮 Oyunlara dön</button>
+</div>
+
+<div class="ekran" id="sonuc">
+  <h2 id="sonucBaslik">Bölüm bitti! 🎉</h2>
+  <table id="sonucTablo"></table>
+  <p class="para" id="sonucToplam"></p>
+  <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button id="tekrar">↺ Tekrar</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🗺️ Bölümler</button></div>
+  <button class="cik" id="sonucCik">🎮 Oyunlara dön</button>
+</div>
+<div id="hata"><div>Bu cihazda 3B görüntü açılamadı.<br><br><a href="../kamyon/">🛻 Eski Dev Teker Şov'u aç</a></div></div>
+<div id="yukl">🛻 Pist hazırlanıyor…</div>
+<script src="oyun.js?v=2"></script>
+</body>
+</html>
