@@ -10,7 +10,9 @@ const CSS=`.yt-kup{display:block;margin:0 auto;height:auto}.yt-say{font-size:42p
 .yt-sec{font-size:28px;font-weight:900;letter-spacing:3px;white-space:nowrap}
 .yt-kat{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;margin:8px 0;font-weight:800;font-size:17px;text-align:center}
 .yt-orn{max-width:360px;margin:0 auto;text-align:center;font-size:20px;line-height:1.4}.yt-orn p{margin:8px 0;font-weight:700}
-@media(max-width:480px){.yt-sec{font-size:22px;letter-spacing:1px}.yt-sifre{gap:7px 16px;padding:10px}.yt-h{gap:3px}.yt-h i{font-size:21px;line-height:31px;width:28px;height:31px}}`;
+.yt-adim{display:flex;flex-direction:column;gap:9px;margin:8px 0 2px}.yt-adim>div{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;font-weight:800;font-size:19px}.yt-adim>div>b{flex:none;width:30px;height:30px;line-height:30px;border-radius:50%;background:#E0660F;color:#fff;text-align:center;font-size:17px}.yt-anah{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.yt-ver{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:900}
+@media(max-width:480px){.yt-adim>div{font-size:16px}.yt-sec{font-size:22px;letter-spacing:1px}.yt-sifre{gap:7px 16px;padding:10px}.yt-h{gap:3px}.yt-h i{font-size:21px;line-height:31px;width:28px;height:31px}}`;
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);}
 
 /* ---------- küp sayma ----------
@@ -73,7 +75,13 @@ const kalip=w=>{const s=[];return [...w].map(c=>{let i=s.indexOf(c);if(i<0){i=s.
 function ipucu(G){for(let j=0;j<G[0].length;j++){const c=G.map(w=>w[j]);for(const x of new Set(c))if(c.filter(v=>v===x).length===2)return {j,c:x};}return null;}
 const YER=['İlk','İkinci','Üçüncü','Dördüncü'];
 const kutu=(w,r)=>'<div class="yt-h'+(r?' yt-r':'')+'">'+[...w].map(c=>'<i>'+c+'</i>').join('')+'</div>';
-const tablo=(G,S)=>'<div class="yt-sifre"><div class="yt-bas">Harfler</div><div class="yt-bas">Sayılar (karışık)</div>'+G.map((w,i)=>kutu(w)+kutu(S[i],1)).join('')+'</div>';
+/* renkli kutu: aynı harf ve onun rakamı aynı renkte. bul(c) renk sırası, yoksa boyama */
+const RK=['#D9C2F5','#BFE8B0','#FFC7B8','#FFE27A','#A9E3EC','#F5BFDD'];
+const renkli=(w,r,bul)=>'<div class="yt-h'+(r?' yt-r':'')+'">'+[...w].map(c=>{const i=bul(c);return '<i'+(i>=0?' style="background:'+RK[i]+'"':'')+'>'+c+'</i>';}).join('')+'</div>';
+const tablo=(G,S,bh=()=>-1,bs=()=>-1)=>'<div class="yt-sifre"><div class="yt-bas">Harfler</div><div class="yt-bas">Sayılar<br>(sırası karışık!)</div>'+G.map((w,i)=>renkli(w,0,bh)+renkli(S[i],1,bs)).join('')+'</div>';
+/* çözüm: 3 kısa adım. x = ilk eşleşen grup, m = anahtar, w = sorulan */
+function adimlar(x,m,w,soz){const H=[...new Set(x+w)].concat(Object.keys(m)).filter((c,i,A)=>A.indexOf(c)===i),bh=c=>H.indexOf(c),bs=r=>H.findIndex(c=>m[c]===r),cev=v=>[...v].map(c=>m[c]).join(''),an=c=>'<span class="yt-anah">'+renkli(c,0,bh)+'='+renkli(m[c],1,bs)+'</span>',A=[...new Set(x)],K=H.filter(c=>!A.includes(c));
+ return '<div class="yt-adim"><div><b>1</b>'+renkli(x,0,bh)+'↔'+renkli(cev(x),1,bs)+'<span>'+soz+'</span></div><div><b>2</b>'+A.map(an).join('')+(K.length?'<span>Kalan:</span>'+K.map(an).join(''):'')+'</div><div><b>3</b>'+renkli(w,0,bh)+'='+renkli(cev(w),1,bs)+'</div></div>';}
 function harf(R,L){for(let d=0;d<20000;d++){const w=R.pick(KEL[L]),H=[...new Set(w)],uz=L===3?4:3;if(L===3&&(H.length<4||H.length>6))continue;if(L<3&&H.length!==3)continue;
   const G=[];for(let t=0;t<200&&G.length<3;t++){let x;
    if(L<2&&!G.length){const [a,b]=R.shuffle(H);x=R.pick([a+a+b,a+b+a,a+b+b]);}/* ipucu grubu: aynı harf iki kez */
@@ -88,10 +96,14 @@ function harf(R,L){for(let d=0;d<20000;d++){const w=R.pick(KEL[L]),H=[...new Set
   const cift=R.shuffle(H.flatMap((a,i)=>H.slice(i+1).map(b=>[a,b])));cift.forEach(([a,b])=>ek([...w].map(c=>c===a?m[b]:c===b?m[a]:m[c]).join('')));
   if(ds.length<3)continue;
   const y=s=>'<div class="yt-sec">'+s+'</div>';let neden;
-  if(L<2){const x=G[0],c=[...x].find((v,i)=>x.indexOf(v)!==i);neden=x+' grubunda '+c+' iki kez var. İki kez aynı rakamı olan sayı '+cev(x)+'. Demek '+[...new Set(x)].map(v=>v+' = '+m[v]).join(', ')+'. ';}
-  else neden=YER[ip.j]+' harflere bak: iki grupta '+ip.c+' var. Sayılarda '+(['ilk','ikinci','üçüncü','dördüncü'][ip.j])+' sırada iki kez '+m[ip.c]+' var. Demek '+ip.c+' = '+m[ip.c]+'. ';
-  const q=W_(choiceQ(R,'harf',tablo(grup,S)+'<div class="yt-sor">'+kutu(w)+'= ?</div>',y(dg),ds.map(y)),neden+'Anahtar: '+H.map(c=>c+' = '+m[c]).join(', ')+'. '+w+' = '+dg+'.');
-  q.pr='Her harfin bir rakamı var. Şifreyi çöz: '+w+' hangi sayı?';q.veri={G:grup,S,w,dg,m};q.why=q.why.replace(/ = /g,'\u00a0=\u00a0');return q;}
+  /* çocukta bir harfin rakamı baştan verilir (rastgele sayı çekilmez, soru ve cevap aynı kalır) */
+  let ver='',st;
+  if(L<2){const x=G[0];ver=[...x].find((v,i)=>x.indexOf(v)!==i);neden=adimlar(x,m,w,ver+' iki kez, '+m[ver]+' de iki kez!');}
+  else{const j=ip.j,x=G.find(v=>v[j]!==ip.c);neden=adimlar(x,m,w,YER[j]+' yere bak: '+ip.c+' iki kez, '+m[ip.c]+' iki kez. Tek kalanlar da eş: '+x[j]+' = '+m[x[j]]+'.');}
+  const bh=c=>c===ver?0:-1,bs=r=>ver&&r===m[ver]?0:-1;
+  st=tablo(grup,S,bh,bs)+'<div class="yt-sor">'+(ver?'<span class="yt-ver">🔑 '+renkli(ver,0,bh)+'='+renkli(m[ver],1,bs)+'</span>':'')+'<span class="yt-anah">'+renkli(w,0,bh)+'= ?</span></div>';
+  const q=W_(choiceQ(R,'harf',st,y(dg),ds.map(y)),neden);
+  q.pr='Her harf bir rakamı gizliyor. '+w+' hangi sayı?';q.veri={G:grup,S,w,dg,m};q.why=q.why.replace(/ = /g,'\u00a0=\u00a0');return q;}
  throw new Error('harf');}
 
 const oh=[[2,1],[1,0]];
@@ -99,6 +111,6 @@ g.YTIP={kup,harf};
 g.YTIP_AD={kup:'Küp Sayma',harf:'Harf Şifresi'};
 g.YTIP_ORNEK={
  kup:'<div class="yt-orn">'+kupCiz(oh,RENK[0],150)+'<p>Bu yapıda kaç küp var?</p>'+katCiz(oh,RENK[0])+'<p>Küpler havada durmaz, üsttekinin altında da küp vardır. Alt katta 3, üst katta 1 küp var. <span style="white-space:nowrap">3 + 1 = 4</span> küp!</p></div>',
- harf:'<div class="yt-orn">'+tablo(['TOP','POT','TOT'],['725','525','527'])+'<p>TOT’ta T iki kez var, 525’te de 5 iki kez var. Demek T = 5, O = 2.</p><p>TOP, 5 ve 2 ile başlar: 527. Demek P = 7. POT = 725!</p></div>'};
+ harf:(()=>{const m={T:'5',O:'2',P:'7'},bh=c=>c==='T'?0:-1,bs=r=>r==='5'?0:-1;return '<div class="yt-orn"><p>Her harf bir rakamı gizliyor. POT hangi sayı?</p>'+tablo(['TOP','POT','TOT'],['725','525','527'],bh,bs)+adimlar('TOT',m,'POT','T iki kez, 5 iki kez!')+'</div>';})()};
 g.YTIP_TEST={kupOku,gorunen,anahtarlar,kupCiz,katCiz,RENK,KEL,KOTU};
 })(typeof window!=='undefined'?window:globalThis);
