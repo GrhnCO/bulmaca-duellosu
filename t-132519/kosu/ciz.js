@@ -59,7 +59,7 @@ function montOn(c,g,w1,w2,et){
 function kisi(c,ad,st){
  var K=KISI[ad],amp=st.amp||0,ph=st.ph||0,i,B=[],p;
  for(i=0;i<2;i++){p=ph+i*Math.PI;
-  if(st.otur)B.push([1.25-i*.1,1.35]);
+  if(st.ba)B.push(st.ba[i]);else if(st.otur)B.push([1.25-i*.1,1.35]);
   else if(st.zip)B.push(i?[-.25,1.15]:[1.05,1.3]);
   else if(st.comel)B.push(i?[.15,1.75]:[1.45,1.5]);
   else B.push([amp*(.82*Math.sin(p)+.1)+(1-Math.min(1,amp))*(i?-.07:.07),amp*(.22+1.2*Math.max(0,Math.cos(p)))]);}
@@ -69,7 +69,7 @@ function kisi(c,ad,st){
  c.save();c.translate(st.x,st.y-(st.hava||0));c.scale(st.ayna?-st.s:st.s,st.s);if(st.don)c.rotate(st.don);
  var kalcaY=hy,T=function(x,y){var co=Math.cos(eg),si=Math.sin(eg);return[x*co-y*si,x*si+y*co+kalcaY];};
  var om=T(0,-K.govde+K.kw[0]*.55),dg=K.gw[0]*.42;
- function kolA(j){p=ph+j*Math.PI;if(st.tut)return st.tut[j]!=null?[st.tut[j],0]:[-amp*.5*Math.sin(p),.3];
+ function kolA(j){p=ph+j*Math.PI;if(st.tut)return Array.isArray(st.tut[j])?st.tut[j]:st.tut[j]!=null?[st.tut[j],0]:[-amp*.5*Math.sin(p),.3];
   if(st.sevin)return j?[2.35,.3]:[-2.35,-.3];
   if(st.tasi)return[1.15,1.55];if(st.otur)return[1.15+j*.12,.75];
   if(st.zip)return j?[2.2,.4]:[-.9,.5];if(st.comel)return[.9,.5];
@@ -90,7 +90,7 @@ function kisi(c,ad,st){
  c.restore();
  /* baş */
  var im=RES[st.bas];
- function basCiz(){if(!im)return;var n=T(ad==='cocuk'?1.5:2,-K.govde+(ad==='cocuk'?7:9)),k=K.basK;c.save();c.translate(n[0],n[1]);c.rotate(eg*.45+(st.basDon||0));if(st.cevir)c.scale(-1,1);c.scale(k,k);c.drawImage(im,-K.boyun[0],-K.boyun[1]);c.restore();
+ function basCiz(){if(!im)return;var n=T(ad==='cocuk'?1.5:2,-K.govde+(ad==='cocuk'?7:9)),k=K.basK;c.save();c.translate(n[0],n[1]);c.rotate(eg*.45+(st.basDon||0));if(st.cevir)c.scale(-1,1);c.scale(k,k);if(st.yaz&&ad==='babaYaz')yazBas(c,im,K);else c.drawImage(im,-K.boyun[0],-K.boyun[1]);if(st.kask)kaskCiz(c,K,st.kask,st.cevir);c.restore();
   if(K.atki){uzuv(c,n[0]-15,n[1]+3,n[0]+15,n[1]+3,11,11,K.atki);uzuv(c,n[0]+9,n[1]+5,n[0]+14+eg*8-amp*20,n[1]+36-amp*12,10,8,K.atki);}}
  if(!st.bassiz)basCiz();
  if(st.onbacak)bacakCiz(c,K,-2,kalcaY,B[0][0],B[0][1]);
@@ -98,6 +98,15 @@ function kisi(c,ad,st){
  c.restore();
  return{omuz:[st.x+om[0]*st.s,st.y-(st.hava||0)+om[1]*st.s],basCiz:function(){c.save();c.translate(st.x,st.y-(st.hava||0));c.scale(st.s,st.s);basCiz();c.restore();}};
 }
+
+/* açık yüzlü motor kaskı; baş resminin kendi ölçüsünde çizilir */
+function kaskCiz(c,K,r,cev){var b=K.boyun[1]>210,x=(b?87:91)-K.boyun[0],y=(b?84:86)-K.boyun[1],w=b?88:84,h=b?90:86,g=c.createLinearGradient(x-w*.6*(cev?-1:1),y-h,x+w*.7*(cev?-1:1),y+h*.6);g.addColorStop(0,r[0]);g.addColorStop(.5,r[1]);g.addColorStop(1,r[2]);
+ function pen(){c.moveTo(x-w*.6,y+h*.96);c.lineTo(x-w*.7,y+h*.12);c.quadraticCurveTo(x-w*.66,y-h*.2,x-w*.3,y-h*.24);c.lineTo(x+w*.3,y-h*.24);c.quadraticCurveTo(x+w*.66,y-h*.2,x+w*.7,y+h*.12);c.lineTo(x+w*.6,y+h*.96);}
+ c.fillStyle=g;c.beginPath();c.moveTo(x-w*.72,y+h*.9);c.quadraticCurveTo(x-w*1.12,y+h*.3,x-w,y-h*.1);c.bezierCurveTo(x-w*.95,y-h*1.28,x+w*.95,y-h*1.28,x+w,y-h*.1);c.quadraticCurveTo(x+w*1.12,y+h*.3,x+w*.72,y+h*.9);c.lineTo(x+w*.6,y+h*.96);c.lineTo(x+w*.7,y+h*.12);c.quadraticCurveTo(x+w*.66,y-h*.2,x+w*.3,y-h*.24);c.lineTo(x-w*.3,y-h*.24);c.quadraticCurveTo(x-w*.66,y-h*.2,x-w*.7,y+h*.12);c.lineTo(x-w*.6,y+h*.96);c.closePath();c.fill();
+ c.strokeStyle='#2a2d30';c.lineWidth=5;c.lineJoin='round';c.beginPath();pen();c.stroke();
+ c.strokeStyle=r[3];c.lineWidth=9;c.beginPath();c.moveTo(x-w*.93,y-h*.36);c.bezierCurveTo(x-w*.6,y-h*.72,x+w*.6,y-h*.72,x+w*.93,y-h*.36);c.stroke();
+ c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(x-w*.35*(cev?-1:1),y-h*.76,w*.26,h*.1,-.4*(cev?-1:1),0,TAU);c.fill();
+ c.strokeStyle='#33383c';c.lineWidth=6;c.beginPath();c.moveTo(x-w*.62,y+h*.9);c.quadraticCurveTo(x,y+h*(b?1.72:1.36),x+w*.62,y+h*.9);c.stroke();}
 
 /* ---- önbellek ---- */
 var CZ=1.7,_on={};
@@ -365,6 +374,7 @@ function kutuluCiz(c,x,y,s){arabaCiz(c,'beyaz',x,y,s,1,0,false);c.fillStyle='#24
 
 /* ---- uydurma kişiler: sınıftaki çocuklar ve iki veli (yüzleri de kodla çizilir, kimseye benzetilmedi) ---- */
 [['#6d8fb3','#47698d','#2a4260'],['#b9716a','#94493f','#5d2822'],['#8fa36f','#6a7f4b','#40502b'],['#a08bb5','#775f90','#483759']].forEach(function(u,i){KISI['ogr'+i]=Object.assign({},KISI.cocuk,{mont:0,etek:0,gw:[42,38],ust:u,alt:['#6b6f74','#494d52','#2b2e32'],bag:0});});
+KISI.babaYaz=Object.assign({},KISI.baba);
 KISI.veli1=Object.assign({},KISI.anne,{etek:0,atki:0,ust:['#6f9a86','#4a7562','#2b483b']});
 KISI.veli2=Object.assign({},KISI.anne,{etek:0,atki:0,ust:['#a58bb0','#7d6289','#4d3956'],alt:['#5a5d62','#3a3d42','#222428']});
 function yuzYap(w,h,nx,ny,o){var k=document.createElement('canvas');k.width=w;k.height=h;var c=k.getContext('2d'),x=nx,y=ny-92,i;
