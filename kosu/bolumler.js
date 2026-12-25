@@ -44,5 +44,5 @@ el('yine').onclick=function(){bolumSec(BOLUM);};el('bolumlere').onclick=secim;
 addEventListener('pagehide',bolumYarim);
 /* Mola menüsü ortak dosyada (../ortak/cikis.js). Çıkınca koşu yarım kalmaz. */
 window.MOLA={oyunda:oyunda,not:'Çıkarsan koşu burada bekler, sonra kaldığın yerden sürer.',dur:function(){if(BOLUM.dur)BOLUM.dur();bolumYarim();},
- ek:[{ad:'↺ Baştan başla',yap:function(){bolumSec(BOLUM);}},{ad:'Bölümler',yap:secim}]};
+ ek:[{ad:'↺ Baştan başla',yap:function(){bolumSec(BOLUM);}}],ana:secim};
 })();

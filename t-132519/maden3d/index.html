@@ -110,14 +110,14 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="yukl">⛏️ Maden hazırlanıyor…</div>
 <script src="../ortak/yildiz.js"></script>
 <script src="oyun.js"></script>
-<script src="../ortak/cikis.js?v=3"></script>
+<script src="../ortak/cikis.js?v=5"></script>
 <script>
 /* Mola menüsü ortak dosyada. Pencere ya da su molası açıkken düğme görünmez. */
 (function(){
 var O=window.__oyun&&__oyun.O,$=function(id){return document.getElementById(id);};if(!O)return;
 window.MOLA={oyunda:function(){return $('pn').style.display!=='flex'&&!$('dymola');},not:'Taşların ve yükün kayıtlı.',
  dur:function(){window.dispatchEvent(new Event('pagehide'));/* kaydeder */O.dur=true;},devam:function(){O.dur=false;},
- ek:[{ad:'⛏️ Madene dön',yap:function(){$('ev').onclick();}}]};
+ ana:function(){$('ev').onclick();}};
 CIKIS.goster(0);
 })();
 </script>

@@ -59,7 +59,7 @@
   #hud .kutu{background:rgba(255,255,255,.85);border-radius:14px;padding:6px 12px;font-size:clamp(15px,3.4vmin,22px);font-weight:700;color:#2d4a6b}
   #hud button{pointer-events:auto;margin:0 0 0 8px;padding:8px 14px;font-size:clamp(18px,3.6vmin,22px)}
   #hud .satir{flex-wrap:nowrap}
-  .cik{background:#C2410C;box-shadow:0 4px 0 #8a2d07;font-size:24px;padding:16px 34px}
+  .cik{display:none!important;/* yerine ortak alt düğmeler (cikis.js) */background:#C2410C;box-shadow:0 4px 0 #8a2d07;font-size:24px;padding:16px 34px}
   #menu,#durdu,#sonuc{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   .ekran .cik{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));margin:0;white-space:nowrap}
   .ekran .cik:active{transform:translate(-50%,3px)}
@@ -182,7 +182,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="hata"><div>Bu cihazda 3B görüntü açılamadı.<br><br><a href="../kamyon/">🛻 Eski Dev Teker Şov'u aç</a></div></div>
 <div id="yukl">🛻 Pist hazırlanıyor…</div>
 <script src="oyun.js?v=5"></script>
-<script src="../ortak/cikis.js?v=3"></script>
+<script src="../ortak/cikis.js?v=5"></script>
 <script>
 /* Mola menüsü ortak dosyada; oyunun kendi durdurma düğmeleri saklı durur, menü onları kullanır. */
 (function(){
@@ -191,10 +191,9 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   window.MOLA={oyunda:function(){return __DT.durum().ekran==='oyun';},not:'Altınların kasada, kaybolmaz.',
     dur:function(){window.dispatchEvent(new Event('pagehide'));/* altınları kasaya koyar */dur();},
     devam:function(){$('devam').onclick();},
-    ek:[{ad:'↺ Baştan başla',yap:function(){$('bastan').onclick();}},{ad:'🏁 Oyunun menüsü',yap:function(){$('anaMenu').onclick();}}]};
+    ek:[{ad:'↺ Baştan başla',yap:function(){$('bastan').onclick();}}],
+    ana:function(){$('anaMenu').onclick();}};
   $('hudDur').onclick=function(){if(MOLA.oyunda())CIKIS.mola();};
-  $('menuCik').onclick=$('sonucCik').onclick=CIKIS.cik;
-  CIKIS.goster(0); /* menüde ve sonuçta kendi "Oyunlara dön" düğmesi var */
 })();
 </script>
 </body>

@@ -1,4 +1,4 @@
-/* Dedektif Yıldızı ortak kasası: Bulmaca Düellosu, Dedektif Madeni, Dev Teker Şov ve Akıllı Araba Kupası
+/* Dedektif Yıldızı ortak kasası: Bulmaca Düellosu, Dedektif Madeni, Canavar Kamyon ve Akıllı Araba Kupası
    aynı kaydı okur. Kayıt anahtarı 'bd_maden' (BD1 yedek koduna kendiliğinden girer) + 'bd_maden_yedek'.
    Kural: kazanılan hiçbir şey kaybolmaz. Sayaçlar yalnız artar (kazanılan / harcanan ayrı tutulur),
    açılan şeyler yalnız eklenir. İki kayıt birleşince her sayacın büyüğü, her listenin birleşimi alınır. */
@@ -32,21 +32,21 @@ function gelistirFiyat(k,lv){var g=GELISTIR[k];return Math.round(g.taban*Math.po
 /* Taş (💎) dükkânı: öbür oyunlara katkı. gun = kaçıncı gün açılır. */
 var ESYA=[
  {id:'a_nitro1',oyun:'araba',ad:'Nitro Tankı',acik:'Araba yarışına her zaman +1 🚀 nitroyla başla',fiyat:15,gun:1,ik:'🚀'},
- {id:'k_dozer',oyun:'kamyon',ad:'Buldozer Kamyon',acik:'Dev Teker Şov\'da sarı buldozer kamyon',fiyat:25,gun:1,ik:'🚜'},
+ {id:'k_dozer',oyun:'kamyon',ad:'Buldozer Kamyon',acik:'Canavar Kamyon\'da sarı buldozer kamyon',fiyat:25,gun:1,ik:'🚜'},
  {id:'a_kepce',oyun:'araba',ad:'Kepçe Sarısı',acik:'Akıllı Araba Kupası\'nda sarı-siyah araba',fiyat:30,gun:2,ik:'🚗'},
  {id:'m_altin',oyun:'madeni',ad:'Altın Buldozer',acik:'Buldozerin altın rengi olur',fiyat:35,gun:3,ik:'✨'},
- {id:'k_elmas',oyun:'kamyon',ad:'Elmas Kamyon',acik:'Dev Teker Şov\'da mor elmas desenli kamyon',fiyat:40,gun:3,ik:'💎'},
+ {id:'k_elmas',oyun:'kamyon',ad:'Elmas Kamyon',acik:'Canavar Kamyon\'da mor elmas desenli kamyon',fiyat:40,gun:3,ik:'💎'},
  {id:'a_nitro2',oyun:'araba',ad:'Büyük Nitro Tankı',acik:'Yarışa +2 🚀 nitroyla başla',fiyat:45,gun:4,ik:'🚀',ister:'a_nitro1'},
  {id:'a_buz',oyun:'araba',ad:'Buz Kristali',acik:'Akıllı Araba Kupası\'nda buz mavisi araba',fiyat:45,gun:5,ik:'❄️'},
- {id:'k_lav',oyun:'kamyon',ad:'Lav Kamyonu',acik:'Dev Teker Şov\'da turuncu-siyah kamyon',fiyat:55,gun:6,ik:'🌋'},
- {id:'k_alevtank',oyun:'kamyon',ad:'Alevli Siyah Tank',acik:'Haftanın büyük ödülü! Dev Teker Şov\'da alev desenli siyah tank',fiyat:100,gun:7,ik:'🔥',buyuk:1},
+ {id:'k_lav',oyun:'kamyon',ad:'Lav Kamyonu',acik:'Canavar Kamyon\'da turuncu-siyah kamyon',fiyat:55,gun:6,ik:'🌋'},
+ {id:'k_alevtank',oyun:'kamyon',ad:'Alevli Siyah Tank',acik:'Haftanın büyük ödülü! Canavar Kamyon\'da alev desenli siyah tank',fiyat:100,gun:7,ik:'🔥',buyuk:1},
  {id:'m_mega',oyun:'madeni',ad:'Mega Dozer',acik:'Kocaman buldozer: bıçağı daha geniş',fiyat:75,gun:8,ik:'🏗️'},
  {id:'a_elmas',oyun:'araba',ad:'Elmas Araba',acik:'Akıllı Araba Kupası\'nda pırıl pırıl araba',fiyat:75,gun:9,ik:'💠'},
- {id:'k_ejder',oyun:'kamyon',ad:'Ejderha Kamyon',acik:'Dev Teker Şov\'da yeşil pullu kamyon',fiyat:88,gun:10,ik:'🐲'}
+ {id:'k_ejder',oyun:'kamyon',ad:'Ejderha Kamyon',acik:'Canavar Kamyon\'da yeşil pullu kamyon',fiyat:88,gun:10,ik:'🐲'}
 ,
  /* Yalnız gerçek dünya görevinden gelen 🗝️ anahtarla açılır (tablette kazanılamaz) */
  {id:'m_kristal',oyun:'madeni',ad:'Kristal Buldozer',acik:'Işıl ışıl kristal buldozer. Yalnız gerçek görevle!',anahtar:1,gun:1,ik:'🔷'},
- {id:'k_dedektif',oyun:'kamyon',ad:'Dedektif Kamyonu',acik:'Dev Teker Şov\'da büyüteç desenli kamyon',anahtar:1,gun:1,ik:'🔍'},
+ {id:'k_dedektif',oyun:'kamyon',ad:'Dedektif Kamyonu',acik:'Canavar Kamyon\'da büyüteç desenli kamyon',anahtar:1,gun:1,ik:'🔍'},
  {id:'a_ajan',oyun:'araba',ad:'Gece Ajanı',acik:'Akıllı Araba Kupası\'nda gece mavisi ajan arabası',anahtar:1,gun:1,ik:'🕶️'},
  {id:'m_turbo',oyun:'madeni',ad:'Turbo Bıçak',acik:'Buldozerin bıçağı kalıcı olarak %50 daha güçlü',anahtar:1,gun:1,ik:'⚡'}];
 

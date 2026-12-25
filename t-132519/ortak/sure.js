@@ -21,7 +21,7 @@ function birles(a,b){var m={};(a||[]).concat(b||[]).forEach(function(r){if(!r||!
  var L=Object.keys(m).map(function(k){return m[k];}).sort(function(p,q){return p.b-q.b||(p.id<q.id?-1:1);}).slice(-SON);
  return L.map(function(r,i){if(i>=L.length-AYRINTI||!r.dd)return r;var o={};for(var k in r)if(k!=='dd')o[k]=r[k];return o;});}
 function gun(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-var AD={bulmaca:'Bulmaca Düellosu',tank:'Tank Ustası',tank3d:'Tank Ustası 3B',kamyon:'Dev Teker Şov',kamyon3d:'Dev Teker Şov 3B',araba:'Akıllı Araba Kupası',madeni:'Dedektif Madeni',maden3d:'Büyük Kazı',kosu:'Koş Tofita-san!'};
+var AD={bulmaca:'Bulmaca Düellosu',tank:'Tank Ustası',tank3d:'Tank Ustası 3B',kamyon:'Canavar Kamyon',kamyon3d:'Canavar Kamyon 3B',araba:'Akıllı Araba Kupası',madeni:'Dedektif Madeni',maden3d:'Büyük Kazı',kosu:'Koş Tofita-san!'};
 /* gün ve hafta (pazartesiden beri) toplamları */
 function ozet(L,simdi){simdi=simdi||Date.now();var d=new Date(simdi);d.setHours(0,0,0,0);var bg=d.getTime(),h=new Date(bg);h.setDate(h.getDate()-(h.getDay()+6)%7);var hb=h.getTime();
  var o={bugun:0,hafta:0,oyun:{},gunler:[]};

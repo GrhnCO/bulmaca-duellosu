@@ -115,7 +115,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 </head>
 <body>
 <div id="app"></div>
-<script src="../ortak/cikis.js?v=3"></script>
+<script src="../ortak/cikis.js?v=5"></script>
 <script>
 /* ===== Akıllı Araba Kupası · saf üreticiler (node ile test edilir) ===== */
 var SURUM='18 Ara 2026 · araba v2';
@@ -413,7 +413,7 @@ if(typeof document!=='undefined'){
  var molaBas=0,molaMz=false;
  window.MOLA={oyunda:function(){return S.ekran==='soru'||S.ekran==='yaris';},not:'Yıldızların duruyor. Sonra kaldığın sorudan devam edersin.',
   dur:function(){molaBas=Date.now();molaMz=!!SES.mz;SES.muzikDur();},devam:function(){if(S.qBas)S.qBas+=Date.now()-molaBas;if(molaMz)SES.muzikBasla();},
-  ek:[{ad:'🏁 Oyunun menüsü',yap:function(){location.reload();}}]};
+  ana:function(){location.reload();}};
  /* ===== Ses: başta kısık, Ayarlar'dan kapanır ===== */
  var SES={ctx:null,ana:null,mz:null,adim:0,
   acik:function(k){return LS.al(k)!=='0';},
