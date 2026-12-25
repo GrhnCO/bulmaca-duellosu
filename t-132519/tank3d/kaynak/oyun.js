@@ -69,7 +69,7 @@ var TKA = ''; function tankHazir(){ var k = tankAnahtar(); if (TKA !== k){ TKA =
 function sahneHazir(tn, b, uz, tepe){ var k = tn+'|'+b+'|'+uz; if (SK === k){ S.temizle(); return; } SK = k; S.bolumKur(tn, b, uz, tepe); }
 
 /* ---------- Oyun durumu: ölçü metre, tank -z yönünde ilerler ---------- */
-var ekran = 'menu', oy = null, z = 0, yol = 0, sec = 1, ADIM = 42, TOP = 26, YC = 18, SUR = 7.6, UZAK = 17;
+var ekran = 'menu', oy = null, z = 0, yol = 0, sec = 1, ADIM = 42, TOP = 26, YC = 18, SUR = 7.2, UZAK = 17;
 var tus = {ileri:0, geri:0, yuk:0, asa:0, sol:0, sag:0, ates:0}, hiz = 0, egim = 0, tyk = 0, yonT = 0, kalkT = 0;
 var yon = 0, kalk = .08, geri = 0, dolu = 0, tekAt = false, mkT = 0, drT = 0, rkT = 0, hvT = 0, sal = 0;
 var mer = [], v1 = {x:0,y:0,z:0}; function vek(){ return S.kamera.position.clone(); }
@@ -149,7 +149,7 @@ function kir(t){ t.hp = 0; oy.T.splice(oy.T.indexOf(t), 1); K.th++; oy.kirik++; 
   if (t.tip === 'dev'){ if (t.son) devYik(); else if (oy.T.length === 1){ var s = oy.T[0]; s.kilit = false; cal('celik'); S.parcala(s.x, s.y, s.z+.3, s.r, '#6a727a', 8, .8); mesaj('Kapak düştü! Ortayı vur!', 2600); } }
   else if (!oy.T.some(function(q){ return !oy.gorev || oy.gorev.tur !== 'renk' || q.renk === oy.gorev.renk; })) durakBitti(); }
 function devYik(){ var d = oy.dev; d.dus = 1; cal('buyuk'); S.devYik(); for (var i=0;i<9;i++) S.duman(d.x+(rnd()-.5)*330*d.o, d.y+rnd()*rnd()*300*d.o, d.z+1.5, 1, 3, 0xA08B6E, 0, 0, 0, .3); durakBitti(); mesaj(C.DEV[d.tip].ad+' yıkıldı!', 2600); }
-function durakBitti(){ oy.T.forEach(function(q){ q.git = 1; }); oy.gidenler = oy.T; oy.T = []; oy.hal = 'bitti'; oy.bek = oy.tip === 'dev' ? 3 : 1; tekAt = false; S.nisanCiz(null); S.takimGit(); if (oy.tip !== 'dev') mesaj(['Durak temiz!','Harika atış!','Hepsi kırıldı!','İleri!'][oy.di%4], 1200); kaydet(); }
+function durakBitti(){ oy.T.forEach(function(q){ q.git = 1; }); oy.gidenler = oy.T; oy.T = []; oy.hal = 'bitti'; oy.bek = oy.tip === 'dev' ? 3 : 1.5; tekAt = false; S.nisanCiz(null); S.takimGit(); if (oy.tip !== 'dev') mesaj(['Durak temiz!','Harika atış!','Hepsi kırıldı!','İleri!'][oy.di%4], 1200); kaydet(); }
 
 /* Uçan yazılar: sayfa öğesi, 8 tane döner */
 var YZ = [], yzS = 0; for (var yi=0;yi<8;yi++){ var ye = document.createElement('div'); ye.className = 'uc'; document.body.appendChild(ye); YZ.push({e:ye, om:0}); }
@@ -185,7 +185,7 @@ function merTemiz(){ mer.forEach(function(m){ if (m.g) m.g.visible = false; }); 
 
 /* ---------- Adım ---------- */
 /* Yol: durak yerleri ve aradaki tepeler. Hedef alanı düz kalır, tank çoğu durakta eğimde durur. */
-function haritaKur(b, n){ var R = C.rng(b*577+29), T = [], X = [], dik = .05+.075*Math.min(1, (b-1)/8), i, w, p; for (i=0;i<n;i++){ X.push(i ? X[i-1]+ADIM : 30); var son = X[i]+6, bas = i ? X[i-1]+26 : 7; p = son; while (p-bas > 6){ w = Math.min(p-bas, 9+R()*7); T.push({z:-(p-w/2), w:w, h:w*dik*(.62+R()*.38)}); p -= w+R()*1.5; } } return {X:X, T:T}; }
+function haritaKur(b, n){ var R = C.rng(b*577+29), T = [], X = [], dik = .05+.055*Math.min(1, (b-1)/8), i, w, p; for (i=0;i<n;i++){ X.push(i ? X[i-1]+ADIM : 30); var son = X[i]+6, bas = i ? X[i-1]+26 : 7; p = son; while (p-bas > 6){ w = Math.min(p-bas, 13+R()*8); T.push({z:-(p-w/2), w:w, h:w*dik*(.62+R()*.38)}); p -= w+R()*1.5; } } return {X:X, T:T}; }
 function basla(b){ if (oy) oyTemiz(); tankHazir(); var D = duraklar(b).concat('dev'), H = haritaKur(b, D.length); yol = 0; hiz = 0; egim = 0; tyk = 0; SK = ''; sahneHazir(temaNo(b), b, H.X[D.length-1], H.T); oy = {b:b, D:D, X:H.X, di:-1, T:[], hal:'git', bek:0, para:0, atis:0, isabet:0, tam:0, kirik:0, hasar:0, sn:[], duvar:[], sonAt:-9, sx:H.X[0]}; mer = []; rkT = hvT = 0; yon = 0; kalk = .16; tuslarBirak(); tekAt = false; goster('oyun'); muzikAc(b); surBasla(); mesaj(b === 1 ? 'İLERİ tuşuna basılı tut, tankı sür!' : 'Bölüm '+b+' · '+C.TEMA[temaNo(b)].ad, 3200); }
 function oyTemiz(){ merTemiz(); S.temizle(); S.nisanCiz(null); S.izCiz(null); S.bariyerSil(); }
 /* Durak arasındaki sandıklar: tank yavaşlamadan ezer geçer */
@@ -198,7 +198,7 @@ function adim(dt){ z += dt; geri *= Math.exp(-dt*9); dolu = Math.max(0, dolu-dt)
   var hh = (tus.ileri?SUR:0)-(tus.geri?SUR*.7:0); hiz += Math.max(-26*dt, Math.min(26*dt, hh-hiz)); var taban = Math.max(0, oy.di ? oy.X[oy.di-1]-2 : 0, oy.sx-26), yx = yol+hiz*dt;
   if (yx > oy.sx){ yx = Math.max(yol > oy.sx ? yol : oy.sx, Math.min(yx, oy.sx)); if (hiz > 0) hiz = 0; if (tus.ileri && oy.hal === 'vur' && !(oy.uyT > 0)){ if (oy.uyT !== undefined) mesaj('Yol kapalı. Hedefleri vur, bariyer açılsın!', 1600); oy.uyT = 5; } } if (yx < taban){ yx = Math.max(yx, Math.min(yol, taban)); if (hiz < 0) hiz = 0; } if (oy.uyT) oy.uyT = Math.max(0, oy.uyT-dt); yol = yx;
   /* tank yolun eğimine yatar */
-  var l = O.L*.42, h1 = S.yuk(-yol-l), h2 = S.yuk(-yol+l); tyk += (Math.max((h1+h2)/2, S.yuk(-yol)-.06)-tyk)*(1-Math.exp(-dt*20)); egim += (Math.atan2(h1-h2, 2*l)-egim)*(1-Math.exp(-dt*12));
+  var l = O.L*.42, h1 = S.yuk(-yol-l), h2 = S.yuk(-yol+l); tyk += (Math.max((h1+h2)/2, S.yuk(-yol)-.06)-tyk)*(1-Math.exp(-dt*20)); egim += (Math.atan2(h1-h2, 2*l)-egim)*(1-Math.exp(-dt*6));
   if (Math.abs(hiz) > 2 && rnd() < dt*7) S.duman((rnd()<.5?-1:1)*O.en*.8, S.yuk(-yol+O.L*.5)+.25, -yol+O.L*.5*Math.sign(hiz), 1, .9, 0, 0, .2, 1, .3);
   /* namlu: kısa dokunuş ince ayar, basılı tutunca hızlanır */
   var ny = (tus.yuk?1:0)-(tus.asa?1:0), nx = (tus.sag?1:0)-(tus.sol?1:0); if (ny !== oy.ny){ oy.ny = ny; kalkT = 0; } if (nx !== oy.nx){ oy.nx = nx; yonT = 0; } if (ny){ kalkT = Math.min(1, kalkT+dt*1.8); kalk = Math.max(-.2, Math.min(1.46, kalk+ny*dt*(.17+kalkT*.95))); } else kalkT = 0; if (nx){ yonT = Math.min(1, yonT+dt*1.8); yon = Math.max(-1.15, Math.min(1.15, yon+nx*dt*(.17+yonT*1.05))); } else yonT = 0;
@@ -207,7 +207,7 @@ function adim(dt){ z += dt; geri *= Math.exp(-dt*9); dolu = Math.max(0, dolu-dt)
   else if (oy.hal === 'bitti'){ if ((oy.bek -= dt) <= 0){ if (oy.di+1 < oy.D.length) surBasla(); else { bolumSonu(); return; } } }
   oy.bar += ((oy.hal === 'bitti' ? 1 : 0)-oy.bar)*(1-Math.exp(-dt*4)); S.bariyerAc(oy.bar);
   if (oy.dev && !oy.dev.dus){ var d = oy.dev; if (d.don) d.aci += dt*.32; else if (d.tip === 'gemi') d.aci = Math.sin(z*.9)*.045; else if (d.asili) d.aci = Math.sin(z*.8)*.06; }
-  oy.T.forEach(function(t){ hedefYeri(t, dt); }); var gd = oy.hal === 'bitti' ? Math.min(1, Math.max(0, oy.bek)) : 1; oy.gd = oy.hal === 'vur' ? Math.min(1, (oy.gd||0)+dt*1.6) : oy.hal === 'git' ? 0 : gd;
+  oy.T.forEach(function(t){ hedefYeri(t, dt); }); var gd = oy.hal === 'bitti' ? Math.min(1, Math.max(0, oy.bek/1.5)) : 1; oy.gd = oy.hal === 'vur' ? Math.min(1, (oy.gd||0)+dt*1.1) : oy.hal === 'git' ? 0 : gd;
   oy.duvar.forEach(function(d){ if (d.plaka){ d.y = d.by+Math.sin(z*d.hiz+d.faz)*d.g; d.y0 = d.y-d.h/2; d.y1 = d.y+d.h/2; d.m.userData.p.position.y = Math.max(d.h/2, d.y); d.m.position.y = -(1-oy.gd)*11; } }); if (oy.donen){ oy.donen.g.userData.d.rotation.z = z*oy.donen.h; oy.donen.g.position.y = -(1-oy.gd)*11; }
   T.kule.rotation.y = -yon; T.namlu.rotation.z = kalk; T.kok.position.set(0, tyk, -yol); T.kok.rotation.x = egim; T.guncelle(yol, geri, z); S.durus(S.kamera, -yol, 0);
   if ((tus.ates || tekAt) && dolu <= 0){ atesEt(); tekAt = false; }
