@@ -1,5 +1,5 @@
 'use strict';
-/* t-132519/kamyon/index.html'deki mantığın PR 61 günündeki kopyası (2B oyun sonradan değişti). 3B sürüş ve bölümler mantik3.js'te; buradan araç listesi, zemin ve kayıt işleri kullanılır. */
+/* t-132519/kamyon/index.html'deki mantığın PR 61 günündeki kopyası (araç listesi 25.12'de 2B ile eşitlendi: 21 araç). 3B sürüş ve bölümler mantik3.js'te; buradan araç listesi, zemin ve kayıt işleri kullanılır. */
 /* ====== SAF MANTIK (tarayıcısız da çalışır; testler bunu kullanır) ====== */
 var CK = (function(){
   function rng(seed){ var a = seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -14,19 +14,20 @@ var CK = (function(){
     {id:'buz',     ad:'Buz Ayısı',   fiyat:550,  tur:'kamyon', renk:'#bcdcf2', renk2:'#5f9fcf', jant:'#ffffff', desen:'ayi',   hiz:600, ivme:720, donus:7.8, teker:35},
     {id:'tank2',   ad:'Çöl Tankı',   fiyat:650, tur:'tank',   renk:'#c9a46a', renk2:'#e7cfa0', jant:'#8a6d3e', desen:'tank',  hiz:540, ivme:760, donus:6.4, teker:29},
     /* Dedektif Madeni taş dükkânından açılanlar (altınla alınmaz) */
-    {id:'dozer',   ad:'Buldozer Kamyon', fiyat:0, maden:'k_dozer',    tur:'kamyon', renk:'#f4c430', renk2:'#3b3b3b', jant:'#3b3b3b', desen:'uyari', hiz:560, ivme:700, donus:7.2, teker:34},
-    {id:'elmas',   ad:'Elmas Kamyon',    fiyat:0, maden:'k_elmas',    tur:'kamyon', renk:'#7e57c2', renk2:'#e1bee7', jant:'#ffffff', desen:'elmas', hiz:600, ivme:730, donus:7.8, teker:35},
-    {id:'lav',     ad:'Lav Kamyonu',     fiyat:0, maden:'k_lav',      tur:'kamyon', renk:'#2b2b2b', renk2:'#ff8f00', jant:'#ff8f00', desen:'lav',   hiz:620, ivme:750, donus:7.9, teker:35},
-    {id:'alevtank',ad:'Alevli Siyah Tank',fiyat:0,maden:'k_alevtank', tur:'tank',   renk:'#1d1d1f', renk2:'#3a3a3d', jant:'#ff7043', desen:'alev',  hiz:580, ivme:800, donus:6.8, teker:29},
-    {id:'ejder',   ad:'Ejderha Kamyon',  fiyat:0, maden:'k_ejder',    tur:'kamyon', renk:'#2e7d32', renk2:'#a5d6a7', jant:'#f7e27a', desen:'pul',   hiz:640, ivme:770, donus:8.0, teker:36},
-    {id:'dedektif',ad:'Dedektif Kamyonu', fiyat:0, maden:'k_dedektif', tur:'kamyon', renk:'#5d4037', renk2:'#ffe082', jant:'#ffe082', desen:'goz',   hiz:630, ivme:780, donus:8.0, teker:36},
+    {id:'dozer',   ad:'Buldozer Kamyon', fiyat:0, maden:'k_dozer', altinFiyat:300,    tur:'kamyon', renk:'#f4c430', renk2:'#3b3b3b', jant:'#3b3b3b', desen:'uyari', hiz:560, ivme:700, donus:7.2, teker:34},
+    {id:'elmas',   ad:'Elmas Kamyon',    fiyat:0, maden:'k_elmas', altinFiyat:420,    tur:'kamyon', renk:'#7e57c2', renk2:'#e1bee7', jant:'#ffffff', desen:'elmas', hiz:600, ivme:730, donus:7.8, teker:35},
+    {id:'lav',     ad:'Lav Kamyonu',     fiyat:0, maden:'k_lav', altinFiyat:520,      tur:'kamyon', renk:'#2b2b2b', renk2:'#ff8f00', jant:'#ff8f00', desen:'lav',   hiz:620, ivme:750, donus:7.9, teker:35},
+    {id:'alevtank',ad:'Alevli Siyah Tank',fiyat:0,maden:'k_alevtank', altinFiyat:900, tur:'tank',   renk:'#1d1d1f', renk2:'#3a3a3d', jant:'#ff7043', desen:'alev',  hiz:580, ivme:800, donus:6.8, teker:29},
+    {id:'ejder',   ad:'Ejderha Kamyon',  fiyat:0, maden:'k_ejder', altinFiyat:700,    tur:'kamyon', renk:'#2e7d32', renk2:'#a5d6a7', jant:'#f7e27a', desen:'pul',   hiz:640, ivme:770, donus:8.0, teker:36},
+    {id:'dedektif',ad:'Dedektif Kamyonu', fiyat:0, maden:'k_dedektif', altinFiyat:600, tur:'kamyon', renk:'#5d4037', renk2:'#ffe082', jant:'#ffe082', desen:'dedektif',   hiz:630, ivme:780, donus:8.0, teker:36},
     /* Arabalar (kamyon değil): oyundaki altınla alınır. Eski kamyonlar ve sıraları aynen kalır. */
     {id:'ari',     ad:'Sarı Arı',       fiyat:150, tur:'araba', renk:'#f2c230', renk2:'#3b3b3b', jant:'#ffffff', desen:'serit',  hiz:560, ivme:640, donus:6.8, teker:24},
     {id:'gece',    ad:'Gece Mavisi',    fiyat:250, tur:'araba', renk:'#2f5d9e', renk2:'#9cc3ee', jant:'#d7e3f0', desen:'yildiz', hiz:590, ivme:660, donus:7.0, teker:24},
     {id:'cekirge', ad:'Çekirge Arazi',  fiyat:350, tur:'araba', renk:'#6fb04a', renk2:'#d6edc3', jant:'#f7e27a', desen:'arazi',  hiz:580, ivme:700, donus:7.4, teker:28},
     {id:'yaris7',  ad:'Yarışçı 7',      fiyat:480, tur:'araba', renk:'#ef8a2b', renk2:'#ffffff', jant:'#3b3b3b', desen:'numara', hiz:640, ivme:720, donus:7.2, teker:24},
     {id:'seker',   ad:'Pembe Şeker',    fiyat:600, tur:'araba', renk:'#ef8fb8', renk2:'#ffffff', jant:'#ffffff', desen:'nokta',  hiz:620, ivme:700, donus:7.6, teker:25},
-    {id:'gumus',   ad:'Gümüş Ok',       fiyat:800, tur:'araba', renk:'#b9c3cc', renk2:'#5c6b78', jant:'#5c6b78', desen:'ok',     hiz:670, ivme:760, donus:7.8, teker:25}
+    {id:'gumus',   ad:'Gümüş Ok',       fiyat:800, tur:'araba', renk:'#b9c3cc', renk2:'#5c6b78', jant:'#5c6b78', desen:'ok',     hiz:670, ivme:760, donus:7.8, teker:25},
+    {id:'mamut',   ad:'Mamut Süper Tank', fiyat:950, tur:'tank', ezmeEk:2, renk:'#3f5a73', renk2:'#9fb8cc', jant:'#f2c94c', desen:'super', hiz:620, ivme:860, donus:7.0, teker:34}
   ];
   var TEMALAR = [
     {ad:'Çayır',  gok1:'#bfe2f6', gok2:'#e8f5fb', tepe:'#a9d3a0', zemin:'#8cbf6e', zemin2:'#7aa95f', toz:'#cdbb93'},
