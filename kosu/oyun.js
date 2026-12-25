@@ -108,7 +108,7 @@ function adim(dt){
  else if(g.hal==='itildi'){g.ht+=dt;g.x=g.ix-yum(g.ht/.4)*105;if(g.ht>1.15){g.hal='kos';}}
  else if(g.hal==='omza'){g.ht+=dt/.6;if(g.ht>=1){g.hal='omuz';g.x=g.Ba.x;soz('cocuk','Yaşasın!',1.6);ipucu('Balonları topla. Zıplayınca daha yükseğe uzanır',4);}}
  else if(g.hal==='omuz'){ilerle(g.Ba,Math.max(0,v)*335,dt,52);g.x=g.Ba.x;g.vx=g.Ba.v;
-  B.balon.forEach(function(b,i){if(!g.balA[i]&&Math.abs(b-g.x-14)<46&&(i%3!==2||g.Ba.h>28)){g.balA[i]=1;g.ucus.push({t:0,b:1,x:b,y:balY(i)});ses('bal');}});
+  B.balon.forEach(function(b,i){if(!g.balA[i]&&Math.abs(b-g.x-14)<46&&(i%3!==2||g.Ba.h>28)){g.balA[i]=1;g.ucus.push({t:0,b:1,x:b,y:balY(i)});ses('bal');}else if(!g.balA[i]&&i%3===2&&!g.yip&&g.x-b>60&&g.x-b<120){g.yip=1;ipucu('O balon yüksekteydi! ZIPLA, uzanırsın.',3.4);}});
   if(g.x>=B.omuz.b){g.hal='iner';g.ht=0;g.omuzBit=1;}}
  else if(g.hal==='iner'){g.ht+=dt/.6;if(g.ht>=1){g.hal='kos';g.x=g.Ba.x+70;g.vx=0;g.h=0;soz('baba','Hadi, koşmaya devam!',2);}}
  /* öndeki düşürür */
