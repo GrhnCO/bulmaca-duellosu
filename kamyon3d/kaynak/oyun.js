@@ -25,6 +25,8 @@ import { sahneKur } from './sahne.js';
   var hediye = CK.eskiyeHediye((oku(ANAHTAR) || oku(YEDEK)) ? kayit : (kayit.parca = {}, kayit));
   function kaydet(){ try { var j = JSON.stringify(kayit); localStorage.setItem(ANAHTAR, j); localStorage.setItem(YEDEK, j); } catch(e){} }
   kaydet();
+  /* 25.12: bölüm sayısı 10'dan 20'ye çıktı; eskiden 10'a ulaşmış oyuncuya 11 de açılır */
+  if (!(kayit.surum >= 2)){ if (kayit.enBolum >= 10) kayit.enBolum = Math.max(11, kayit.enBolum); kayit.surum = 2; kaydet(); }
   var AYAR_A = 'dt3d_ayar';
   var ayar = Object.assign({ses:1, muzik:true, anlat:true, sakin:true}, oku(AYAR_A)||{});
   var hareketAz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -157,8 +159,8 @@ import { sahneKur } from './sahne.js';
   function kamyonBul(id){ return CK.KAMYONLAR.filter(function(k){ return k.id===id; })[0] || CK.KAMYONLAR[0]; }
 
   /* Parça ekranı ve ATEŞ düğmesi buradan eklenir; sayfa dosyası değişmez */
-  document.head.insertAdjacentHTML('beforeend', '<style>#ates{right:calc(var(--p)*0.85 + 12px);background:#b0704a}#parca{justify-content:flex-start}#parcaResim{position:static;width:min(380px,80vw);height:auto;border-radius:18px}#parcaListe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(820px,94vw)}#parcaListe .kart{width:auto}#parcaListe .im{font-size:34px;line-height:1.2}#parcaListe .ad{font-size:17px}@media(max-width:640px){#parcaListe{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-height:480px){#parcaResim{width:190px}}.kart .guc{font-size:15px;font-weight:800;color:#3a7a44}.kart button.kucuk{font-size:16px;padding:8px 12px}</style>');
-  document.body.insertAdjacentHTML('beforeend', '<div class="ped ust" id="ates">🎯<br>ATEŞ</div><div class="ekran" id="parca"><h2 id="parcaBaslik"></h2><canvas id="parcaResim" width="380" height="220"></canvas><p class="para" id="parcaPara"></p><p id="parcaDurum"></p><div id="parcaListe"></div><div class="satir"><button class="yesil" id="parcaSur">Bunu sür</button><button class="gri" id="parcaKapat">⬅ Garaj</button></div></div>');
+  document.head.insertAdjacentHTML('beforeend', '<style>#bossCan{position:fixed;top:max(66px,calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);width:min(340px,52vw);z-index:9;opacity:0;transition:opacity .6s ease;pointer-events:none;background:rgba(255,255,255,.85);border-radius:14px;padding:6px 12px 9px;font-size:17px;font-weight:800;color:#2d4a6b;text-align:center;box-sizing:border-box}#bossCan>div{height:12px;border-radius:6px;background:#d9d2c2;overflow:hidden;margin-top:3px}#bossDolu{height:100%;width:100%;background:#c98a4b;transition:width .6s ease}#mesaj{top:max(136px,17%)}@media(max-height:480px){#mesaj{top:112px}}#ates{right:calc(var(--p)*0.85 + 12px);background:#b0704a}#parca{justify-content:flex-start}#parcaResim{position:static;width:min(380px,80vw);height:auto;border-radius:18px}#parcaListe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(820px,94vw)}#parcaListe .kart{width:auto}#parcaListe .im{font-size:34px;line-height:1.2}#parcaListe .ad{font-size:17px}@media(max-width:640px){#parcaListe{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-height:480px){#parcaResim{width:190px}}.kart .guc{font-size:15px;font-weight:800;color:#3a7a44}.kart button.kucuk{font-size:16px;padding:8px 12px}</style>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="bossCan"><span id="bossAd"></span><div><div id="bossDolu"></div></div></div><div class="ped ust" id="ates">🎯<br>ATEŞ</div><div class="ekran" id="parca"><h2 id="parcaBaslik"></h2><canvas id="parcaResim" width="380" height="220"></canvas><p class="para" id="parcaPara"></p><p id="parcaDurum"></p><div id="parcaListe"></div><div class="satir"><button class="yesil" id="parcaSur">Bunu sür</button><button class="gri" id="parcaKapat">⬅ Garaj</button></div></div>');
   var parcaArac = null;
   function parcaAc(id){ parcaArac = kamyonBul(id); ekranAc('parca'); }
   function parcaYenile(){
@@ -184,7 +186,7 @@ import { sahneKur } from './sahne.js';
     $('hud').style.display = (oyunda || ad==='durdu') ? 'flex' : 'none';
     ['gaz','fren','gosteri','nitro','firil'].forEach(function(e){ $(e).style.display = oyunda ? 'flex' : 'none'; });
     $('ates').style.display = oyunda && kam && kam.tur === 'tank' ? 'flex' : 'none';
-    $('korna').style.display = oyunda ? 'block' : 'none';
+    $('korna').style.display = oyunda ? 'block' : 'none'; if (!oyunda) $('bossCan').style.opacity = 0; else bossCiz();
     ekranAdi = ad;
     if (ad === 'menu') menuYenile();
     if (ad === 'garaj'){ garajYenile(); }
@@ -194,11 +196,12 @@ import { sahneKur } from './sahne.js';
   }
   function menuYenile(){ $('menuPara').textContent = '🪙 ' + kayit.para; $('oyna').textContent = 'Bölüm ' + secBolum + ' ▶'; }
   function bolumAd(no){ return CK.TEMALAR[(no-1)%CK.TEMALAR.length].ad + (no > CK.TEMALAR.length ? ' 2' : ''); }
+  function gorevSay(t){ return t === 'superz' ? sayac.superz : sayac[t]; }
   function bolumYenile(){
     var l = $('bolumListe'); l.innerHTML = '';
     for (var i=1;i<=SON;i++) (function(no){
       var acik = no <= kayit.enBolum, b = document.createElement('button'); b.className = 'bolumK' + (acik ? (no === secBolum ? ' yesil' : '') : ' gri'); b.disabled = !acik;
-      b.innerHTML = '<b>' + no + '</b><span>' + bolumAd(no) + '</span><i>' + (!acik ? '🔒' : kayit.tam[no] ? '⭐ hepsi' : '✨') + '</i>';
+      b.innerHTML = '<b>' + no + '</b><span>' + bolumAd(no) + '</span><i>' + (CK.BOSSLAR[no] ? (kayit.kupa[no] ? '🏆' : '🤖 Dev') + ' ' : '') + (!acik ? '🔒' : (kayit.tam[no] ? '⭐' : '✨') + (kayit.gorev[no] ? '🎯' : '')) + '</i>';
       b.onclick = function(){ secBolum = no; bolumBaslat(no); }; l.appendChild(b);
     })(i);
   }
@@ -207,28 +210,45 @@ import { sahneKur } from './sahne.js';
     sesBaslat(); secBolum = no;
     bolum = CK.bolumUret(no); kam = CK.donat(kamyonBul(kayit.secili), kayit); s = CK.kamyonYeni(kam);
     s.y = CK.zemin(bolum, s.x) + kam.teker;
-    sayac = {atla:0, surat:0, vurus:0, hedef:0, carp:0, ezme:0, takla:0, zipla:0, altin:0, temiz:0, firil:0, tam:0}; yatan = 0; bitti = 0;
+    sayac = {engel:0, boss:0, superz:0, gorev:0, atla:0, surat:0, vurus:0, hedef:0, carp:0, ezme:0, takla:0, zipla:0, altin:0, temiz:0, firil:0, tam:0}; yatan = 0; bitti = 0;
     S3.bolumKur(bolum, kam, s);
     $('hudBolum').textContent = (W < 520 ? 'B' : 'Bölüm ') + no + (W < 520 ? '' : ' · ' + bolumAd(no));
-    hudPara(); nitroYuz = -1;
+    hudPara(); nitroYuz = -1; bossCiz();
     ekranAc('oyun');
     muzikBaslat(bolum.muzik); motorBaslat();
     setTimeout(function(){ anlat('basla', true); }, 400);
+    /* bölümün görevi ve ilk kez gelen yenilik */
+    var gz = CK.gorev(no); setTimeout(function(){ if (ekranAdi === 'oyun' && bolum && bolum.no === no) mesajGoster('🎯 Görev: ' + gz.yazi); }, 5200);
+    if (CK.YENI[no]) setTimeout(function(){ if (ekranAdi === 'oyun' && bolum && bolum.no === no) mesajGoster(CK.YENI[no]); }, 7600);
     /* ilk üç sürüşte kısa ipucu */
     var tur = kam.tur === 'tank' ? 'tank' : CK.ezebilir(kam) ? '' : 'araba', say = ayar.ipucu = ayar.ipucu || {};
     if (tur && (say[tur]||0) < 3){ say[tur] = (say[tur]||0) + 1; ayarKaydet(); setTimeout(function(){ if (ekranAdi === 'oyun') mesajGoster(tur === 'tank' ? '🎯 ATEŞ düğmesiyle hedefleri vur!' : '🦘 Köprüde ZIPLA, arabaların üstünden uç!'); }, 3000); }
   }
   function ezmeOdul(){ var o = CK.ODUL; return (kam.tur==='tank'?o.ezmeTank:o.ezme) + (kam.ezmeEk||0); }
-  function kazanc(){ var o = CK.ODUL; return sayac.atla*o.atla + sayac.surat*o.surat + sayac.vurus*ezmeOdul() + sayac.hedef*o.hedef + sayac.carp*o.carp + sayac.ezme*ezmeOdul() + sayac.takla*o.takla + sayac.zipla*o.zipla + sayac.altin*o.altin + sayac.firil*o.firil + sayac.tam*o.tam; }
+  function kazanc(){ var o = CK.ODUL; return sayac.engel*o.engel + sayac.boss*o.boss + sayac.gorev*o.gorev + sayac.atla*o.atla + sayac.surat*o.surat + sayac.vurus*ezmeOdul() + sayac.hedef*o.hedef + sayac.carp*o.carp + sayac.ezme*ezmeOdul() + sayac.takla*o.takla + sayac.zipla*o.zipla + sayac.altin*o.altin + sayac.firil*o.firil + sayac.tam*o.tam; }
   var yatan = 0;
   function kasayaKoy(){ if (!sayac) return; var yeni = kazanc() - yatan; if (yeni > 0){ kayit.para += yeni; kayit.kazanilan += yeni; yatan += yeni; kaydet(); } }
   function hudPara(){ kasayaKoy(); $('hudPara').textContent = '🪙 ' + kayit.para; if (sayac) $('hudAltin').textContent = '✨ ' + sayac.altin + '/' + bolum.altinlar.length; }
   var nitroYuz = -1;
   function nitroCiz(){ var y = Math.round(s.nitro*50)*2; if (y !== nitroYuz){ nitroYuz = y; $('nitroDolu').style.height = y + '%'; } }
 
+  function bossCiz(){ var B = bolum && bolum.boss, k = $('bossCan'), g = B && B.acik && B.can > 0; k.style.opacity = g ? 1 : 0; if (g){ $('bossAd').textContent = '🤖 ' + B.ad; $('bossDolu').style.width = Math.round(B.can/B.tamCan*100) + '%'; } }
   function olay(tur, v){
     if (!sayac) return;
-    if (tur === 'zipla'){ efekt.inis(); if (v.superz){ efekt.nitro(); mesajGoster('Süper zıplama!'); } return; }
+    if (/^(boss|dugme|tampon|lastikGel|boing|yay)/.test(tur)){
+      var B = bolum.boss;
+      if (tur === 'bossGeldi'){ sonKonusma = performance.now(); mesajGoster('🤖 ' + B.ad + ' yolu kesti! ' + (kam.tur === 'tank' ? 'ATEŞ et!' : CK.ezebilir(kam) ? 'Hızlan, çarp!' : 'Sarı düğmelere bas!')); efekt.nitro(); }
+      else if (tur === 'bossIpucu'){ sonKonusma = performance.now(); mesajGoster(kam.tur === 'tank' ? '🎯 ATEŞ düğmesine bas!' : v.geri ? '⬅️ GERİ git, oklu düğmeye bas!' : '➡️ GAZA bas, oklu düğmeye git!'); }
+      else if (tur === 'dugme'){ efekt.firil(); mesajGoster('Top fırladı! 🟡'); }
+      else if (tur === 'tampon'){ efekt.inis(); if (!CK.ezebilir(kam)) mesajGoster('Sek! Sarı düğmeye bas!'); }
+      else if (tur === 'boing'){ efekt.inis(); if (performance.now() - sonKonusma > 2500) mesajGoster('Boing! Sorun yok, devam!'); }
+      else if (tur === 'yay') efekt.firil();
+      else if (tur === 'bossVur'){ efekt.ezme(); toz(B.x, CK.zemin(bolum, B.x)+90, 6); }
+      else if (tur === 'bossBitti'){ sayac.boss = 1; kayit.kupa[bolum.no] = 1; efekt.takla(); efekt.alkis(); toz(B.x, CK.zemin(bolum, B.x)+40, 12); sonKonusma = performance.now(); mesajGoster('🏆 ' + B.ad + ' dağıldı! +' + CK.ODUL.boss); hudPara(); }
+      bossCiz(); return;
+    }
+    if (tur === 'engel'){ sayac.engel++; efekt.altin(); if (performance.now() - sonKonusma > 2500) mesajGoster('Değmeden geçtin! +' + CK.ODUL.engel); hudPara(); gorevBak(); return; }
+    if (tur === 'zipla'){ efekt.inis(); if (v.superz){ sayac.superz++; efekt.nitro(); mesajGoster('Süper zıplama!'); gorevBak(); } return; }
     if (tur === 'nitro'){ efekt.nitro(); return; }
     if (tur === 'ates'){ efekt.top(); toz(v.x, v.y - 10, 2); return; }
     if (tur === 'bos'){ toz(v.x, CK.zemin(bolum, v.x), 3); return; }
@@ -249,8 +269,9 @@ import { sahneKur } from './sahne.js';
       if (tur === 'devrildi' && v.takla === 0) anlat('devrildi');
       if (tur === 'inis' && v.temiz && v.hava > 0.55) sayac.temiz++;
     }
-    hudPara();
+    hudPara(); gorevBak();
   }
+  function gorevBak(){ var g = CK.gorev(bolum.no); if (sayac.gorev || gorevSay(g.tur) < g.n) return; sayac.gorev = 1; kayit.gorev[bolum.no] = 1; efekt.takla(); mesajGoster('🎯 Görev tamam! +' + CK.ODUL.gorev); hudPara(); }
   function toz(x, y, n){ S3.toz(x, y, n, sakinMi()); }
 
   function bolumBitir(){
@@ -265,6 +286,7 @@ import { sahneKur } from './sahne.js';
       '<tr><td>🌀 Fırıl × ' + sayac.firil + '</td><td>🪙 ' + sayac.firil*o.firil + '</td></tr>' +
       '<tr><td>🦘 Zıplama × ' + sayac.zipla + '</td><td>🪙 ' + sayac.zipla*o.zipla + '</td></tr>' +
       '<tr><td>✨ Altın ' + sayac.altin + '/' + bolum.altinlar.length + '</td><td>🪙 ' + sayac.altin*o.altin + '</td></tr>' +
+      satir('🚧 Geçilen engel', sayac.engel, o.engel) + satir('🏆 Yenilen dev', sayac.boss, o.boss) + satir('🎯 Görev', sayac.gorev, o.gorev) +
       (sayac.tam ? '<tr><td>⭐ Bütün altınlar</td><td>🪙 ' + o.tam + '</td></tr>' : '') +
       '<tr><td>🏁 Bitiş ödülü</td><td>🪙 ' + o.bitis + '</td></tr>';
     $('sonucToplam').textContent = '+' + k + ' altın · Toplam 🪙 ' + kayit.para;
