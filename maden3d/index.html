@@ -52,12 +52,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFD9E8;font-family:sy
 .ust2{display:flex;gap:6px;flex-wrap:wrap;max-width:46vw}
 #hata{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#FFF8EC;color:#4E342E;font-size:20px;text-align:center;padding:20px;z-index:30}
 #yukl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#E9DCC8;color:#4E342E;font-size:22px;font-weight:800;z-index:25}
+#ev{display:none!important}
+
+/* 24.12: iPad Safari'de kutulara yazılabilsin (sayfadaki user-select:none kutulara geçmesin) */
+input,textarea,select{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto!important}
+/* telefonda ⏸ düğmesine yer */
+@media(max-width:700px){.ust2 .kutu{font-size:13px!important;padding:4px 7px}#asama,#yakit{left:calc(50% + 44px)}#asama .cubuk{width:180px}#yakit .cubuk{width:120px}}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div class="hud">
- <div class="ust2"><button class="kutu dugme" id="ev" title="Madene dön">🏠</button><button class="kutu dugme" id="mod" style="font-size:17px"></button><button class="kutu dugme" id="bak" style="font-size:17px">🔧</button><div class="kutu" id="sev" style="font-size:15px"></div></div>
+ <div class="ust2"><button class="kutu dugme" id="ev" title="Madene dön" style="background:#C2410C;font-size:18px">⬅ Çık</button><button class="kutu dugme" id="mod" style="font-size:17px"></button><button class="kutu dugme" id="bak" style="font-size:17px">🔧</button><div class="kutu" id="sev" style="font-size:15px"></div></div>
  <div class="sayac">
   <div class="kutu">🪙 <span id="al">0</span></div><div class="kutu">💎 <span id="ts">0</span></div>
   <div class="kutu">🌟 <span id="yz">0</span></div><div class="kutu">🪣 <span id="kp">0/8</span></div>
@@ -75,6 +81,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BFD9E8;font-family:sy
 <div id="yukl">⛏️ Maden hazırlanıyor…</div>
 <script src="../ortak/yildiz.js"></script>
 <script src="oyun.js"></script>
+<script src="../ortak/cikis.js?v=5"></script>
+<script>
+/* Mola menüsü ortak dosyada. Pencere ya da su molası açıkken düğme görünmez. */
+(function(){
+var O=window.__oyun&&__oyun.O,$=function(id){return document.getElementById(id);};if(!O)return;
+window.MOLA={oyunda:function(){return $('pn').style.display!=='flex'&&!$('dymola');},not:'Taşların ve yükün kayıtlı.',
+ dur:function(){window.dispatchEvent(new Event('pagehide'));/* kaydeder */O.dur=true;},devam:function(){O.dur=false;},
+ ana:function(){$('ev').onclick();}};
+CIKIS.goster(0);
+})();
+</script>
 <script>document.getElementById('yukl').remove();</script>
 </body>
 </html>
