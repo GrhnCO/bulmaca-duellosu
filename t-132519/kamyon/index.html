@@ -34,7 +34,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Dev Teker Şov</title>
+<title>Canavar Kamyon</title>
 <meta name="claude:search" content="Yandan görünümlü bir canavar kamyon oyunu. Oyuncu kamyonu gaz ve fren düğmeleriyle sürer, hurda arabaları ezer, rampalardan zıplayıp takla atar. Kazandığı altınlarla garajdan yeni kamyonlar ve tanklar açar. Yumuşak renkli, dokunmatik ekrana uygun bir çocuk oyunu.">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#cfe8f5;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -108,7 +108,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 
 <div class="ekran acik" id="menu">
   <button class="gri" id="menuSes">🔈 Ses</button>
-  <h1>🛻 Dev Teker Şov</h1>
+  <h1>🛻 Canavar Kamyon</h1>
   <p>Kamyonunu sür, hurda arabaları ez, takla at!</p>
   <p class="para" id="menuPara">🪙 0</p>
   <div class="satir">
@@ -153,10 +153,9 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   <p class="para" id="sonucToplam"></p>
   <p id="sonucIpucu"></p>
   <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🏁 Menü</button></div>
-  <button id="sonucCik" style="background:#1E5AA8;box-shadow:0 4px 0 #163F75">🎮 Oyunlara dön</button>
 </div>
 
-<script src="../ortak/cikis.js?v=3"></script>
+<script src="../ortak/cikis.js?v=5"></script>
 <script>
 'use strict';
 /* ====== SAF MANTIK (tarayıcısız da çalışır; testler bunu kullanır) ====== */
@@ -557,7 +556,7 @@ if (typeof document !== 'undefined') {
     ['gaz','fren','gosteri'].forEach(function(e){ $(e).style.display = oyunda ? 'flex' : 'none'; });
     $('korna').style.display = oyunda ? 'block' : 'none';
     ekranAdi = ad;
-    CIKIS.goster(ad === 'menu' || ad === 'garaj' || ad === 'ayarlar'); /* sürüşte görünmez; molada ve sonuçta kendi düğmesi var */ document.body.classList.toggle('oyunda', oyunda);
+    document.body.classList.toggle('oyunda', oyunda);
     if (ad === 'menu') menuYenile();
     if (ad === 'garaj'){ madenEkle(); kaydet(); garajYenile(); }
     if (ad === 'ayarlar') ayarYenile();
@@ -898,12 +897,12 @@ if (typeof document !== 'undefined') {
   $('garajKapat').onclick = function(){ ekranAc('menu'); };
   $('ayarAc').onclick = function(){ sesBaslat(); ekranAc('ayarlar'); };
   $('ayarKapat').onclick = function(){ ekranAc('menu'); };
-  $('sonucCik').onclick = function(){ CIKIS.cik(); };
   /* Mola menüsü ortak dosyada (../ortak/cikis.js); burada yalnız durdurma ve sürdürme var. */
   window.MOLA = {oyunda:function(){ return ekranAdi==='oyun'; }, not:'Altınların kasada, kaybolmaz.',
     dur:function(){ girdi.gaz = girdi.fren = girdi.gosteri = false; kasayaKoy(); ekranAc('durdu'); muzikDurdur(); motorDurdur(); },
     devam:surdur,
-    ek:[{ad:'↺ Baştan başla', yap:function(){ bolumBaslat(bolum.no); }}, {ad:'🏁 Oyunun menüsü', yap:function(){ bolum = null; sayac = null; ekranAc('menu'); }}]};
+    ek:[{ad:'↺ Baştan başla', yap:function(){ bolumBaslat(bolum.no); }}],
+    ana:function(){ bolum = null; sayac = null; ekranAc('menu'); }};
   function surdur(){ ekranAc('oyun'); muzik.aktif = true; muzik.zaman = AC ? AC.currentTime+0.1 : 0; motorBaslat(); }
   $('sonraki').onclick = function(){ bolumBaslat(Math.min(secBolum, kayit.enBolum)); };
   $('sonucGaraj').onclick = function(){ bolum = null; ekranAc('garaj'); };

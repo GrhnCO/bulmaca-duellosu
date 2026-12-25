@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Dev Teker Şov</title>
+<title>Canavar Kamyon</title>
 <meta name="claude:search" content="Yandan görünümlü bir canavar kamyon oyunu. Oyuncu kamyonu gaz ve fren düğmeleriyle sürer, hurda arabaları ezer, rampalardan zıplayıp takla atar. Kazandığı altınlarla garajdan yeni kamyonlar ve tanklar açar. Yumuşak renkli, dokunmatik ekrana uygun bir çocuk oyunu.">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#cfe8f5;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -66,7 +66,7 @@
 
 <div id="hud">
   <div class="satir"><div class="kutu" id="hudPara">🪙 0</div><div class="kutu" id="hudBolum" style="margin-left:8px">Bölüm 1</div></div>
-  <div class="satir"><button id="hudSes" class="gri">🔈</button><button id="hudDur" class="gri">⏸</button></div>
+  <div class="satir"><button id="hudSes" class="gri">🔈</button></div>
 </div>
 <div id="mesaj"></div>
 <div class="ped" id="fren">◀<br>FREN</div>
@@ -76,7 +76,7 @@
 
 <div class="ekran acik" id="menu">
   <button class="gri" id="menuSes">🔈 Ses</button>
-  <h1>🛻 Dev Teker Şov</h1>
+  <h1>🛻 Canavar Kamyon</h1>
   <p>Kamyonunu sür, hurda arabaları ez, takla at!</p>
   <p class="para" id="menuPara">🪙 0</p>
   <div class="satir">
@@ -113,10 +113,7 @@
   <button class="gri" id="ayarKapat">⬅ Geri</button>
 </div>
 
-<div class="ekran" id="durdu">
-  <h2>⏸ Mola</h2>
-  <div class="satir"><button class="yesil" id="devam">▶ Devam</button><button class="turuncu" id="bastan">↺ Baştan</button><button class="gri" id="anaMenu">🏁 Menü</button></div>
-</div>
+<div class="ekran" id="durdu"></div>
 
 <div class="ekran" id="sonuc">
   <h2 id="sonucBaslik">Bölüm bitti! 🎉</h2>
@@ -126,6 +123,7 @@
   <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🏁 Menü</button></div>
 </div>
 
+<script src="../ortak/cikis.js?v=5"></script>
 <script>
 'use strict';
 /* ====== SAF MANTIK (tarayıcısız da çalışır; testler bunu kullanır) ====== */
@@ -839,10 +837,13 @@ if (typeof document !== 'undefined') {
   $('garajKapat').onclick = function(){ ekranAc('menu'); };
   $('ayarAc').onclick = function(){ sesBaslat(); ekranAc('ayarlar'); };
   $('ayarKapat').onclick = function(){ ekranAc('menu'); };
-  $('hudDur').onclick = function(){ if (ekranAdi==='oyun'){ girdi.gaz = girdi.fren = girdi.gosteri = false; ekranAc('durdu'); muzikDurdur(); motorDurdur(); } };
-  $('devam').onclick = function(){ ekranAc('oyun'); muzik.aktif = true; muzik.zaman = AC ? AC.currentTime+0.1 : 0; motorBaslat(); };
-  $('bastan').onclick = function(){ bolumBaslat(bolum.no); };
-  $('anaMenu').onclick = function(){ bolum = null; sayac = null; muzikDurdur(); motorDurdur(); ekranAc('menu'); };
+  /* Mola menüsü ortak dosyada (../ortak/cikis.js); burada yalnız durdurma ve sürdürme var. */
+  window.MOLA = {oyunda:function(){ return ekranAdi==='oyun'; }, not:'Altınların kasada, kaybolmaz.',
+    dur:function(){ girdi.gaz = girdi.fren = girdi.gosteri = false; kasayaKoy(); ekranAc('durdu'); muzikDurdur(); motorDurdur(); },
+    devam:surdur,
+    ek:[{ad:'↺ Baştan başla', yap:function(){ bolumBaslat(bolum.no); }}],
+    ana:function(){ bolum = null; sayac = null; ekranAc('menu'); }};
+  function surdur(){ ekranAc('oyun'); muzik.aktif = true; muzik.zaman = AC ? AC.currentTime+0.1 : 0; motorBaslat(); }
   $('sonraki').onclick = function(){ bolumBaslat(Math.min(secBolum, kayit.enBolum)); };
   $('sonucGaraj').onclick = function(){ bolum = null; ekranAc('garaj'); };
   $('sonucMenu').onclick = function(){ bolum = null; ekranAc('menu'); };
@@ -858,7 +859,6 @@ if (typeof document !== 'undefined') {
   var TUS = {ArrowRight:'gaz', KeyD:'gaz', ArrowLeft:'fren', KeyA:'fren', ArrowUp:'gosteri', KeyW:'gosteri'};
   window.addEventListener('keydown', function(e){ if (TUS[e.code]){ girdi[TUS[e.code]] = true; sesBaslat(); e.preventDefault(); } if (e.code==='Space' && ekranAdi==='oyun') efekt.korna(); });
   window.addEventListener('keyup', function(e){ if (TUS[e.code]){ girdi[TUS[e.code]] = false; } });
-  document.addEventListener('visibilitychange', function(){ if (document.hidden && ekranAdi==='oyun') $('hudDur').onclick(); });
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
   ['touchstart','touchmove'].forEach(function(t){ document.addEventListener(t, function(e){
     if (e.target && e.target.closest && e.target.closest('.ekran') && !e.target.closest('.ped')) return; // menülerde kaydırma serbest

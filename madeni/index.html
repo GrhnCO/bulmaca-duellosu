@@ -8,7 +8,7 @@
 <style>
 html,body{margin:0;height:100%;background:#F6EFE3;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3E2723;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.oyun{overflow:hidden;touch-action:none}
-#app{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+#app{max-width:760px;margin:0 auto;padding:calc(max(8px,env(safe-area-inset-top)) + 60px) 14px 40px}
 h1{font-size:30px;margin:6px 0 2px;text-align:center}
 h2{font-size:24px;margin:8px 0;text-align:center}
 .alt{text-align:center;font-size:17px;color:#6D4C41;margin:0 0 10px}
@@ -41,15 +41,19 @@ button.mavi{background:#BBDEFB}
 #panel{position:fixed;inset:0;background:rgba(62,39,35,.35);display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
 #panel .kart{max-width:440px;width:100%;text-align:center}
 .yd{display:inline-block;background:#FFF1C9;border-radius:10px;padding:2px 8px}
+
+/* 24.12: iPad Safari'de kutulara yazılabilsin (sayfadaki user-select:none kutulara geçmesin) */
+input,textarea,select{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto!important}
 </style>
 <script src="../ortak/yildiz.js"></script>
 </head>
 <body>
 <div id="app"></div>
 <canvas id="cv"></canvas>
-<div id="hud"><button id="hEv">🏠</button><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
+<div id="hud"><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
 <div id="bal"></div>
 <div id="panel"></div>
+<script src="../ortak/cikis.js?v=5"></script>
 <script>
 if(typeof document!=='undefined'){
 (function(){
@@ -136,7 +140,7 @@ function harita(){window.scrollTo(0,0);
  APP.querySelectorAll('[data-sec]').forEach(function(b){b.onclick=function(){lsYaz('bd_maden_alan',b.dataset.sec);harita();};});
  APP.querySelectorAll('[data-al]').forEach(function(b){b.onclick=function(){if(DY.alanAc(K,b.dataset.al)){lsYaz('bd_maden_alan',b.dataset.al);kaydet();SES.sat();harita();}};});
  $('geri').onclick=ana;}
-var OYUN_AD={araba:'🏁 Akıllı Araba Kupası',kamyon:'🛻 Dev Teker Şov',madeni:'⛏️ Dedektif Madeni'};
+var OYUN_AD={araba:'🏁 Akıllı Araba Kupası',kamyon:'🛻 Canavar Kamyon',madeni:'⛏️ Dedektif Madeni'};
 function dukkan(){window.scrollTo(0,0);
  var h='<h2>💎 Taş dükkânı</h2>'+sayacHTML()+'<p class="alt">Taşlarla öbür oyunlarda yeni araçlar aç. Her gün yeni bir şey gelir!</p><div class="liste">';
  DY.ESYA.forEach(function(e){var d=DY.esyaDurum(K,e);if(d==='gun'&&e.gun>DY.kacinciGun(K)+1&&!e.buyuk)return;
@@ -204,7 +208,7 @@ function gercek(){window.scrollTo(0,0);
  '<div class="kart" style="background:#FFFDE7;text-align:center"><div style="font-size:19px;font-weight:800">Bugün: '+bg+'/'+DY.GERCEK_GUN+' görev</div>'+(bg>=DY.GERCEK_GUN?'<div class="not" style="font-size:17px">Bugünlük bu kadar, harika iş! Yarın yeni görevler seni bekliyor. 🌙</div>':'')+'</div><div class="liste">';
  DY.GERCEK.forEach(function(g){var y=yap.indexOf(g.id)>=0;
   h+='<div class="oge '+(y?'var':'')+'"><div class="ik">'+g.ik+'</div><div class="ad">'+esc(g.ad)+'</div><div class="ac" style="font-size:16px;text-align:left">'+esc(g.acik)+'</div>'+(y?'<b>✔ Bugün yaptın</b>':'<button data-r="'+g.id+'" '+(bg>=DY.GERCEK_GUN?'disabled':'')+' style="background:#FFF59D;margin-top:8px">✋ Yaptım!</button>')+'</div>';});
- h+='</div><div class="kart"><div class="not">Özel ödüller: 🔷 Kristal Buldozer, ⚡ Turbo Bıçak (madende), 🔍 Dedektif Kamyonu (Dev Teker Şov), 🕶️ Gece Ajanı (Akıllı Araba Kupası). Her biri 1 anahtar.</div><div class="satir"><button id="dk" class="mor">💎 Taş dükkânına git</button></div></div>';
+ h+='</div><div class="kart"><div class="not">Özel ödüller: 🔷 Kristal Buldozer, ⚡ Turbo Bıçak (madende), 🔍 Dedektif Kamyonu (Canavar Kamyon), 🕶️ Gece Ajanı (Akıllı Araba Kupası). Her biri 1 anahtar.</div><div class="satir"><button id="dk" class="mor">💎 Taş dükkânına git</button></div></div>';
  APP.innerHTML=h+geriDugme();
  APP.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){var g=DY.GERCEK.filter(function(x){return x.id===b.dataset.r;})[0];
   pinSor(g.ad+' görevini yaptı mı?',function(){if(DY.gercekEkle(K,g.id)){kaydet();SES.fosil();panelAc('<div style="font-size:60px">🗝️</div><div style="font-size:24px;font-weight:800">Anahtar kazandın!</div><div class="not" style="font-size:18px;margin:8px 0">Gerçek bir dedektif gibi düşündün. Taş dükkânında özel bir ödül seç!</div><div class="satir"><button id="pD" class="mor">💎 Dükkâna git</button><button id="pTamam">Tamam</button></div>');$('pD').onclick=function(){panelKapat();dukkan();};$('pTamam').onclick=function(){panelKapat();gercek();};}else gercek();});};});
@@ -245,7 +249,7 @@ function sahneCiz(g,a,kat){var R=rnd(31+kat);
  if(kat>=20){g.font='30px sans-serif';g.textAlign='center';g.fillText('🏺',W-40,H-60);g.fillText('🗿',W/2+120,ust+50);}
 }
 function oyunAc(alanId){
- APP.style.display='none';cv.style.display='block';$('hud').style.display='flex';document.body.classList.add('oyun');
+ APP.style.display='none';cv.style.display='block';$('hud').style.display='flex';document.body.classList.add('oyun');CIKIS.goster(0);
  K=DY.oku();DY.gunHazir(K);var cevrilen=DY.yakitDoldur(K);kaydet();
  O={yukN:function(){return (K.yuk&&K.yuk.n)||0;},alan:alanBul(alanId),hedef:null,bas:false,son:performance.now(),yazi:[],kayit:0,bitti:false,dur:false,mesajT:0};boyut();alanKur();
  hudYaz();
@@ -253,12 +257,15 @@ function oyunAc(alanId){
  else if(cevrilen)balon('🌟 '+cevrilen+' yıldız yakıta dönüştü! ⛽ +'+cevrilen*DY.yakitOrani(K)+' sn');
  if(DY.molaGoster&&DY.molaGoster(function(){}))O.dur=true;
  O.raf=requestAnimationFrame(adim);}
-function oyunKapat(){if(!O)return;cancelAnimationFrame(O.raf);kaydet();O=null;cv.style.display='none';$('hud').style.display='none';$('bal').style.display='none';APP.style.display='block';document.body.classList.remove('oyun');panelKapat();}
+function oyunKapat(){if(!O)return;cancelAnimationFrame(O.raf);kaydet();O=null;cv.style.display='none';$('hud').style.display='none';$('bal').style.display='none';APP.style.display='block';document.body.classList.remove('oyun');CIKIS.goster(1);panelKapat();}
 var balT=0;function balon(t,sn){var b=$('bal');b.textContent=t;b.style.display='block';b.style.opacity='1';clearTimeout(balT);balT=setTimeout(function(){b.style.opacity='0';setTimeout(function(){b.style.display='none';},650);},(sn||3)*1000);}
 function kap(){return 8+4*DY.lv(K,'kepce')+DY.makine(K).kap;}
 function hudYaz(){var y=DY.yakit(K),mx=Math.max(60,DY.yakitOrani(K)*10);$('hYb').style.width=Math.min(100,y/mx*100)+'%';$('hYb').style.background=y<10?'#FFB74D':'#66BB6A';
  $('hY').textContent=Math.ceil(y)+' sn';$('hA').textContent='🪙 '+Math.floor(DY.altin(K));$('hT').textContent='💎 '+DY.tas(K);$('hK').textContent='🪣 '+O.yukN()+'/'+kap();var m=O.alan.mz;$('hM').textContent=DY.MALZEME[m].ik+' '+DY.malzeme(K,m);}
-$('hEv').onclick=function(){ana();};
+/* Mola menüsü ortak dosyada. Açıklama penceresi ya da su molası açıkken düğme görünmez. */
+window.MOLA={oyunda:function(){return !!O&&$('panel').style.display!=='flex'&&!document.getElementById('dymola');},not:'Altının, taşların ve yükün kayıtlı.',
+ dur:function(){kaydet();O.bas=false;O.hedef=null;O.dur=true;},devam:function(){if(O)O.dur=false;},
+ ana:function(){ana();}};
 function dokun(e){if(!O||O.dur)return;var r=cv.getBoundingClientRect();O.hedef={x:e.clientX-r.left,y:Math.max(ust+10,e.clientY-r.top)};SES.ac();}
 cv.addEventListener('pointerdown',function(e){O&&(O.bas=true);dokun(e);});
 cv.addEventListener('pointermove',function(e){if(O&&O.bas)dokun(e);});

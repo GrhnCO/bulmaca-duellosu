@@ -1,14 +1,15 @@
 /* Bütün ek oyunların ortak çıkış ve mola düğmesi.
-   1) "🎮 Oyunlara dön": oyunun menülerinde, sayfanın EN ALTINDA, ortada, büyük.
+   1) "🎮 Oyunlar" ve "🧩 Bulmaca": oyunun menülerinde, sayfanın EN ALTINDA, ortada, büyük, yan yana.
       (24.12: üstteki düğmeye basarken Safari'nin sekmelerine dokunuluyordu.)
       CIKIS_SOR ile oyun önce sorabilir (true dönerse hemen çıkılmaz), CIKIS_GIZLE ile düğmeyi saklar.
    2) "⏸ Dur": oyun sürerken solda, hep aynı yerde. Basınca oyun da ses de durur, menü açılır:
-      Oyuna devam et / Oyunlar sayfası / Bulmaca sayfası. (25.12)
+      Oyuna devam et / Bu oyunun ana sayfası / Oyunlar sayfası / Bulmaca sayfası. (25.12)
       Oyun yalnız şunu tanımlar (bu dosyadan önce ya da sonra, fark etmez):
       window.MOLA={
         oyunda:function(){},   // oyun sürüyor mu? true iken ⏸ görünür, alttaki düğme saklanır
         dur:function(){},      // oyunu durdur, kazanılanı kaydet
         devam:function(){},    // kaldığı yerden sürdür
+        ana:function(){},      // oyunun kendi ana sayfasını aç (yazılmazsa sayfa baştan açılır; dur() zaten kaydetmiştir)
         not:'...',             // isteğe bağlı: menüde tek satır (metin ya da metin veren fonksiyon)
         ek:[{ad:'↺ Baştan başla',yap:function(){}}] // isteğe bağlı: oyuna özel küçük düğmeler
       };
@@ -17,12 +18,13 @@
       Zamanlayıcı kullanan oyunlar CIKIS.saat'i kullanır: menü açıkken süre de durur. */
 (function(){
 if(typeof document==='undefined')return;
-/* süre ve oynayış kaydı (görünmez): ayrı dosya, oyunu bekletmeden yüklenir */
-try{var ss=document.createElement('script');ss.src=document.currentScript.src.replace(/[^\/]*$/,'')+'sure.js?v=1';ss.async=true;document.head.appendChild(ss);}catch(e){}
+/* süre ve oynayış kaydı (görünmez): ayrı dosya, oyunu bekletmeden yüklenir. Şimdilik yalnız test adresinde. */
+try{if(/\/t-132519\//.test(document.currentScript.src)){var ss=document.createElement('script');ss.src=document.currentScript.src.replace(/[^\/]*$/,'')+'sure.js?v=1';ss.async=true;document.head.appendChild(ss);}}catch(e){}
 var ALT='calc(14px + env(safe-area-inset-bottom))',YAZI='system-ui,-apple-system,"Segoe UI",sans-serif';
 var st=document.createElement('style');
-st.textContent='#cikB{position:fixed;left:50%;transform:translateX(-50%);bottom:'+ALT+';top:auto;z-index:30;margin:0;width:auto;max-width:calc(100vw - 24px);min-height:60px;white-space:nowrap;font:800 22px/1.1 '+YAZI+';padding:14px 28px;border:3px solid #fff;border-radius:20px;background:#1E5AA8;color:#fff;box-shadow:0 4px 12px rgba(20,30,60,.35);cursor:pointer;touch-action:manipulation}'+
-'#cikB:active{transform:translateX(-50%) translateY(2px)}'+
+st.textContent='#cikB{position:fixed;left:50%;transform:translateX(-50%);bottom:'+ALT+';top:auto;z-index:30;display:flex;gap:12px;margin:0;max-width:calc(100vw - 20px)}'+
+'#cikB button{flex:0 1 auto;width:auto;margin:0;min-height:60px;white-space:nowrap;font:800 22px/1.1 '+YAZI+';padding:14px 26px;border:3px solid #fff;border-radius:20px;background:#1E5AA8;color:#fff;box-shadow:0 4px 12px rgba(20,30,60,.35);cursor:pointer;touch-action:manipulation}#cikB button+button{background:#B4540A}'+
+'#cikB button:active{transform:translateY(2px)}@media(max-width:420px){#cikB button{font-size:19px;padding:14px 18px}}@media(max-height:480px){#cikB button{min-height:48px;padding:8px 22px;font-size:19px}}'+
 'body.cikVar{padding-bottom:calc(100px + env(safe-area-inset-bottom))}body.cikVar .ekran{padding-bottom:calc(100px + env(safe-area-inset-bottom))}'+
 '#molaB{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));z-index:15;margin:0;width:76px;height:76px;min-height:0;padding:0;border:3px solid #fff;border-radius:22px;background:#1E5AA8;color:#fff;box-shadow:0 4px 12px rgba(20,30,60,.35);font:800 17px/1 '+YAZI+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}'+
 '#molaB i{display:block;width:26px;height:28px;box-sizing:border-box;border:solid #fff;border-width:0 9px}'+
@@ -32,9 +34,9 @@ st.textContent='#cikB{position:fixed;left:50%;transform:translateX(-50%);bottom:
 '#cikP>div{margin:auto;background:#fff;color:#22324A;border-radius:24px;padding:20px;max-width:440px;width:100%;box-sizing:border-box;text-align:center;font:600 18px/1.4 '+YAZI+'}'+
 '#cikP h2{margin:0 0 4px;font:800 30px/1.2 '+YAZI+';color:#22324A}#cikP p{margin:0;font:600 18px/1.4 '+YAZI+';color:#22324A}'+
 '#cikP button{display:block;width:100%;min-height:64px;margin:12px 0 0;padding:14px;border:0;border-radius:18px;font:800 23px/1.2 '+YAZI+';color:#fff;background:#2E7D32;box-shadow:none;cursor:pointer}'+
-'#cikP button.o{background:#1E5AA8}#cikP button.b{background:#B4540A}'+
+'#cikP button.a{background:#5B3F9E}#cikP button.o{background:#1E5AA8}#cikP button.b{background:#B4540A}'+
 '#cikP .k{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#cikP .k:empty{display:none}#cikP .k button{flex:1 1 40%;width:auto;min-height:50px;margin:0;padding:10px;font-size:18px;background:#E4EAF2;color:#22324A}'+
-'@media(max-height:480px){#cikP{padding:8px}#cikP>div{max-width:620px;padding:12px 16px}#cikP h2{font-size:22px}#cikP p{font-size:15px}#cikP .y{display:flex;gap:10px}#cikP .y button{min-height:76px;font-size:19px;padding:8px}#cikP .k button{min-height:44px;font-size:16px}}';
+'@media(max-height:480px){#cikP{padding:8px}#cikP>div{max-width:620px;padding:12px 16px}#cikP h2{font-size:22px}#cikP p{font-size:15px}#cikP .y{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#cikP .y button{min-height:56px;margin:0;font-size:19px;padding:8px}#cikP .k{margin-top:8px}#cikP .k button{min-height:44px;font-size:16px}}';
 document.head.appendChild(st);
 
 /* ---- sayfadaki bütün sesleri tek yerden durdur, sürdür ---- */
@@ -73,8 +75,8 @@ function cik(){git('../#oyunlar');}
 function dugme(id){var b=document.createElement('button');b.id=id;b.type='button';dokun(b);return b;}
 /* Bazı oyunlar sayfadaki dokunmayı iptal ediyor; o zaman iPad'de düğme çalışmaz. Bizimkiler onlara ulaşmasın. */
 function dokun(e){['touchstart','touchmove','touchend','pointerdown'].forEach(function(t){e.addEventListener(t,function(o){o.stopPropagation();},{passive:true});});}
-var b=dugme('cikB');b.textContent='🎮 Oyunlara dön';
-b.onclick=function(){if(window.CIKIS_SOR&&window.CIKIS_SOR())return;cik();};
+var b=document.createElement('div');b.id='cikB';
+[['🎮 Oyunlar',cik],['🧩 Bulmaca',function(){git('../');}]].forEach(function(x){var d=dugme('');d.removeAttribute('id');d.textContent=x[0];d.onclick=function(){if(window.CIKIS_SOR&&window.CIKIS_SOR())return;x[1]();};b.appendChild(d);});
 document.body.appendChild(b);document.body.classList.add('cikVar');
 var m=dugme('molaB');m.setAttribute('aria-label','Oyunu durdur');m.innerHTML='<i></i>Dur';m.hidden=true;m.onclick=function(){mola();};document.body.appendChild(m);
 
@@ -89,10 +91,11 @@ function mola(yazi){
  var M=window.MOLA||{},sur=oyunda();
  animDurdur();if(sur&&M.dur)M.dur();sesDurdur();saatDurdur();
  var d=document.createElement('div');d.id='cikP';dokun(d);
- d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Oyun durdu"><h2>Oyun durdu</h2><p></p><div class="y"><button type="button" class="d">▶ Oyuna devam et</button><button type="button" class="o">🎮 Oyunlar sayfası</button><button type="button" class="b">🧩 Bulmaca sayfası</button></div><div class="k"></div></div>';
+ d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Oyun durdu"><h2>Oyun durdu</h2><p></p><div class="y"><button type="button" class="d">▶ Oyuna devam et</button><button type="button" class="a">🏁 Bu oyunun ana sayfası</button><button type="button" class="o">🎮 Oyunlar sayfası</button><button type="button" class="b">🧩 Bulmaca sayfası</button></div><div class="k"></div></div>';
  var n=typeof yazi==='string'?yazi:typeof M.not==='function'?M.not():M.not;d.querySelector('p').textContent=n||'';
  function kapat(){d.remove();saatSur();sesSur();animSur();guncelle();}
  d.querySelector('.d').onclick=function(){kapat();if(sur&&M.devam)M.devam();guncelle();};
+ d.querySelector('.a').onclick=function(){if(sur&&M.ana){kapat();M.ana();guncelle();}else location.reload();};
  d.querySelector('.o').onclick=cik;
  d.querySelector('.b').onclick=function(){git('../');};
  if(sur)(M.ek||[]).forEach(function(e){var k=document.createElement('button');k.type='button';k.textContent=e.ad;k.onclick=function(){kapat();e.yap();guncelle();};d.querySelector('.k').appendChild(k);});
