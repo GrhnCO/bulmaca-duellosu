@@ -238,8 +238,9 @@ import { sahneKur } from './sahne.js';
     if (/^(boss|dugme|tampon|lastikGel|boing|yay)/.test(tur)){
       var B = bolum.boss;
       if (tur === 'bossGeldi'){ sonKonusma = performance.now(); mesajGoster('🤖 ' + B.ad + ' yolu kesti! ' + (kam.tur === 'tank' ? 'ATEŞ et!' : CK.ezebilir(kam) ? 'Hızlan, çarp!' : 'Sarı düğmelere bas!')); efekt.nitro(); }
+      else if (tur === 'bossIpucu'){ sonKonusma = performance.now(); mesajGoster(kam.tur === 'tank' ? '🎯 ATEŞ düğmesine bas!' : v.geri ? '⬅️ GERİ git, oklu düğmeye bas!' : '➡️ GAZA bas, oklu düğmeye git!'); }
       else if (tur === 'dugme'){ efekt.firil(); mesajGoster('Top fırladı! 🟡'); }
-      else if (tur === 'tampon'){ efekt.inis(); mesajGoster('Sarı düğmelere bas!'); }
+      else if (tur === 'tampon'){ efekt.inis(); if (!CK.ezebilir(kam)) mesajGoster('Sek! Sarı düğmeye bas!'); }
       else if (tur === 'boing'){ efekt.inis(); if (performance.now() - sonKonusma > 2500) mesajGoster('Boing! Sorun yok, devam!'); }
       else if (tur === 'yay') efekt.firil();
       else if (tur === 'bossVur'){ efekt.ezme(); toz(B.x, CK.zemin(bolum, B.x)+90, 6); }

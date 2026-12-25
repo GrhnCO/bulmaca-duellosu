@@ -24,13 +24,20 @@ function gorev(no){ var g = GOREV[no-1]; return {tur:g[0], n:g[1], yazi:g[1] + '
 var BOSSLAR = {5:{ad:'Hurda Robot', tur:'robot', can:12, ara:4.2, hiz:230}, 10:{ad:'Koca Kamyon', tur:'kamyon', can:16, ara:3.6, hiz:270}, 15:{ad:'Teneke Ejder', tur:'ejder', can:20, ara:3.1, hiz:310}, 20:{ad:'Robotlar Kralı', tur:'kral', can:24, ara:2.7, hiz:340}};
 function bossAdim(b, s, k, dt, de){
   var B = b.boss, i; if (!B) return;
-  function vur(n){ if (B.can <= 0) return; if (B.sure > 90) n *= 2; B.can = Math.max(0, B.can - n); B.vurT = 1; de('bossVur', {kalan:B.can}); if (B.can <= 0){ B.lastik.length = B.top.length = 0; de('bossBitti', {}); } }
+  function vur(n){ if (B.can <= 0) return; if (B.sure > 90) n *= 2; B.can = Math.max(0, B.can - n); B.vurT = 1; B.durgun = 0; B.ok = -1; de('bossVur', {kalan:B.can}); if (B.can <= 0){ B.lastik.length = B.top.length = 0; de('bossBitti', {}); } }
   B.vur = vur; B.vurT = Math.max(0, B.vurT - dt*1.4); B.bekle = Math.max(0, B.bekle - dt);
   if (B.can <= 0){ B.yikT = Math.min(3, B.yikT + dt); return; }
   if (!B.acik){ if (s.x > B.basla){ B.acik = true; de('bossGeldi', {}); } else return; }
-  B.sure += dt;
-  if (s.x > B.x - 185){ var v = s.vx; s.x = B.x - 185; if (v > 0){ s.vx = -Math.max(140, v*0.55); if (B.bekle <= 0 && v > 60){ B.bekle = 0.6; if (ezebilir(k) && v > k.hiz*0.4) vur(2); else de('tampon', {}); } } }
-  for (i=0;i<B.dugme.length;i++){ var d = B.dugme[i]; if (d.hazir && s.yerde && Math.abs(s.x - d.x) < 60){ B.dugme.forEach(function(q){ q.hazir = q !== d; }); B.top.push({x0:d.x, t:0}); de('dugme', {x:d.x}); } }
+  B.sure += dt; B.durgun += dt;
+  /* basılan düğme 3 sn sonra kendiliğinden yine hazır: yalnız gaza basan da yenebilsin */
+  B.dugme.forEach(function(q){ if (!q.hazir && (q.t = (q.t || 0) + dt) > 3){ q.hazir = true; q.t = 0; } });
+  /* çarpan araç kendiliğinden geri seker, sonra yeniden hızlanır */
+  if (B.sek > 0){ B.sek -= dt; if (s.x < B.x - 660) B.sek = 0; else if (s.yerde) s.vx += (-420 - s.vx)*Math.min(1, dt*6); }
+  /* 5 sn vuruş yoksa en yakın hazır düğmede ok */
+  if (B.durgun > 5){ var en = -1; B.dugme.forEach(function(q, j){ if (q.hazir && (en < 0 || Math.abs(q.x - s.x) < Math.abs(B.dugme[en].x - s.x))) en = j; }); if (B.ok < 0 || !B.dugme[B.ok].hazir) B.ok = en;
+    B.soz -= dt; if (B.soz <= 0 && B.ok >= 0){ B.soz = 7; de('bossIpucu', {geri:B.dugme[B.ok].x < s.x}); } } else B.soz = 0;
+  if (s.x > B.x - 185){ var v = s.vx; s.x = B.x - 185; if (v > 0){ s.vx = -Math.max(140, v*0.55); B.sek = 2.6; if (B.bekle <= 0 && v > 60){ B.bekle = 0.6; if (ezebilir(k) && v > k.hiz*0.4) vur(2); else de('tampon', {}); } } }
+  for (i=0;i<B.dugme.length;i++){ var d = B.dugme[i]; if (d.hazir && s.yerde && Math.abs(s.x - d.x) < 60){ B.dugme.forEach(function(q){ if (q === d){ q.hazir = false; q.t = 0; } else q.hazir = true; }); B.ok = -1; B.top.push({x0:d.x, t:0}); de('dugme', {x:d.x}); } }
   for (i=B.top.length-1;i>=0;i--){ B.top[i].t += dt/0.9; if (B.top[i].t >= 1){ B.top.splice(i, 1); vur(2); if (B.can <= 0) return; } }
   B.sayac -= dt; if (B.sayac <= 0 && B.lastik.length < 4){ B.sayac = B.ara; B.lastik.push({x:B.x - 150, e:s.x}); de('lastikGel', {}); }
   for (i=B.lastik.length-1;i>=0;i--){ var l = B.lastik[i], once = l.x - l.e; l.x -= B.hiz*dt; var y = s.y - k.teker - CK.zemin(b, s.x);
@@ -265,7 +272,7 @@ function bolumUret(no){
     if (h > 260) ekle(420, -170); if (h < -260) ekle(520, 170); });
   ekle(300, 0);
   if (BOSSLAR[no]){ var bk = BOSSLAR[no], bas0 = x; ekle(2500, 0);
-    boss = {ad:bk.ad, tur:bk.tur, can:bk.can, tamCan:bk.can, ara:bk.ara, hiz:bk.hiz, basla:bas0+350, x:bas0+1800, sayac:2.5, sure:0, bekle:0, vurT:0, yikT:0, atla:0, acik:false, lastik:[], top:[], dugme:[{x:bas0+780, hazir:true}, {x:bas0+1240, hazir:true}]}; }
+    boss = {ad:bk.ad, tur:bk.tur, can:bk.can, tamCan:bk.can, ara:bk.ara, hiz:bk.hiz, basla:bas0+350, x:bas0+1800, sayac:2.5, sure:0, durgun:0, ok:-1, soz:0, sek:0, bekle:0, vurT:0, yikT:0, atla:0, acik:false, lastik:[], top:[], dugme:[{x:bas0+780, hazir:true}, {x:bas0+1240, hazir:true}]}; }
   var bitis = x; ekle(1400, 0);
   var b = {no:no, pts:pts, bitis:bitis, arabalar:arabalar, altinlar:altinlar, isaret:isaret, siralar:siralar, hedefler:hedefler, engeller:engeller, yaylar:yaylar, camur:camur, boss:boss, yer:yer, tema:(no-1)%TEMALAR.length, muzik:1000+no*31};
 
