@@ -17,6 +17,8 @@
       Zamanlayıcı kullanan oyunlar CIKIS.saat'i kullanır: menü açıkken süre de durur. */
 (function(){
 if(typeof document==='undefined')return;
+/* süre ve oynayış kaydı (görünmez): ayrı dosya, oyunu bekletmeden yüklenir */
+try{var ss=document.createElement('script');ss.src=document.currentScript.src.replace(/[^\/]*$/,'')+'sure.js?v=1';ss.async=true;document.head.appendChild(ss);}catch(e){}
 var ALT='calc(14px + env(safe-area-inset-bottom))',YAZI='system-ui,-apple-system,"Segoe UI",sans-serif';
 var st=document.createElement('style');
 st.textContent='#cikB{position:fixed;left:50%;transform:translateX(-50%);bottom:'+ALT+';top:auto;z-index:30;margin:0;width:auto;max-width:calc(100vw - 24px);min-height:60px;white-space:nowrap;font:800 22px/1.1 '+YAZI+';padding:14px 28px;border:3px solid #fff;border-radius:20px;background:#1E5AA8;color:#fff;box-shadow:0 4px 12px rgba(20,30,60,.35);cursor:pointer;touch-action:manipulation}'+

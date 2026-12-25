@@ -294,7 +294,8 @@ function hudYaz(){var y=DY.yakit(K),mx=Math.max(60,DY.yakitOrani(K)*10);$('hYb')
 /* Mola menüsü ortak dosyada. Açıklama penceresi ya da su molası açıkken düğme görünmez. */
 window.MOLA={oyunda:function(){return !!O&&$('panel').style.display!=='flex'&&!document.getElementById('dymola');},not:'Altının, taşların ve yükün kayıtlı.',
  dur:function(){kaydet();O.bas=false;O.hedef=null;O.dur=true;},devam:function(){if(O)O.dur=false;},
- ek:[{ad:'⛏️ Maden evi',yap:function(){ana();}}]};
+ ek:[{ad:'⛏️ Maden evi',yap:function(){ana();}}],
+ durum:function(){return {d:O,b:O?O.alan.ad:'',bit:false,kz:K.al,hc:K.ah,ek:O?{ts:DY.tas(K),yk:Math.round(DY.yakit(K))}:null};}};
 function dokun(e){if(!O||O.dur)return;var r=cv.getBoundingClientRect();O.hedef={x:e.clientX-r.left,y:Math.max(ust+10,e.clientY-r.top)};SES.ac();}
 cv.addEventListener('pointerdown',function(e){O&&(O.bas=true);dokun(e);});
 cv.addEventListener('pointermove',function(e){if(O&&O.bas)dokun(e);});
