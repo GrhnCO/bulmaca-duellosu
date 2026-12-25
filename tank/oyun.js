@@ -33,8 +33,7 @@ function para(){ return Math.max(0, K.kz-K.hc); }
 function rutbe(){ var r = RUTBE[0], s = null; RUTBE.forEach(function(x){ if (K.th >= x[0]) r = x; else if (!s) s = x; }); return {ad:r[1], sonra:s}; }
 
 var K = birles(bos(), birles(birles(bos(), oku(A2)), oku(A1)));
-/* Önce diskteki kayıtla birleşir: 3 boyutlu oyun ayrı sekmede açıksa biri ötekinin kazancını ezmesin */
-function kaydet(){ try { K = birles(birles(bos(), oku(A1)), K); var j = JSON.stringify(K); localStorage.setItem(A1, j); localStorage.setItem(A2, j); } catch(e){} }
+function kaydet(){ try { var j = JSON.stringify(K); localStorage.setItem(A1, j); localStorage.setItem(A2, j); } catch(e){} }
 var ayar = Object.assign({ses:1, muzik:true}, oku(AYR)||{});
 function ayarKaydet(){ try { localStorage.setItem(AYR, JSON.stringify(ayar)); } catch(e){} }
 
@@ -55,10 +54,8 @@ var SES = {
 };
 function cal(a){ if (AC && ayar.ses && AC.state === 'running') SES[a](AC.currentTime); }
 var mz = {t:0, a:0, ac:false, r:null}; function muzikAc(b){ if (!AC) return; var r = C.rng(b*77+5), g = [0,3,5,7,10]; mz.m = []; for (var i=0;i<32;i++) mz.m.push(i%2 && r()<.55 || r()<.25 ? null : g[Math.floor(r()*5)]); mz.k = [98,110,87,104][b%4]; mz.a = 0; mz.t = AC.currentTime+.1; mz.ac = true; }
-/* Müzik: yalnız yumuşak zemin + ezgi. Davul, bas vuruşu ve hışırtı yok (sürekli "dong dong" yoruyordu); vuruş sesleri yalnız ateş edince. */
-function zemin(f, t, s, v){ var o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.connect(g); g.connect(muzG); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t+s*.4); g.gain.linearRampToValueAtTime(.0001, t+s); o.start(t); o.stop(t+s+.03); }
 function muzikSur(){ if (!AC || !mz.ac || !ayar.muzik || !ayar.ses || AC.state !== 'running') return; if (mz.t < AC.currentTime-.5) mz.t = AC.currentTime+.05;
-  while (mz.t < AC.currentTime+.22){ var a = mz.a, k = mz.k*Math.pow(2, [0,0,-4,-2][Math.floor(a/16)%4]/12); if (a%16 === 0){ zemin(k*2, mz.t, 3.6, .05); zemin(k*3, mz.t, 3.6, .035); } var m = mz.m[a%32]; if (m !== null && (Math.floor(a/32)%2 || a%2 === 0)) nota(mz.k*2*Math.pow(2, m/12), mz.t, .24, 'triangle', .13, muzG); mz.t += .155; mz.a++; } }
+  while (mz.t < AC.currentTime+.22){ var a = mz.a, k = mz.k*Math.pow(2, [0,0,-4,-2][Math.floor(a/16)%4]/12); if (a%4 === 0) nota(k, mz.t, .3, 'sawtooth', .07, muzG); if (a%8 === 4) hisirt(mz.t, .1, .13, 1800, muzG); if (a%8 === 0) nota(70, mz.t, .16, 'sine', .4, muzG, 40); var m = mz.m[a%32]; if (m !== null && Math.floor(a/32)%2) nota(mz.k*2*Math.pow(2, m/12), mz.t, .24, 'triangle', .13, muzG); mz.t += .155; mz.a++; } }
 
 /* ---------- Ekran ve ölçü ---------- */
 var cv = $('sahne'), c = cv.getContext('2d'), VW = 960, VH = 720, OL = 1, ZY = 576, S = null, SK = '';
@@ -171,7 +168,7 @@ function adim(dt){ z += dt; geri *= Math.exp(-dt*11); dolu = Math.max(0, dolu-dt
   if (oy.hal === 'vur'){ var u = uc();
     if (nisan.var){ var ha = Math.atan2(nisan.y-u.my, nisan.x-u.mx); if (nisan.x < u.mx) ha = nisan.y < u.my ? -1.35 : .2; ha = Math.max(-1.35, Math.min(.3, ha)); var f = ha-aci, mx = 5.2*dt; aci += Math.max(-mx, Math.min(mx, f)); if ((nisan.bas || tekAt) && dolu <= 0 && Math.abs(ha-aci) < .02){ atesEt(); tekAt = false; } }
     if (K.sl.mk && nisan.bas && (mkT -= dt) < 0){ mkT = .15; var G = C.GOVDE[K.gv], mx0 = tankX()+34*G.s, my0 = ZY-(58+G.hh+G.th)*G.s, ma = Math.atan2(nisan.y-my0, nisan.x-mx0)+(rnd()-.5)*.07; mer.push({t:'mk', x:mx0, y:my0, vx:Math.cos(ma)*1250, vy:Math.sin(ma)*1250, a:ma, r:3, h:hasar(K.nm)*.09}); cal('mk'); }
-    if (K.sl.dr && (drT -= dt) < 0){ var Q = C.dronYeri(K.gv, z), dx = tankX()+Q.x, dy = ZY+Q.y, L = yakin(dx, dy); if (L.length){ drT = 2.2; var da = Math.atan2(L[0].y-dy, L[0].x-dx); mer.push({t:'dr', x:dx+10, y:dy+6, vx:Math.cos(da)*900, vy:Math.sin(da)*900, a:da, r:4, h:hasar(K.nm)*.55});  } } }
+    if (K.sl.dr && (drT -= dt) < 0){ var Q = C.dronYeri(K.gv, z), dx = tankX()+Q.x, dy = ZY+Q.y, L = yakin(dx, dy); if (L.length){ drT = 2.2; var da = Math.atan2(L[0].y-dy, L[0].x-dx); mer.push({t:'dr', x:dx+10, y:dy+6, vx:Math.cos(da)*900, vy:Math.sin(da)*900, a:da, r:4, h:hasar(K.nm)*.55}); cal('mk'); } } }
   mermiler(dt); }
 
 function bolumSonu(){ var o = oy.atis ? oy.isabet/oy.atis : 1, y = o >= .8 ? 3 : o >= .55 ? 2 : 1, ek = y*(8+Math.min(oy.b, 40)); kazan(ek); K.yl[oy.b] = Math.max(K.yl[oy.b]||0, y); if (oy.b >= K.bol) K.bol = oy.b+1; sec = Math.min(K.bol, oy.b+1); kaydet(); cal('bitis'); mz.ac = false;
