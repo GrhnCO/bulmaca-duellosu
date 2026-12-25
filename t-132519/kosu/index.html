@@ -25,6 +25,22 @@ h1{margin:0 0 10px;font-size:32px;line-height:1.1;font-weight:850;letter-spacing
 .bitti{display:inline-block;padding:3px 10px;border-radius:9px;background:#2e6b41;color:#fff;font-weight:700;font-size:15px}
 @media(max-width:560px){.bol{flex-direction:column;align-items:stretch}.bol canvas{width:100%;height:auto;aspect-ratio:3/2;max-height:22vh;object-fit:cover}}
 @media(max-height:460px){.kut{padding:14px 20px}.kut p{font-size:15px;margin-bottom:6px}h1{font-size:24px;margin-bottom:6px}.kut button,.kut button.ikinci{min-height:48px;margin-top:4px;font-size:18px}.bol{padding:8px;margin-top:4px}.bol canvas{width:150px;height:100px}.dug{display:flex;gap:8px}.yan h2{font-size:19px}}
+.tablet{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:12px 12px 12px 98px;background:rgba(58,60,62,.72);animation:tabac .6s ease-out}
+@keyframes tabac{from{opacity:0}}
+.ekr{width:100%;max-width:760px;max-height:100%;overflow:auto;background:#e4e0d6;border:16px solid #2b3033;border-radius:28px;padding:12px 18px 14px;text-align:center}
+.tus{display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#4c5458}
+.tus .gec{min-height:44px;padding:0 20px;border:0;border-radius:12px;background:#cdc8bb;color:#23282c;font:700 18px system-ui,sans-serif}
+.ekr h2{margin:4px 0 10px;font-size:25px;line-height:1.2}
+.box b{font-size:34px}.kok{display:flex;justify-content:center}.kok .row,.kok .seq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.box{width:86px;height:86px;background:#f3f0e8;border-radius:14px;display:flex;align-items:center;justify-content:center}.box svg{width:80%;height:80%}
+.big1{width:150px;height:150px}.big1 svg{width:130px;height:130px}
+.sik{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.sik button{min-height:104px;padding:8px;border:4px solid transparent;border-radius:16px;background:#f3f0e8;display:flex;align-items:center;justify-content:center;font-size:40px}
+.sik svg{width:100%;max-width:104px;height:auto;aspect-ratio:1}
+.sik .solan{opacity:.35}.sik .dogru{border-color:#2e6b41;background:#d5e2d2}
+.dyn{margin:10px 0 0;font-size:20px;font-weight:700}
+@media(max-width:620px){.tablet{padding:170px 10px 10px}.sik{grid-template-columns:1fr 1fr}.sik button{min-height:88px}.sik svg{max-width:76px}.box{width:58px;height:58px}.big1{width:120px;height:120px}.big1 svg{width:104px;height:104px}.ekr{border-width:10px;padding:8px 12px}}
+@media(max-height:460px){.ekr{border-width:8px;padding:4px 12px 6px}.ekr h2{margin:0 0 4px;font-size:19px}.box{width:56px;height:56px}.big1{width:84px;height:84px}.big1 svg{width:74px;height:74px}.sik{margin-top:6px}.sik button{min-height:70px;padding:4px}.sik svg{max-width:58px}.dyn{margin:3px 0 0;font-size:16px}.tus .gec{min-height:44px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -33,11 +49,13 @@ h1{margin:0 0 10px;font-size:32px;line-height:1.1;font-weight:850;letter-spacing
 <button id="ses">Ses açık</button>
 <div class="ort" id="bas"><div class="kut"><h1>Koş Tofita-san!</h1><p>Bölümünü seç. Parmağını <b>ileri it</b>, yola çık!</p><div id="liste"></div></div></div>
 <div class="ort" id="bit" hidden><div class="kut"><h1>Yetiştiniz!</h1><p id="bityaz"></p><button id="sonraki" hidden></button><button id="yine">Yeniden koş</button><button id="bolumlere" class="ikinci">Bölümler</button></div></div>
-<script src="ciz.js?v=10"></script>
-<script src="arac.js?v=10"></script>
-<script src="bolumler.js?v=10"></script>
-<script src="oyun.js?v=10"></script>
-<script src="motor.js?v=10"></script>
+<script src="ciz.js?v=11"></script>
+<script src="arac.js?v=11"></script>
+<script src="bolumler.js?v=11"></script>
+<script src="sorular.js?v=11"></script>
+<script src="tablet.js?v=11"></script>
+<script src="oyun.js?v=11"></script>
+<script src="motor.js?v=11"></script>
 <script src="../ortak/cikis.js?v=3"></script>
 </body>
 </html>
