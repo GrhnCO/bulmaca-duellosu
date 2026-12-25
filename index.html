@@ -1183,7 +1183,7 @@ function bdMergePlayers(a,b){a=a||{};b=b||{};const del=[...new Set([].concat(a.d
 if(typeof document!=='undefined'){
 /* Sürüm kuralı: 1. sayı = yeni soru tipi, yeni oyun ya da yeni yarışma biçimi; 2. sayı = yeni özellik; 3. sayı = yalnız düzeltme. Her yayında listenin başına satır eklenir. */
 const SURUMLER=[
- ['4.4','25 Aralık 2026 12:00',['Tank Ustası 3B: tankının arkasından bak, tahta hedefleri üç boyutlu sahnede vur; altınların ve tankın iki oyunda ortak','Oyunlar sayfasında Tank Ustası 3B kartı','Tank Ustası: müzikteki sürekli davul kalktı, yalnız ezgi çalıyor']],
+ ['4.4','25 Aralık 2026 12:00',['Tank Ustası: müzikteki sürekli davul kalktı, yalnız ezgi çalıyor']],
  ['4.3','25 Aralık 2026 10:27',['Yeni oyun Tank Ustası: tahta hedefleri vur, altın topla, tankını büyüt, yeni silahlar tak','Oyunlar sayfasında Tank Ustası kartı']],
 ['4.2','24 Aralık 2026 20:49',['Dev Teker Şov 3B: üç boyutlu yolda kamyon sür, nitroyla hızlan, 10 bölüm ve 13 araç','Oyunlar sayfasında Dev Teker Şov 3B kartı']],
 ['4.1','24 Aralık 2026 16:45',['Oyunlar tek sayfada: Maden, Büyük Kazı, Dev Teker Şov ve Araba Kupası, her birinde kısa açıklama ve ödülün nereden geldiği','Dev Teker Şov\'a 6 yeni araba (altınla alınır)','Madenden gelen kamyonlar garajda kaç taş kaldığını yazar ve taşla açılır','Garajda Dev Teker Şov\'a giden düğme']],
@@ -1514,7 +1514,6 @@ function renderOyunlar(){stopTimer();window.scrollTo(0,0);let K=null;try{if(type
  app.innerHTML='<div id="oyunscr">'+homeTop('Oyunlar')+'<div class="oyg">'+
   kart('madengo','madeni/',OY_RESIM.maden,'⛏️ Dedektif Madeni','Buldozerle kaz. Taş ve fosil bul.','🌟 Yakıt bulmacadan gelir. Dikkatle bildiğin her soru yakıt olur.<br>💎 Kazdığın taşla Dev Teker Şov\'da yeni kamyon alırsın.<br><small>Sende: 🌟 '+yz+' yıldız · 💎 '+ts+' taş</small>','#F6A623')+
   kart('kazigo','maden3d/',OY_RESIM.kazi,'🚜 Büyük Kazı','Kocaman madende kepçeyle kaz, kamyona yükle.','🌟 Bu da bulmaca yıldızınla çalışır.','#43A047')+
-  kart('tank3dgo','tank3d/',OY_RESIM.tank,'🎯 Tank Ustası 3B','Tankının arkasından bak, tahta hedefleri vur!','🔧 Altınların ve tankın Tank Ustası ile ortak, kaldığın yerden devam edersin.','#3F5B3A')+
   kart('tankgo','tank/',OY_RESIM.tank,'🎯 Tank Ustası','Tahta hedefleri vur, tankını büyüt!','🔧 Kırdığın her tahta 🪙 altın verir. Altınla tankın büyür, yeni silahlar takılır.','#5F7142')+
   kart('kamyongo','kamyon/',OY_RESIM.kamyon,'🛻 Dev Teker Şov','Kamyonunu sür, zıpla, takla at!','🛻 Yeni kamyon: Madende 💎 taş kaz, Taş dükkânından al.<br>🚗 Yeni araba: Yarışta 🪙 altın topla.','#1E88E5')+
   kart('kamyon3dgo','kamyon3d/',OY_RESIM.kamyon,'🛻 Dev Teker Şov 3B','Kamyonunu üç boyutlu yolda sür, nitroyla uç!','🪙 Altın topla, garajdan yeni araç al.','#3949AB')+
