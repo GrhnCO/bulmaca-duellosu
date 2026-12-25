@@ -103,5 +103,6 @@ function palm(){return onb('k_palm',260,330,function(c){c.lineCap='round';for(va
 function resim(c,w,h){var z=h/430;c.scale(z,z);w/=z;var g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,'#6fa3c0');g.addColorStop(1,'#c3d4d2');c.fillStyle=g;c.fillRect(0,0,w,430);koy(c,arka(),-200,120);c.fillStyle='#5fa9b6';c.fillRect(0,372,w,60);
  [[34,58,'#743a12'],[28,34,'#6fb2bd']].forEach(function(q){c.strokeStyle=q[2];c.lineWidth=q[1];c.beginPath();c.moveTo(-20,130+q[0]);c.quadraticCurveTo(240,170+q[0],380,290+q[0]);c.quadraticCurveTo(480,370+q[0],w+30,372+q[0]);c.stroke();});
  var s=W;W={el:0,mod:'kay',balon:null};yolcu(c,318,252,.6,1,1.12);W=s;c.strokeStyle='#b5622a';c.lineWidth=22;c.beginPath();c.moveTo(-20,186);c.quadraticCurveTo(240,226,380,346);c.quadraticCurveTo(480,426,w+30,428);c.stroke();balon(c,520,90,1.3,1);}
+ORTAK.semsiye=semsiye;ORTAK.palm=palm;
 bolumEkle({id:'kaydirak',ad:'Dev su kaydırağı',alt:'Babanla merdiveni çık, simide otur, ellerini kaldır!',resim:resim,basla:basla,bosalt:yeni,adim:adim,sahne:sahne,tus:tus,dokun:dokun,yarim:yarim,surdur:surdur,dur:ORTAK.sifirla});
 })();

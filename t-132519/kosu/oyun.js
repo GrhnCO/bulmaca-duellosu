@@ -447,7 +447,7 @@ addEventListener('keyup',function(e){delete TUS[e.key];});
 
 var no=0,son0=0;
 /* öbür bölümlerin kullandığı ortak parçalar */
-var ORTAK={hiz:hiz,ses:ses,sesAc:sesAc,nk:nk,kol:kol,balonYaz:balonYaz,serit:serit2,kumanda:kumanda,sifirla:function(){EL.bas=null;TUS={};}};
+var ORTAK={hiz:hiz,ses:ses,sesAc:sesAc,nk:nk,kol:kol,balonYaz:balonYaz,serit:serit2,kumanda:kumanda,dugme:dugme,sifirla:function(){EL.bas=null;TUS={};}};
 /* sayfa yeni sürüme geçerse oyun aynı yerden sürer */
 var KEY=['x','k','topla','bal2','di','si','on','yil','omuzBit','telBit','izBit','balA','havA','om1','tu','kp','trn','cik','kah'];
 function surdur(){var h=window.claude&&window.claude.hot;if(!h)return;try{h.snapshot(function(){var o=bolumYarim()||(window.MOLA.oyunda()?{}:null);return o?{kosu:o,bolum:BOLUM.id}:{};});
