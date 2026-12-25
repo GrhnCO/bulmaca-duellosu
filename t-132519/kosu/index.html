@@ -17,18 +17,26 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 h1{margin:0 0 10px;font-size:32px;line-height:1.1;font-weight:850;letter-spacing:-.5px}
 .kut p{margin:0 0 10px;font-size:18px;line-height:1.4}
 .kut button{margin-top:10px;width:100%;min-height:60px;border:0;border-radius:14px;background:#c65f12;color:#fff;font:800 23px system-ui,sans-serif}
-@media(max-height:460px){.kut{padding:14px 20px}.kut p{font-size:15px;margin-bottom:6px}h1{font-size:24px;margin-bottom:6px}.kut button{min-height:48px;margin-top:4px}}
+.kut button.ikinci{background:#dcd8cd;color:#23282c;font-size:19px;min-height:50px}
+#bas .kut{max-width:620px}
+.bol{display:flex;gap:16px;align-items:center;text-align:left;padding:12px;margin-top:12px;border-radius:16px;background:#fff}
+.bol canvas{position:static;width:210px;height:140px;border-radius:12px;flex:none;touch-action:auto}
+.yan{flex:1;min-width:0}.yan h2{margin:0 0 4px;font-size:23px;line-height:1.15}.yan p{font-size:17px;margin:0 0 4px}
+.bitti{display:inline-block;padding:3px 10px;border-radius:9px;background:#2e6b41;color:#fff;font-weight:700;font-size:15px}
+@media(max-width:560px){.bol{flex-direction:column;align-items:stretch}.bol canvas{width:100%;height:auto;aspect-ratio:3/2;max-height:22vh;object-fit:cover}}
+@media(max-height:460px){.kut{padding:14px 20px}.kut p{font-size:15px;margin-bottom:6px}h1{font-size:24px;margin-bottom:6px}.kut button,.kut button.ikinci{min-height:48px;margin-top:4px;font-size:18px}.bol{padding:8px;margin-top:4px}.bol canvas{width:150px;height:100px}.dug{display:flex;gap:8px}.yan h2{font-size:19px}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <canvas id="t"></canvas>
 <button id="ses">Ses açık</button>
-<div class="ort" id="bas"><div class="kut"><h1>Koş Tofita-san!</h1><p>Parmağını <b>ileri it</b>, koş. <b>Zıpla</b> düğmesiyle çukurları geç.</p><p>Annenle baban koşarken eşyalarını düşürüyor. Hepsini topla, bahçe kapısına yetiş, sonra parka koş!</p><button id="surer" hidden>Kaldığın yerden koş</button><button id="basla">Koşmaya başla</button></div></div>
-<div class="ort" id="bit" hidden><div class="kut"><h1>Yetiştiniz!</h1><p id="bityaz"></p><button id="yine">Yeniden koş</button></div></div>
-<script src="ciz.js?v=8"></script>
-<script src="arac.js?v=8"></script>
-<script src="oyun.js?v=8"></script>
+<div class="ort" id="bas"><div class="kut"><h1>Koş Tofita-san!</h1><p>Parmağını <b>ileri it</b>, koş. <b>Zıpla</b> düğmesiyle çukurları geç.</p><div id="liste"></div></div></div>
+<div class="ort" id="bit" hidden><div class="kut"><h1>Yetiştiniz!</h1><p id="bityaz"></p><button id="sonraki" hidden></button><button id="yine">Yeniden koş</button><button id="bolumlere" class="ikinci">Bölümler</button></div></div>
+<script src="ciz.js?v=9"></script>
+<script src="arac.js?v=9"></script>
+<script src="bolumler.js?v=9"></script>
+<script src="oyun.js?v=9"></script>
 <script src="../ortak/cikis.js?v=3"></script>
 </body>
 </html>
