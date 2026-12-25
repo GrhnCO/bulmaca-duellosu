@@ -21,6 +21,8 @@ import { sahneKur } from './sahne.js';
   /* İlk üç araç açık, öbürleri altınla alınır */
   CK.HAZIR.forEach(function(id){ if (kayit.sahip.indexOf(id) < 0) kayit.sahip.push(id); });
   if (ARACLAR.indexOf(kayit.secili) < 0) kayit.secili = 'turuncu';
+  /* parçalardan önceki kayıtta araba varsa dört parçası hediye: ezebilen araba ezemez olmasın */
+  var hediye = CK.eskiyeHediye((oku(ANAHTAR) || oku(YEDEK)) ? kayit : (kayit.parca = {}, kayit));
   function kaydet(){ try { var j = JSON.stringify(kayit); localStorage.setItem(ANAHTAR, j); localStorage.setItem(YEDEK, j); } catch(e){} }
   kaydet();
   var AYAR_A = 'dt3d_ayar';
@@ -67,6 +69,9 @@ import { sahneKur } from './sahne.js';
     altin: function(){ if(!AC) return; var t=AC.currentTime; nota(988, t, 0.12, 'sine', 0.18); nota(1319, t+0.07, 0.18, 'sine', 0.15); },
     inis: function(){ if(!AC) return; var t=AC.currentTime; gurultu(t, 0.25, 0.35, 400); },
     takla: function(){ if(!AC) return; var t=AC.currentTime; [523,659,784,1047].forEach(function(f,i){ nota(f, t+i*0.09, 0.22, 'triangle', 0.2); }); },
+    /* tank topu: tok ve kısık, ani patlama sesi değil; alkış: yumuşak hışırtı */
+    top: function(){ if(!AC) return; var t=AC.currentTime; gurultu(t, 0.4, 0.4, 320); nota(82, t, 0.3, 'triangle', 0.4); },
+    alkis: function(){ if(!AC) return; var t=AC.currentTime; for (var i=0;i<14;i++) gurultu(t+0.15+i*0.085+Math.random()*0.04, 0.09, 0.1+0.06*Math.sin(i/13*Math.PI), 2600); },
     korna: function(){ if(!AC) return;
       if (KORNA.dosya){ var a = new Audio(KORNA.dosya); a.volume = Math.min(1, SES_SEV[ayar.ses]*2); var p = a.play(); if (p && p.catch) p.catch(function(){}); return; }
       var t=AC.currentTime; KORNA.notalar.forEach(function(n){ nota(n[0], t+n[1], n[2], n[3], n[4]); }); },
@@ -147,19 +152,43 @@ import { sahneKur } from './sahne.js';
   function mesajGoster(t){ var m = $('mesaj'); m.textContent = t; m.style.opacity = 1; mesajZaman = performance.now(); }
 
   /* --- Oyun durumu --- */
-  var ekranAdi = 'menu', bolum = null, s = null, kam = null, girdi = {gaz:false, fren:false, gosteri:false, nitro:false, firil:false};
+  var ekranAdi = 'menu', bolum = null, s = null, kam = null, girdi = {gaz:false, fren:false, gosteri:false, nitro:false, firil:false, ates:false};
   var sayac = null, bitti = 0, secBolum = Math.min(SON, kayit.enBolum);
   function kamyonBul(id){ return CK.KAMYONLAR.filter(function(k){ return k.id===id; })[0] || CK.KAMYONLAR[0]; }
 
+  /* Parça ekranı ve ATEŞ düğmesi buradan eklenir; sayfa dosyası değişmez */
+  document.head.insertAdjacentHTML('beforeend', '<style>#ates{right:calc(var(--p)*0.85 + 12px);background:#b0704a}#parca{justify-content:flex-start}#parcaResim{position:static;width:min(380px,80vw);height:auto;border-radius:18px}#parcaListe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(820px,94vw)}#parcaListe .kart{width:auto}#parcaListe .im{font-size:34px;line-height:1.2}#parcaListe .ad{font-size:17px}@media(max-width:640px){#parcaListe{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-height:480px){#parcaResim{width:190px}}.kart .guc{font-size:15px;font-weight:800;color:#3a7a44}.kart button.kucuk{font-size:16px;padding:8px 12px}</style>');
+  document.body.insertAdjacentHTML('beforeend', '<div class="ped ust" id="ates">🎯<br>ATEŞ</div><div class="ekran" id="parca"><h2 id="parcaBaslik"></h2><canvas id="parcaResim" width="380" height="220"></canvas><p class="para" id="parcaPara"></p><p id="parcaDurum"></p><div id="parcaListe"></div><div class="satir"><button class="yesil" id="parcaSur">Bunu sür</button><button class="gri" id="parcaKapat">⬅ Garaj</button></div></div>');
+  var parcaArac = null;
+  function parcaAc(id){ parcaArac = kamyonBul(id); ekranAc('parca'); }
+  function parcaYenile(){
+    var k = parcaArac, d = CK.donat(k, kayit), n = 0, l = $('parcaListe'); l.innerHTML = '';
+    $('parcaBaslik').textContent = '🔧 ' + k.ad; $('parcaPara').textContent = '🪙 ' + kayit.para; S3.resim(d, $('parcaResim'));
+    CK.PARCA.forEach(function(p){
+      var var_ = CK.parcaVar(kayit, k.id, p.id), tak = CK.parcaTakili(kayit, k.id, p.id), yeter = kayit.para >= p.fiyat; if (tak) n++;
+      var c = document.createElement('div'); c.className = 'kart' + (tak ? ' secili' : ''); c.innerHTML = '<div class="im">' + p.im + '</div><div class="ad">' + p.ad + '</div><div class="bilgi">' + p.not + '</div>';
+      var b = document.createElement('button'); b.className = tak ? 'gri' : var_ || yeter ? 'turuncu' : 'gri'; b.textContent = tak ? 'Çıkar' : var_ ? '🔧 Tak' : '🪙 ' + p.fiyat + (yeter ? ' Al' : ''); b.disabled = !var_ && !yeter;
+      b.onclick = function(){
+        var ck = kayit.cikan[k.id] = kayit.cikan[k.id] || {};
+        if (!CK.parcaVar(kayit, k.id, p.id)){ if (kayit.para < p.fiyat) return; kayit.para -= p.fiyat; (kayit.parca[k.id] = kayit.parca[k.id] || {})[p.id] = 1; delete ck[p.id]; efekt.satin(); }
+        else { if (tak) ck[p.id] = 1; else delete ck[p.id]; efekt.inis(); }
+        kaydet(); parcaYenile(); };
+      c.appendChild(b); l.appendChild(c);
+    });
+    $('parcaDurum').textContent = n === 4 ? '💪 Dört parça tamam! Bu araba artık hurdaları ezer.' : '🔧 ' + (4 - n) + ' parça daha tak, hurdaları ezsin!';
+  }
+
   function ekranAc(ad){
-    ['menu','bolumler','garaj','ayarlar','durdu','sonuc'].forEach(function(e){ $(e).classList.toggle('acik', e===ad); });
+    ['menu','bolumler','garaj','parca','ayarlar','durdu','sonuc'].forEach(function(e){ $(e).classList.toggle('acik', e===ad); });
     var oyunda = (ad === 'oyun');
     $('hud').style.display = (oyunda || ad==='durdu') ? 'flex' : 'none';
     ['gaz','fren','gosteri','nitro','firil'].forEach(function(e){ $(e).style.display = oyunda ? 'flex' : 'none'; });
+    $('ates').style.display = oyunda && kam && kam.tur === 'tank' ? 'flex' : 'none';
     $('korna').style.display = oyunda ? 'block' : 'none';
     ekranAdi = ad;
     if (ad === 'menu') menuYenile();
     if (ad === 'garaj'){ garajYenile(); }
+    if (ad === 'parca') parcaYenile();
     if (ad === 'bolumler') bolumYenile();
     if (ad === 'ayarlar') ayarYenile();
   }
@@ -176,17 +205,21 @@ import { sahneKur } from './sahne.js';
 
   function bolumBaslat(no){
     sesBaslat(); secBolum = no;
-    bolum = CK.bolumUret(no); kam = kamyonBul(kayit.secili); s = CK.kamyonYeni(kam);
+    bolum = CK.bolumUret(no); kam = CK.donat(kamyonBul(kayit.secili), kayit); s = CK.kamyonYeni(kam);
     s.y = CK.zemin(bolum, s.x) + kam.teker;
-    sayac = {ezme:0, takla:0, zipla:0, altin:0, temiz:0, firil:0, tam:0}; yatan = 0; bitti = 0;
+    sayac = {atla:0, surat:0, vurus:0, hedef:0, carp:0, ezme:0, takla:0, zipla:0, altin:0, temiz:0, firil:0, tam:0}; yatan = 0; bitti = 0;
     S3.bolumKur(bolum, kam, s);
     $('hudBolum').textContent = (W < 520 ? 'B' : 'Bölüm ') + no + (W < 520 ? '' : ' · ' + bolumAd(no));
     hudPara(); nitroYuz = -1;
     ekranAc('oyun');
     muzikBaslat(bolum.muzik); motorBaslat();
     setTimeout(function(){ anlat('basla', true); }, 400);
+    /* ilk üç sürüşte kısa ipucu */
+    var tur = kam.tur === 'tank' ? 'tank' : CK.ezebilir(kam) ? '' : 'araba', say = ayar.ipucu = ayar.ipucu || {};
+    if (tur && (say[tur]||0) < 3){ say[tur] = (say[tur]||0) + 1; ayarKaydet(); setTimeout(function(){ if (ekranAdi === 'oyun') mesajGoster(tur === 'tank' ? '🎯 ATEŞ düğmesiyle hedefleri vur!' : '🦘 Köprüde ZIPLA, arabaların üstünden uç!'); }, 3000); }
   }
-  function kazanc(){ var o = CK.ODUL; return sayac.ezme*(kam.tur==='tank'?o.ezmeTank:o.ezme) + sayac.takla*o.takla + sayac.zipla*o.zipla + sayac.altin*o.altin + sayac.firil*o.firil + sayac.tam*o.tam; }
+  function ezmeOdul(){ var o = CK.ODUL; return (kam.tur==='tank'?o.ezmeTank:o.ezme) + (kam.ezmeEk||0); }
+  function kazanc(){ var o = CK.ODUL; return sayac.atla*o.atla + sayac.surat*o.surat + sayac.vurus*ezmeOdul() + sayac.hedef*o.hedef + sayac.carp*o.carp + sayac.ezme*ezmeOdul() + sayac.takla*o.takla + sayac.zipla*o.zipla + sayac.altin*o.altin + sayac.firil*o.firil + sayac.tam*o.tam; }
   var yatan = 0;
   function kasayaKoy(){ if (!sayac) return; var yeni = kazanc() - yatan; if (yeni > 0){ kayit.para += yeni; kayit.kazanilan += yeni; yatan += yeni; kaydet(); } }
   function hudPara(){ kasayaKoy(); $('hudPara').textContent = '🪙 ' + kayit.para; if (sayac) $('hudAltin').textContent = '✨ ' + sayac.altin + '/' + bolum.altinlar.length; }
@@ -197,7 +230,13 @@ import { sahneKur } from './sahne.js';
     if (!sayac) return;
     if (tur === 'zipla'){ efekt.inis(); if (v.superz){ efekt.nitro(); mesajGoster('Süper zıplama!'); } return; }
     if (tur === 'nitro'){ efekt.nitro(); return; }
-    if (tur === 'ezme'){ sayac.ezme++; efekt.ezme(); toz(v.araba.x+40, CK.zemin(bolum, v.araba.x+40)+20, 6);
+    if (tur === 'ates'){ efekt.top(); toz(v.x, v.y - 10, 2); return; }
+    if (tur === 'bos'){ toz(v.x, CK.zemin(bolum, v.x), 3); return; }
+    if (tur === 'vurus' || tur === 'hedef' || tur === 'carp'){ sayac[tur]++; efekt.ezme(); toz(v.x, CK.zemin(bolum, v.x)+20, 6);
+      if (tur !== 'carp'){ if ((sayac.vurus + sayac.hedef) % 3 === 0) efekt.alkis(); if (performance.now() - sonKonusma > 2500) mesajGoster(tur === 'vurus' ? 'Tam isabet!' : v.tur === 'varil' ? 'Variller devrildi!' : 'Hedefi vurdun!'); } }
+    else if (tur === 'atla'){ sayac.atla++; efekt.altin(); if (performance.now() - sonKonusma > 2500) mesajGoster('Üstünden uçtun! 🦘'); }
+    else if (tur === 'surat'){ sayac.surat++; efekt.firil(); if (performance.now() - sonKonusma > 2500) mesajGoster('Rüzgâr gibi geçtin! 💨'); }
+    else if (tur === 'ezme'){ sayac.ezme++; efekt.ezme(); toz(v.araba.x+40, CK.zemin(bolum, v.araba.x+40)+20, 6);
       if (sayac.ezme % 4 === 1) anlat('ezme'); }
     else if (tur === 'altin'){ sayac.altin++; efekt.altin();
       if (sayac.altin === bolum.altinlar.length){ sayac.tam = 1; kayit.tam[bolum.no] = 1; efekt.takla(); mesajGoster('Bütün altınlar senin! ⭐ +' + CK.ODUL.tam); } }
@@ -216,11 +255,12 @@ import { sahneKur } from './sahne.js';
 
   function bolumBitir(){
     var o = CK.ODUL, k = kazanc() + o.bitis;
-    kasayaKoy(); kayit.para += o.bitis; kayit.kazanilan += o.bitis; kayit.ezilen += sayac.ezme; kayit.takla += sayac.takla; kayit.bolumBitti++; kayit.enBolum = Math.max(kayit.enBolum, Math.min(SON, bolum.no + 1));
+    kasayaKoy(); kayit.para += o.bitis; kayit.kazanilan += o.bitis; kayit.ezilen += sayac.ezme + sayac.vurus; kayit.takla += sayac.takla; kayit.bolumBitti++; kayit.enBolum = Math.max(kayit.enBolum, Math.min(SON, bolum.no + 1));
     kaydet();
-    var tank = kam.tur==='tank';
+    function satir(ad, n, o){ return n ? '<tr><td>' + ad + ' × ' + n + '</td><td>🪙 ' + n*o + '</td></tr>' : ''; }
     $('sonucTablo').innerHTML =
-      '<tr><td>🚗 Ezilen araba × ' + sayac.ezme + '</td><td>🪙 ' + sayac.ezme*(tank?o.ezmeTank:o.ezme) + '</td></tr>' +
+      (CK.ezebilir(kam) ? '<tr><td>🚗 Ezilen araba × ' + sayac.ezme + '</td><td>🪙 ' + sayac.ezme*ezmeOdul() + '</td></tr>' : '') +
+      satir('🦘 Üstünden uçulan araba', sayac.atla, o.atla) + satir('💨 Hızlı geçiş', sayac.surat, o.surat) + satir('🎯 Vurulan araba', sayac.vurus, ezmeOdul()) + satir('🎯 Vurulan hedef', sayac.hedef, o.hedef) + satir('🛢️ Devrilen hedef', sayac.carp, o.carp) +
       '<tr><td>🔄 Takla × ' + sayac.takla + '</td><td>🪙 ' + sayac.takla*o.takla + '</td></tr>' +
       '<tr><td>🌀 Fırıl × ' + sayac.firil + '</td><td>🪙 ' + sayac.firil*o.firil + '</td></tr>' +
       '<tr><td>🦘 Zıplama × ' + sayac.zipla + '</td><td>🪙 ' + sayac.zipla*o.zipla + '</td></tr>' +
@@ -254,26 +294,34 @@ import { sahneKur } from './sahne.js';
   }
 
   /* --- Garaj --- */
+  /* araç resimleri tek tek çizilir ki garaj eski iPad'de de hemen açılsın */
+  var resimSira = [], resimT = 0;
+  function resimSonraki(){ resimT = 0; var r = resimSira.shift(); if (!r || ekranAdi !== 'garaj') { resimSira = []; return; } S3.resim(r[0], r[1]); if (resimSira.length) resimT = setTimeout(resimSonraki, 16); }
   function garajYenile(){
-    $('garajPara').textContent = '🪙 ' + kayit.para;
+    resimSira = [];
+    $('garajPara').textContent = '🪙 ' + kayit.para + (hediye.length ? ' · 🎁 Arabalarına parçalar hediye!' : '');
     var l = $('garajListe'); l.innerHTML = '';
     ARACLAR.map(kamyonBul).forEach(function(k){
       var secili = kayit.secili === k.id;
       var d = document.createElement('div'); d.className = 'kart' + (secili ? ' secili' : '');
       var kc = document.createElement('canvas'); kc.width = 380; kc.height = 220; d.appendChild(kc);
-      S3.resim(k, kc);
+      var sahip = kayit.sahip.indexOf(k.id) >= 0, fiyat = CK.fiyat(k), dn = sahip ? CK.donat(k, kayit) : k; resimSira.push([dn, kc]);
       var ad = document.createElement('div'); ad.className = 'ad'; ad.textContent = (k.tur==='tank'?'🪖 ':k.tur==='araba'?'🏎️ ':'') + k.ad; d.appendChild(ad);
       var bilgi = document.createElement('div'); bilgi.className = 'bilgi';
-      bilgi.textContent = ('Hız ' + '★'.repeat(Math.max(1, Math.round((k.hiz-440)/50)+1)) + ' · Takla ' + '★'.repeat(Math.max(1, Math.round((k.donus-5.6)/0.6)+1)));
+      bilgi.textContent = ('Hız ' + '★'.repeat(Math.max(1, Math.round((dn.hiz-440)/50)+1)) + ' · Takla ' + '★'.repeat(Math.max(1, Math.round((k.donus-5.6)/0.6)+1)));
       d.appendChild(bilgi);
+      var guc = document.createElement('div'); guc.className = 'guc'; guc.textContent = k.tur === 'tank' ? '🎯 Ateş eder, ezer' : CK.ezebilir(dn) ? '💪 Arabaları ezer' : '🦘 Arabaların üstünden uçar'; d.appendChild(guc);
       var bt = document.createElement('button');
       if (secili){ bt.textContent = '✔ Seçili'; bt.className = 'gri'; bt.disabled = true; }
-      else if (kayit.sahip.indexOf(k.id) < 0){ var yeter = kayit.para >= k.fiyat;
-        bt.textContent = '🪙 ' + k.fiyat + (yeter ? ' Al' : ''); bt.className = yeter ? 'turuncu' : 'gri'; bt.disabled = !yeter;
-        bt.onclick = function(){ if (kayit.para < k.fiyat || kayit.sahip.indexOf(k.id) >= 0) return; kayit.para -= k.fiyat; kayit.sahip.push(k.id); kayit.secili = k.id; kaydet(); efekt.satin(); anlat('satin', true); garajYenile(); }; }
+      else if (!sahip){ var yeter = kayit.para >= fiyat;
+        bt.textContent = '🪙 ' + fiyat + (yeter ? ' Al' : ''); bt.className = yeter ? 'turuncu' : 'gri'; bt.disabled = !yeter;
+        bt.onclick = function(){ if (kayit.para < fiyat || kayit.sahip.indexOf(k.id) >= 0) return; kayit.para -= fiyat; kayit.sahip.push(k.id); kayit.secili = k.id; kaydet(); efekt.satin(); anlat('satin', true); garajYenile(); }; }
       else { bt.textContent = 'Bunu sür'; bt.className = 'yesil'; bt.onclick = function(){ kayit.secili = k.id; kaydet(); garajYenile(); }; }
-      d.appendChild(bt); l.appendChild(d);
+      d.appendChild(bt);
+      if (sahip && k.tur === 'araba'){ var pb = document.createElement('button'), pn = CK.PARCA.filter(function(p){ return CK.parcaTakili(kayit, k.id, p.id); }).length; pb.className = 'kucuk'; pb.textContent = '🔧 Parçalar ' + pn + '/4'; pb.onclick = function(){ parcaAc(k.id); }; d.appendChild(pb); }
+      l.appendChild(d);
     });
+    if (!resimT) resimT = setTimeout(resimSonraki, 16);
   }
 
   /* --- Ayarlar --- */
@@ -297,6 +345,8 @@ import { sahneKur } from './sahne.js';
   $('bolumKapat').onclick = function(){ ekranAc('menu'); };
   $('garajAc').onclick = function(){ sesBaslat(); ekranAc('garaj'); anlat('garaj'); };
   $('garajKapat').onclick = function(){ ekranAc('menu'); };
+  $('parcaKapat').onclick = function(){ ekranAc('garaj'); };
+  $('parcaSur').onclick = function(){ kayit.secili = parcaArac.id; kaydet(); bolumBaslat(secBolum); };
   $('ayarAc').onclick = function(){ sesBaslat(); ekranAc('ayarlar'); };
   $('ayarKapat').onclick = function(){ ekranAc('menu'); };
   $('menuCik').onclick = $('durduCik').onclick = $('sonucCik').onclick = function(){ location.href = '../'; };
@@ -316,9 +366,10 @@ import { sahneKur } from './sahne.js';
     el.addEventListener('pointerdown', function(e){ e.preventDefault(); sesBaslat(); aktif[e.pointerId]=1; try{ el.setPointerCapture(e.pointerId); }catch(x){} guncelle(); });
     ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){ el.addEventListener(t, function(e){ delete aktif[e.pointerId]; guncelle(); }); });
   }
-  ped('gaz','gaz'); ped('fren','fren'); ped('gosteri','gosteri'); ped('nitro','nitro'); ped('firil','firil');
-  var TUS = {ArrowRight:'gaz', KeyD:'gaz', ArrowLeft:'fren', KeyA:'fren', ArrowUp:'gosteri', KeyW:'gosteri', ShiftLeft:'nitro', ShiftRight:'nitro', KeyN:'nitro', ArrowDown:'firil', KeyS:'firil'};
+  ped('gaz','gaz'); ped('fren','fren'); ped('gosteri','gosteri'); ped('nitro','nitro'); ped('firil','firil'); ped('ates','ates');
+  var TUS = {ArrowRight:'gaz', KeyD:'gaz', ArrowLeft:'fren', KeyA:'fren', ArrowUp:'gosteri', KeyW:'gosteri', ShiftLeft:'nitro', ShiftRight:'nitro', KeyN:'nitro', ArrowDown:'firil', KeyS:'firil', KeyF:'ates', Enter:'ates'};
   window.addEventListener('keydown', function(e){ if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return; /* kutuya yazarken sürüş tuşları karışmasın */
+    if (e.code === 'Enter' && ekranAdi !== 'oyun') return;
     if (TUS[e.code]){ girdi[TUS[e.code]] = true; sesBaslat(); e.preventDefault(); } if (e.code==='Space' && ekranAdi==='oyun') efekt.korna(); });
   window.addEventListener('keyup', function(e){ if (TUS[e.code]){ girdi[TUS[e.code]] = false; } });
   document.addEventListener('visibilitychange', function(){ if (document.hidden && ekranAdi==='oyun') $('hudDur').onclick(); });
