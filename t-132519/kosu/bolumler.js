@@ -37,7 +37,7 @@ bolumListe=function(){var l=el('liste'),k=oku(BITEN)||{};l.textContent='';
  BOLUMLER.forEach(function(b,i){var no=i?i+1:'',y=oku(yarimAd(b)),d=ek(l,'div','bol'),t=ek(d,'canvas'),s=ek(d,'div','yan'),p;t.width=300;t.height=200;t.setAttribute('aria-hidden','true');b.tuval=t;
   ek(s,'h2','',(i+1)+'. '+b.ad);ek(s,'p','',y?'Koşun yarım kaldı, seni bekliyor.':b.alt);if(k[b.id])ek(s,'span','bitti','Bitirdin');
   p=ek(s,'div','dug');if(y){var u=ek(p,'button','','Kaldığın yerden koş');u.id='surer'+no;u.onclick=function(){bolumSec(b,y);};}
-  var a=ek(p,'button',y?'ikinci':'',y?'Baştan başla':'Koşmaya başla');a.id='basla'+no;a.onclick=function(){bolumSec(b);};});
+  var a=ek(p,'button',y?'ikinci':'',y?'Baştan başla':no===1?'Koşmaya başla':'Başla');a.id='basla'+no;a.onclick=function(){bolumSec(b);};});
  bolumCiz();};
 bolumCiz=function(){BOLUMLER.forEach(function(b){if(!b.tuval||!b.hazir)return;var c=b.tuval.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,300,200);c.save();b.resim(c,300,200);c.restore();});};
 el('yine').onclick=function(){bolumSec(BOLUM);};el('bolumlere').onclick=secim;
