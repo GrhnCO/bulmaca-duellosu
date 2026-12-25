@@ -19,7 +19,7 @@ const TEMA3 = [
 
 export function sahneKur(kanvas, C) {
   const cizer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: 'high-performance' });
-  cizer.shadowMap.enabled = true; cizer.shadowMap.type = THREE.PCFShadowMap; cizer.toneMapping = THREE.ACESFilmicToneMapping; cizer.toneMappingExposure = 0.86;
+  cizer.debug.checkShaderErrors = false; /* gölgelendirici denetimi açılışı bekletiyordu */ cizer.shadowMap.enabled = true; cizer.shadowMap.type = THREE.PCFShadowMap; cizer.toneMapping = THREE.ACESFilmicToneMapping; cizer.toneMappingExposure = 0.86;
   const sahne = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(44, 1, 0.5, 420), dk = new THREE.PerspectiveCamera(44, 1, 0.5, 420);
   const pm = new THREE.PMREMGenerator(cizer), cevre = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); sahne.environment = cevre; sahne.environmentIntensity = 0.32;
   const goge = new THREE.HemisphereLight(0xffffff, 0x888888, 1.2), gunes = new THREE.DirectionalLight(0xffffff, 1.8); gunes.castShadow = true; gunes.shadow.mapSize.set(1536, 1536);
@@ -163,6 +163,9 @@ export function sahneKur(kanvas, C) {
     const k = Math.min(1, 1000 / w); cizer.setPixelRatio(1); cizer.setSize(Math.round(w * k), Math.round(h * k), false); cizer.render(gs, gk); hedef.getContext('2d').drawImage(kanvas, 0, 0, w, h); T.kok.scale.setScalar(1); T.kok.position.z = ez; T.kok.rotation.y = er; gs.remove(T.kok); if (es) es.add(T.kok); }
   const resimler = {}; function resim(hedef, o) { const k = [o.gv, o.nm, o.boya].join('|'); if (!resimler[k]) { const T = tankYap(C, Object.assign({ sl: {} }, o)), q = C.tuval(300, 156); garajCiz(q, T, 0.95, 1.6 + T.olcu.yuk * 0.9, 4.4 + T.olcu.L * 1.42); T.at(); resimler[k] = q; } hedef.drawImage(resimler[k], -150, -78); }
 
+  /* Açılış: gölgelendiriciler arka planda derlenir, sayfa donmaz; takılırsa 6 saniyede yine de açılır */
+  function hazirla(bitti) { let b = false; const son = () => { if (!b) { b = true; bitti(); } }; setTimeout(son, 6000); const m = ['top', 'mk'].map(mermiAl); /* ilk atışta takılmasın */ cizer.compileAsync(sahne, kamera).then(son, son); m.forEach((x) => { x.visible = false; }); }
+
   kanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.getElementById('hata').style.display = 'flex'; });
-  return { kayma, boyut, bolumKur, tankTak, get tank() { return tank; }, get dev() { return dev; }, kamera, duragan, durus, menuKam, ekran, isin, hedefKur, hedefSil, hedefCiz, rayTakim, ipTakim, kutuTakim, takimGit, sandikKoy, sandikSil, devKur, devYik, parcala, duman, mermiAl, mermiKoy, nisanCiz, adim, ciz, olc, garajCiz, resim, geriDon: kaliteUygula, temizle, bilgi: () => ({ kal, cagri: cizer.info.render.calls, ucgen: cizer.info.render.triangles, geo: cizer.info.memory.geometries, doku: cizer.info.memory.textures }) };
+  return { hazirla, kayma, boyut, bolumKur, tankTak, get tank() { return tank; }, get dev() { return dev; }, kamera, duragan, durus, menuKam, ekran, isin, hedefKur, hedefSil, hedefCiz, rayTakim, ipTakim, kutuTakim, takimGit, sandikKoy, sandikSil, devKur, devYik, parcala, duman, mermiAl, mermiKoy, nisanCiz, adim, ciz, olc, garajCiz, resim, geriDon: kaliteUygula, temizle, bilgi: () => ({ kal, cagri: cizer.info.render.calls, ucgen: cizer.info.render.triangles, geo: cizer.info.memory.geometries, doku: cizer.info.memory.textures }) };
 }

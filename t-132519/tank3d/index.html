@@ -88,10 +88,17 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   .uc{font-weight:900;white-space:nowrap;-webkit-text-stroke:6px rgba(24,29,33,.85);paint-order:stroke fill}
   #hata{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#EFE9DB;color:#22282c;font-size:21px;font-weight:700;text-align:center;padding:20px;z-index:60}
   #hata a{display:inline-block;margin-top:18px;background:#C7622B;color:#fff;border-radius:14px;padding:16px 26px;text-decoration:none}
+  /* Açılış göstergesi: yalnız transform oynar, sayfa meşgulken de akar */
+  #hazir{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#56616d;color:#EFE9DB;font-size:26px;font-weight:900;overflow:hidden}
+  #hazir svg{width:190px;height:auto;animation:hsal 2.4s ease-in-out infinite alternate}#hazir .t{transform-box:fill-box;transform-origin:center;animation:hdon 3s linear infinite}
+  #hyol{width:240px;height:10px;border-radius:5px;background:#434d57;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#C7622B;animation:hgit 2.4s ease-in-out infinite alternate}
+  @keyframes hdon{to{transform:rotate(360deg)}}@keyframes hgit{to{transform:translateX(150px)}}@keyframes hsal{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 </style>
+<link rel="preload" as="script" href="oyun.js?v=2">
 </head>
 <body>
 <canvas id="sahne"></canvas>
+<div id="hazir" role="status"><svg viewBox="0 0 220 108" aria-hidden="true"><path d="M112 34h96v11h-96z" fill="#4a5a35"/><path d="M58 22h58l12 30H46z" fill="#6b7f4a"/><path d="M22 50h130l14 20-10 8H20L10 66z" fill="#5a6d3e"/><rect x="16" y="72" width="140" height="32" rx="16" fill="#1f262b"/><g class="t"><circle cx="38" cy="88" r="13" fill="#2b343b"/><path d="M29 88h18M38 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="70" cy="88" r="13" fill="#2b343b"/><path d="M61 88h18M70 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="102" cy="88" r="13" fill="#2b343b"/><path d="M93 88h18M102 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="134" cy="88" r="13" fill="#2b343b"/><path d="M125 88h18M134 79v18" stroke="#8b979f" stroke-width="3"/></g></svg><div>Tank hazırlanıyor</div><div id="hyol"><i></i></div></div>
 <div id="hud"><div class="kutu"><canvas data-altin width="48" height="48"></canvas><span id="hPara">0</span></div><div class="kutu"><span id="hBol">Bölüm 1</span><span id="durak"></span></div></div>
 <div id="mesaj" role="status"><span></span></div>
 <div id="tus"><div><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button></div><button id="dur">Dur</button></div>
@@ -116,7 +123,10 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script src="../ortak/cikis.js"></script>
 <div id="hata"><div>Bu cihazda 3 boyutlu görüntü açılamadı.<br>Kazandıkların duruyor.<br><a href="../tank/">Tank Ustası'nı aç</a></div></div>
 <script src="../tank/ciz.js?v=1"></script>
-<script>window.addEventListener('error',function(){if(!window.TANK)document.getElementById('hata').style.display='flex';});</script>
-<script src="oyun.js?v=1"></script>
+<script>window.addEventListener('error',function(){if(!window.TANK){document.getElementById('hata').style.display='flex';}});</script>
+<script>
+/* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun.js?v=2';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+</script>
 </body>
 </html>
