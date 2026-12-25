@@ -33,7 +33,8 @@ function para(){ return Math.max(0, K.kz-K.hc); }
 function rutbe(){ var r = RUTBE[0], s = null; RUTBE.forEach(function(x){ if (K.th >= x[0]) r = x; else if (!s) s = x; }); return {ad:r[1], sonra:s}; }
 
 var K = birles(bos(), birles(birles(bos(), oku(A2)), oku(A1)));
-function kaydet(){ try { var j = JSON.stringify(K); localStorage.setItem(A1, j); localStorage.setItem(A2, j); } catch(e){} }
+/* Önce diskteki kayıtla birleşir: 3 boyutlu oyun ayrı sekmede açıksa biri ötekinin kazancını ezmesin */
+function kaydet(){ try { K = birles(birles(bos(), oku(A1)), K); var j = JSON.stringify(K); localStorage.setItem(A1, j); localStorage.setItem(A2, j); } catch(e){} }
 var ayar = Object.assign({ses:1, muzik:true}, oku(AYR)||{});
 function ayarKaydet(){ try { localStorage.setItem(AYR, JSON.stringify(ayar)); } catch(e){} }
 
