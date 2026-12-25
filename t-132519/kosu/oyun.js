@@ -420,12 +420,21 @@ var no=0,son0=0;
 /* sayfa yeni sürüme geçerse oyun aynı yerden sürer */
 var KEY=['x','k','topla','bal2','di','si','on','yil','omuzBit','telBit','izBit','balA','havA','om1','tu','kp','trn','cik','kah'];
 function surdur(){var h=window.claude&&window.claude.hot;if(!h)return;try{h.snapshot(function(){if(!O||O.mod==='bekle'||O.bitti)return{};var o={};KEY.forEach(function(k){o[k]=O[k];});return{kosu:o};});
- var al=function(d){var o=d&&d.kosu;if(!o||typeof o.x!=='number')return;basla();O.gir=GIR;KEY.forEach(function(k){if(o[k]!=null)O[k]=o[k];});O.x=Math.max(B.bas,O.x-60);if(O.omuzBit!==1&&O.x>B.omuz.a)O.x=B.omuz.a-200;O.A.x=O.x+(O.on==='anne'?205:-150);O.Ba.x=O.x+(O.on==='baba'?205:-150);O.cam=O.x-VW*.34;if(O.trn)O.tx=O.cam+5000;O.balon=null;ipucu('Kaldığın yerden devam!',3);};
+ var al=function(d){var o=d&&d.kosu;if(o&&typeof o.x==='number')kaldigi(o);};
  if(h.ready)h.ready(al);else al(h.data);}catch(e){}}
+function kaldigi(o){basla();O.gir=GIR;KEY.forEach(function(k){if(o[k]!=null)O[k]=o[k];});O.x=Math.max(B.bas,O.x-60);if(O.omuzBit!==1&&O.x>B.omuz.a)O.x=B.omuz.a-200;O.A.x=O.x+(O.on==='anne'?205:-150);O.Ba.x=O.x+(O.on==='baba'?205:-150);O.cam=O.x-VW*.34;if(O.trn)O.tx=O.cam+5000;O.balon=null;ipucu('Kaldığın yerden devam!',3);}
 function basla(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}yeni();O.no=++no;O.mod='oyna';$('bas').hidden=true;$('bit').hidden=true;if(no>1)O.gir=-.01;else ipucu('Parmağını ileri it, koş',4);}
-$('dur').onclick=function(){EL.bas=null;TUS={};window.CIKIS.sor('Mola! Koşuya devam mı?');};
+/* Mola menüsü ortak dosyada (../ortak/cikis.js). Çıkınca koşu yarım kalmaz: yer, eşyalar ve balonlar yazılır, sonra oradan sürer. */
+var YARIM='kosu_yarim';
+function yarimYaz(){try{if(!O||O.mod==='bekle')return;if(O.bitti||O.mod==='son'){localStorage.removeItem(YARIM);return;}if(O.gir<GIR)return;var o={};KEY.forEach(function(k){o[k]=O[k];});localStorage.setItem(YARIM,JSON.stringify(o));}catch(e){}}
+function yarimOku(){try{var o=JSON.parse(localStorage.getItem(YARIM)||'null');return o&&typeof o.x==='number'?o:null;}catch(e){return null;}}
+function yarimGoster(){$('surer').hidden=!yarimOku();}
+$('surer').onclick=function(){var o=yarimOku();if(o)kaldigi(o);else basla();};yarimGoster();
+addEventListener('pagehide',yarimYaz);
+window.MOLA={oyunda:function(){return $('bas').hidden&&$('bit').hidden;},not:'Çıkarsan koşu burada bekler, sonra kaldığın yerden sürer.',
+ dur:function(){EL.bas=null;TUS={};yarimYaz();},ek:[{ad:'↺ Baştan başla',yap:basla}]};
 $('basla').onclick=basla;$('yine').onclick=basla;
-function dongu(t){requestAnimationFrame(dongu);var d=Math.min(.05,(t-son0)/1000||0);son0=t;$('dur').hidden=!window.CIKIS||!$('bas').hidden||!$('bit').hidden;if(!document.hidden&&!document.getElementById('cikP')){while(d>0){var q=Math.min(d,1/60);adim(q);d-=q;}sahne();}}
+function dongu(t){requestAnimationFrame(dongu);var d=Math.min(.05,(t-son0)/1000||0);son0=t;if(!document.hidden&&!document.getElementById('cikP')){while(d>0){var q=Math.min(d,1/60);adim(q);d-=q;}sahne();}}
 window.__adim=function(d){adim(d);};window.__ciz=function(){sahne();};
 var kal=ADLAR.length;ADLAR.forEach(function(a){var i=new Image();i.onload=i.onerror=function(){if(--kal===0){yuzler(RES);yeni();O.no=0;surdur();if(!window.__elle)requestAnimationFrame(dongu);else sahne();}};i.src='img/'+a+'.webp?v=1';RES[a]=i;});
 }

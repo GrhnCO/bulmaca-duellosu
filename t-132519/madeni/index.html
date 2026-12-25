@@ -79,10 +79,10 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <body>
 <div id="app"></div>
 <canvas id="cv"></canvas>
-<div id="hud"><button id="hEv" style="background:#C2410C;color:#fff;font-weight:800">⬅ Çık</button><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
+<div id="hud"><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
 <div id="bal"></div>
 <div id="panel"></div>
-<script src="../ortak/cikis.js"></script>
+<script src="../ortak/cikis.js?v=3"></script>
 <script>
 if(typeof document!=='undefined'){
 (function(){
@@ -291,7 +291,10 @@ var balT=0;function balon(t,sn){var b=$('bal');b.textContent=t;b.style.display='
 function kap(){return 8+4*DY.lv(K,'kepce')+DY.makine(K).kap;}
 function hudYaz(){var y=DY.yakit(K),mx=Math.max(60,DY.yakitOrani(K)*10);$('hYb').style.width=Math.min(100,y/mx*100)+'%';$('hYb').style.background=y<10?'#FFB74D':'#66BB6A';
  $('hY').textContent=Math.ceil(y)+' sn';$('hA').textContent='🪙 '+Math.floor(DY.altin(K));$('hT').textContent='💎 '+DY.tas(K);$('hK').textContent='🪣 '+O.yukN()+'/'+kap();var m=O.alan.mz;$('hM').textContent=DY.MALZEME[m].ik+' '+DY.malzeme(K,m);}
-$('hEv').onclick=function(){ana();};
+/* Mola menüsü ortak dosyada. Açıklama penceresi ya da su molası açıkken düğme görünmez. */
+window.MOLA={oyunda:function(){return !!O&&$('panel').style.display!=='flex'&&!document.getElementById('dymola');},not:'Altının, taşların ve yükün kayıtlı.',
+ dur:function(){kaydet();O.bas=false;O.hedef=null;O.dur=true;},devam:function(){if(O)O.dur=false;},
+ ek:[{ad:'⛏️ Maden evi',yap:function(){ana();}}]};
 function dokun(e){if(!O||O.dur)return;var r=cv.getBoundingClientRect();O.hedef={x:e.clientX-r.left,y:Math.max(ust+10,e.clientY-r.top)};SES.ac();}
 cv.addEventListener('pointerdown',function(e){O&&(O.bas=true);dokun(e);});
 cv.addEventListener('pointermove',function(e){if(O&&O.bas)dokun(e);});

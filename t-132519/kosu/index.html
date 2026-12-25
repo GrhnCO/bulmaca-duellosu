@@ -10,8 +10,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#54504d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#23282c;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#dur{left:calc(12px + env(safe-area-inset-left))}#ses{right:calc(12px + env(safe-area-inset-right))}
-#ses,#dur{position:fixed;top:calc(12px + env(safe-area-inset-top));height:44px;padding:0 14px;border:0;border-radius:12px;background:#23282cd9;color:#f1efe9;font:600 15px system-ui,sans-serif}
+#ses{right:calc(12px + env(safe-area-inset-right))}
+#ses{position:fixed;top:calc(12px + env(safe-area-inset-top));height:44px;padding:0 14px;border:0;border-radius:12px;background:#23282cd9;color:#f1efe9;font:600 15px system-ui,sans-serif}
 .ort{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px 18px calc(96px + env(safe-area-inset-bottom));background:#23282c80}
 .kut{background:#f1efe9;border-radius:18px;padding:24px 26px;max-width:460px;width:100%;text-align:center;max-height:100%;overflow:auto}
 h1{margin:0 0 10px;font-size:32px;line-height:1.1;font-weight:850;letter-spacing:-.5px}
@@ -24,13 +24,11 @@ h1{margin:0 0 10px;font-size:32px;line-height:1.1;font-weight:850;letter-spacing
 <body>
 <canvas id="t"></canvas>
 <button id="ses">Ses açık</button>
-<button id="dur" hidden>Dur</button>
-<div class="ort" id="bas"><div class="kut"><h1>Koş Tofita-san!</h1><p>Parmağını <b>ileri it</b>, koş. <b>Zıpla</b> düğmesiyle çukurları geç.</p><p>Annenle baban koşarken eşyalarını düşürüyor. Hepsini topla, bahçe kapısına yetiş, sonra parka koş!</p><button id="basla">Koşmaya başla</button></div></div>
+<div class="ort" id="bas"><div class="kut"><h1>Koş Tofita-san!</h1><p>Parmağını <b>ileri it</b>, koş. <b>Zıpla</b> düğmesiyle çukurları geç.</p><p>Annenle baban koşarken eşyalarını düşürüyor. Hepsini topla, bahçe kapısına yetiş, sonra parka koş!</p><button id="surer" hidden>Kaldığın yerden koş</button><button id="basla">Koşmaya başla</button></div></div>
 <div class="ort" id="bit" hidden><div class="kut"><h1>Yetiştiniz!</h1><p id="bityaz"></p><button id="yine">Yeniden koş</button></div></div>
-<script src="ciz.js?v=7"></script>
-<script src="arac.js?v=7"></script>
-<script src="oyun.js?v=7"></script>
-<script>window.CIKIS_GIZLE=function(){return document.getElementById("bas").hidden&&document.getElementById("bit").hidden;};</script>
-<script src="../ortak/cikis.js"></script>
+<script src="ciz.js?v=8"></script>
+<script src="arac.js?v=8"></script>
+<script src="oyun.js?v=8"></script>
+<script src="../ortak/cikis.js?v=3"></script>
 </body>
 </html>

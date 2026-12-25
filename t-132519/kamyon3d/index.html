@@ -109,6 +109,7 @@
 
 /* 24.12: iPad Safari'de kutulara yazılabilsin (sayfadaki user-select:none kutulara geçmesin) */
 input,textarea,select{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto!important}
+#hudDur,#durdu>*{display:none!important}
 </style>
 </head>
 <body>
@@ -181,5 +182,20 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="hata"><div>Bu cihazda 3B görüntü açılamadı.<br><br><a href="../kamyon/">🛻 Eski Dev Teker Şov'u aç</a></div></div>
 <div id="yukl">🛻 Pist hazırlanıyor…</div>
 <script src="oyun.js?v=2"></script>
+<script src="../ortak/cikis.js?v=3"></script>
+<script>
+/* Mola menüsü ortak dosyada; oyunun kendi durdurma düğmeleri saklı durur, menü onları kullanır. */
+(function(){
+  var $=function(id){return document.getElementById(id);};if(!window.__DT)return;
+  var dur=$('hudDur').onclick;
+  window.MOLA={oyunda:function(){return __DT.durum().ekran==='oyun';},not:'Altınların kasada, kaybolmaz.',
+    dur:function(){window.dispatchEvent(new Event('pagehide'));/* altınları kasaya koyar */dur();},
+    devam:function(){$('devam').onclick();},
+    ek:[{ad:'↺ Baştan başla',yap:function(){$('bastan').onclick();}},{ad:'🏁 Oyunun menüsü',yap:function(){$('anaMenu').onclick();}}]};
+  $('hudDur').onclick=function(){if(MOLA.oyunda())CIKIS.mola();};
+  $('menuCik').onclick=$('sonucCik').onclick=CIKIS.cik;
+  CIKIS.goster(0); /* menüde ve sonuçta kendi "Oyunlara dön" düğmesi var */
+})();
+</script>
 </body>
 </html>
