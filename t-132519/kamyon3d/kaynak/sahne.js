@@ -581,7 +581,7 @@ export function sahneKur(kanvas, CK) {
     /* altınlar */
     const ag = mergeGeometries([sil(0.29, 0.29, 0.09, 28).rotateX(Math.PI / 2).toNonIndexed(), ...[-1, 1].flatMap((s) => { const y = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.075 : 0.165; y[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } y.closePath(); return [new THREE.TorusGeometry(0.265, 0.03, 6, 28).translate(0, 0, s * 0.045).toNonIndexed(), new THREE.ExtrudeGeometry(y, { depth: 0.03, bevelEnabled: false }).translate(0, 0, s > 0 ? 0.04 : -0.07)]; })]);
     const al = new THREE.InstancedMesh(ag, M(0xF0BC3E, { roughness: 0.42, metalness: 0.55 }), Math.max(1, b.altinlar.length)); al.frustumCulled = false; al.castShadow = true; D.add(al); D.userData.altin = al;
-    D.traverse((o) => { if (o !== D && !o.isLight) { o.updateMatrix(); o.matrixAutoUpdate = false; } }); if (D.userData.dev) { const v = D.userData.dev; [...v.p, ...v.dg, ...v.ls, ...v.tp].forEach((o) => { o.matrixAutoUpdate = true; }); }
+    D.traverse((o) => { if (o !== D && !o.isLight) { o.updateMatrix(); o.matrixAutoUpdate = false; } }); if (D.userData.dev) { const v = D.userData.dev; [...v.p, ...v.dg, ...v.ls, ...v.tp, v.ok].forEach((o) => { o.matrixAutoUpdate = true; }); }
     return D;
   }
 
@@ -642,7 +642,11 @@ export function sahneKur(kanvas, CK) {
     p.forEach((o) => { o.userData.t = 0; });
     const dg = B.dugme.map((d) => { const g = new THREE.Group(), X = d.x * U; koy(g, sil(1.05, 1.15, 0.1, 28), MAT.sasi, 0, 0.05, 0); const k = koy(g, sil(0.82, 0.86, 0.2, 28), sari, 0, 0.16, 0); k.castShadow = false; g.position.set(X, yol(X), 0); D.add(g); return k; });
     const ls = [0, 1, 2, 3].map(() => { const t = tekerYap(0.62, 0.7, '#A9A07C', true); t.visible = false; D.add(t); return t; }), tp = [0, 1, 2].map(() => { const t = new THREE.Mesh(new THREE.SphereGeometry(0.4, 18, 12), sari); t.castShadow = true; t.visible = false; D.add(t); return t; });
-    return { K, p, dg, ls, tp, sal: 0 };
+    /* yol gösteren ok: mat, yavaşça iner kalkar, yanıp sönmez */
+    const ok = new THREE.Group(), om = m('#E8E2D0', { roughness: 1 }), o2 = m('#3F6E9A', { roughness: 1 });
+    koy(ok, new THREE.ConeGeometry(0.78, 0.95, 4), o2, 0, 0.48, 0, Math.PI, Math.PI / 4); koy(ok, yk(0.55, 1.1, 0.55, 0.08), o2, 0, 1.45, 0); koy(ok, yk(0.72, 0.16, 0.72, 0.05), om, 0, 2.05, 0);
+    ok.visible = false; D.add(ok);
+    return { K, p, dg, ls, tp, ok, okB: 0, sal: 0 };
   }
   function devCiz(dt) {
     const B = bolum.boss, D = dunya.userData.dev; if (!D) return;
@@ -653,6 +657,9 @@ export function sahneKur(kanvas, CK) {
       if (i < dusen) { u.t = Math.min(1.5, u.t + dt); const t = u.t, h = (i % 2 ? 1 : -1) * (0.5 + (i % 3) * 0.35), yer = 0.35; o.position.set(e.x + h * t * 1.3 + (i % 4 - 1.5) * 0.2 * t, Math.max(yer, e.y + 1.4 * t - 4.6 * t * t), e.z - t * (2.6 + (i % 3) * 0.7 + e.z * 0.5)); o.rotation.set(t * 0.9, 0, -h * t * 1.2); }
       else { o.position.set(e.x + Math.sin(eg) * e.y, e.y, e.z); o.rotation.set(0, 0, -eg); }
     });
+    const od = B.can > 0 && B.ok >= 0 ? B.dugme[B.ok] : null; if (od && D.okB < 0.02) D.okX = od.x;
+    D.okB += ((od && od.x === D.okX ? 1 : 0) - D.okB) * Math.min(1, dt * 4); D.ok.visible = D.okB > 0.02;
+    if (D.ok.visible) { const X = D.okX * U; D.ok.position.set(X, yol(X) + 2.9 + Math.sin(D.sal * 3) * 0.28, 0); D.ok.scale.setScalar(D.okB); }
     B.dugme.forEach((d, i) => { const y = d.hazir && B.can > 0 ? 0.16 : 0.04; D.dg[i].position.y += (y - D.dg[i].position.y) * Math.min(1, dt * 8); });
     D.ls.forEach((t, i) => { const l = B.lastik[i]; t.visible = !!l; if (l) { const X = l.x * U, q = l.dt || 0; t.position.set(X, yol(X) + 0.62 + Math.max(0, 2.4 * q - 2.4 * q * q), -q * 3); t.rotation.set(q * 2, 0, -X / 0.62 * -1); } });
     D.tp.forEach((t, i) => { const q = B.top[i]; t.visible = !!q; if (q) { const a = q.x0 * U, z = (B.x - 40) * U, f = q.t; t.position.set(a + (z - a) * f, yol(a) + 0.4 + (3 - 0.4) * f + 4 * f * (1 - f) * 2.2, 0); } });
