@@ -1529,8 +1529,8 @@ function renderOyunlar(){stopTimer();window.scrollTo(0,0);let K=null;try{if(type
   kart('kamyongo','kamyon/',OY_RESIM.kamyon,'🛻 Canavar Kamyon','Kamyonunu sür, zıpla, takla at!','🛻 Yeni kamyon: Madende 💎 taş kaz, Taş dükkânından al.<br>🚗 Yeni araba: Yarışta 🪙 altın topla.','#1E88E5')+
   kart('kamyon3dgo','kamyon3d/',OY_RESIM.kamyon,'🛻 Canavar Kamyon 3B','Kamyonunu üç boyutlu yolda sür, nitroyla uç!','🪙 Altın topla, garajdan yeni araç al.','#3949AB')+
   kart('arabago','araba/',OY_RESIM.araba,'🏁 Akıllı Araba Kupası','Soruları bil, yıldız topla, sonra yarış!','🚗 Her yarışı bitirince yeni bir araba açılır.','#2E7D32')+
-  '</div></div>';
- document.getElementById('hback').onclick=()=>renderStart();}
+  '</div><button class="btn big" id="oyalt" style="display:block;margin:20px auto calc(28px + env(safe-area-inset-bottom));min-height:60px;font-size:22px">🏠 Ana ekrana dön</button></div>';
+ document.getElementById('hback').onclick=()=>renderStart();document.getElementById('oyalt').onclick=()=>renderStart();}
 function renderRozet(){stopTimer();window.scrollTo(0,0);app.innerHTML=homeTop('Rozetlerim')+badgesHTML(S.who);document.getElementById('hback').onclick=()=>renderStart();}
 function renderAyar(){stopTimer();window.scrollTo(0,0);const w=S.who;const it=(id,t,ex)=>'<button class="mi" id="'+id+'"><span>'+t+'</span>'+(ex?'<small>'+ex+'</small>':'')+'<i aria-hidden="true">›</i></button>';
  app.innerHTML=homeTop('Ayarlar')+'<div class="lbl">Oyun</div><div class="menu">'+it('help2','❓ Nasıl oynanır?')+(giftSeen()?it('giftb','🎬 Geçmiş olsun videosu'):'')+'</div>'+
