@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Yakında: yeni oyunlardan tadımlık</title>
+<!-- 5 dakikalık kısa gösterim. Hiçbir kayda dokunmaz: oyunlar kapalı bir çerçevede (sandbox) açılır, orada gerçek kayıtlar okunamaz ve yazılamaz. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#F3EBDA;color:#26333f;font:600 19px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #1E5AA8;outline-offset:3px}
+#ust{position:sticky;top:0;z-index:5;background:#26415c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:14px}
+#geri{flex:none;border:0;border-radius:14px;background:#fff;color:#26415c;font-weight:800;padding:11px 18px;min-height:48px}
+#ust .s{flex:1;min-width:0}#sureY{font-weight:800;font-size:18px}
+.cu{height:12px;border-radius:6px;background:#4c6580;overflow:hidden;margin-top:5px}.cu i{display:block;height:100%;background:#E8B64C;width:100%}
+main{max-width:1000px;margin:0 auto;padding:22px 18px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 6px}h2{font-size:28px;line-height:1.2;margin:0 0 6px}p{margin:0 0 14px}
+#kart{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:20px 0 26px}
+.k{display:flex;flex-direction:column;text-align:left;border:0;border-radius:20px;background:#FFFDF7;padding:0 0 16px;overflow:hidden;box-shadow:0 2px 8px rgba(60,50,30,.18)}
+.k svg,.k .foto{display:block;width:100%;height:auto;aspect-ratio:400/220;object-fit:cover}
+.k b{font-size:23px;line-height:1.2;margin:12px 16px 2px}.k span{margin:0 16px;font-size:17px}
+.k .du{margin-top:auto;padding-top:10px;font-weight:800}
+.hazir .du{color:#22692a}.k .cu,.yuk .cu{background:#DDD3BE}.k .cu{margin:6px 16px 0}.k .cu i,.yuk .cu i{background:#C9822B}
+.hazir{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;padding:0;background:#DCEBD3}.hazir img{display:block;flex:1 1 300px;width:0;min-width:0;max-width:520px;height:auto}.hazir>div{flex:1 1 260px;padding:16px 4px;display:flex;flex-direction:column}
+.git{display:block;width:100%;max-width:520px;margin:0 auto;border:0;border-radius:20px;background:#1E5AA8;color:#fff;font-weight:800;font-size:23px;padding:18px;min-height:66px;text-align:center;text-decoration:none}
+.sahne{border-radius:20px;overflow:hidden;background:#DCE8EE;margin:0 0 14px}.sahne svg,.sahne .foto{display:block;width:100%;max-height:46vh;object-fit:contain}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.iki{grid-template-columns:1fr}}
+.yuk{background:#FFFDF7;border-radius:20px;padding:16px 18px}.yuk ul{list-style:none;margin:12px 0 0;padding:0}.yuk li{padding:4px 0}.yuk .cu{height:18px;border-radius:9px}
+.sec{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.sec button{flex:1 1 150px;border:3px solid transparent;border-radius:16px;background:#FFFDF7;font-weight:800;padding:13px 10px;min-height:56px}.sec button.a{border-color:#1E5AA8}
+.rnk{width:100%!important;margin:0 0 14px!important;box-shadow:none!important}
+#oyun{position:fixed;inset:0;z-index:4;background:#F3EBDA;display:none}#oyun iframe{position:absolute;left:0;right:0;bottom:0;width:100%;border:0;background:#dfe6ea}
+#son{text-align:center;max-width:620px;margin:7vh auto 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="ust"><button id="geri" hidden>◀ Geri</button><div class="s"><div id="sureY">Tadımlık: 5 dakika</div><div class="cu"><i id="sureC"></i></div></div></div>
+<main id="ana"></main>
+<div id="oyun"></div>
+<script src="../t-132519/ortak/renk.js?v=1" onerror="setTimeout(function(){location.reload()},1500)"></script>
+<script src="cizim.js?v=1" onerror="setTimeout(function(){location.reload()},1500)"></script>
+<script>
+(function(){
+'use strict';
+var TOPLAM = 300, OYUN = 75, ASIL = '../', $ = function(i){ return document.getElementById(i); }, ana = $('ana');
+/* Gerçek duruma göre elle güncellenir. yuzde: işin kabaca ne kadarı bitti. is: [bitti mi, yazı]. foto: varsa çizim yerine sabit resim. */
+var BITMEK = [[1,'Çizildi'],[1,'Çalışıyor'],[0,'Işıkları göze rahat gelsin diye ayarlanıyor'],[0,'Son deneme yapılacak']];
+var SIRADA = function(a){ return [[1,'Planı yapıldı'],[0,a],[0,'Oyuna takılacak'],[0,'Denenecek']]; };
+var K = [
+ {id:'heli', ad:'Helikopterler', kisa:'Üç çeşit helikopter geliyor!', yuzde:80, is:BITMEK, renk:'#6aa84f', tur:[['saldiri','Saldırı'],['nakliye','Nakliye'],['kesif','Keşif']],
+  uzun:'Kendin uçuracaksın. Füze atıp robot tankları vuracaksın. Hangisini ilk uçurmak istersin?'},
+ {id:'asker', ad:'Askerin silahları', kisa:'Üç oyuncak silah, tek düğme.', yuzde:80, is:BITMEK, renk:'#6aa84f', tur:[[0,'Tüfek'],[1,'Makineli'],[2,'Tabanca']],
+  uzun:'Tanktan inen asker silahını değiştirebilecek. Dokun, bak!'},
+ {id:'odul', ad:'Parça topla, araç kazan', kisa:'3 parça bul, aracı tamamla!', yuzde:80, is:BITMEK, renk:'#4a8fd1',
+  uzun:'Her bölümde bir parça kazanacaksın. Üç parça bir araç eder! Parçalara dokun, helikopteri tamamla.'},
+ {id:'ucak', ad:'Savaş uçağı', kisa:'Pilot sensin!', yuzde:10, is:SIRADA('Uçak çizilecek'), renk:'#a9b0b8',
+  uzun:'Gökyüzünde düşman uçaklarla kapışacaksın. Önce kolay olacak, sen öğrendikçe zorlaşacak.'},
+ {id:'top', ad:'Top', kisa:'En uzaktaki hedefe!', yuzde:10, is:SIRADA('Top çizilecek'), renk:'#c9a24a',
+  uzun:'Çok ama çok uzaktaki hedefleri vuracak. İyi nişan almak gerekecek.'},
+ {id:'zirhli', ad:'Zırhlı taşıyıcı', kisa:'İçinde 10 asker var!', yuzde:10, is:SIRADA('Araç çizilecek'), renk:'#8a6248',
+  uzun:'Sen süreceksin. Durunca 10 asker inecek ve sana yardım edecek.'}
+];
+/* Araç renkleri: test adresindeki gerçek oyunlar, garajı açık hâlde */
+var O = [
+ {ad:'Canavar Kamyon', yol:'kamyon3d/', bas:'#garajAc', kayit:{dt3d_kayit:{v:1,para:777,kazanilan:2000,sahip:['turuncu','mavi','tank1','seker'],secili:'turuncu',enBolum:5,bolumBitti:4,ezilen:10,takla:4}}},
+ {ad:'Şehir Yarışı', yol:'sehir/', bas:'#bTek', kayit:{sy_kayit:{v:1,kz:250,hc:100,sahip:['kivilcim','taksi','keci','mavi'],sec:['kivilcim','taksi'],zor:1,yaris:3,birinci:1}}},
+ {ad:'Akıllı Araba', yol:'araba/', bas:'#garaj', kayit:{}},
+ {ad:'Tank Ustası', yol:'tank/yeni.html', bas:'#garaja', kayit:{tk_acilis:'1',tk_kayit:{v:1,kz:900,hc:0,bol:4,yl:{1:3},gv:3,nm:2,hz:1,sl:{},by:{orman:1},sb:'orman',th:80,tm:3,bs:{}}}}
+];
+var kalan = TOPLAM, oyunKalan = 0, bitti = false, gor = {}, sayac = 0;
+try { var s0 = parseInt(sessionStorage.getItem('yenilik_kalan'), 10); if (s0 >= 0 && s0 <= TOPLAM) kalan = s0; } catch(e){}
+
+/* yarım yüklenmiş çizim: soldan yuzde kadarı boyalı, kalanı kesik çizgi */
+function resim(ic, y){ var id = 'm' + (++sayac), g = 400*y/100;
+ return '<svg viewBox="0 0 400 220" aria-hidden="true"><defs><clipPath id="'+id+'"><rect width="'+g+'" height="220"/></clipPath><clipPath id="'+id+'b"><rect x="'+g+'" width="'+(400-g)+'" height="220"/></clipPath></defs><rect width="400" height="220" fill="#DCE8EE"/>'
+  + (y < 100 ? '<g clip-path="url(#'+id+'b)" class="tas">'+ic.replace(/fill="#[0-9a-f]{6}"/gi,'fill="#EDF4F7"').replace(/stroke="#[0-9a-f]{6}"/gi,'stroke="#6f8ea3"').replace(/stroke-width="3"/g,'stroke-width="2.5" stroke-dasharray="7 6"')+'</g>' : '')
+  + '<g clip-path="url(#'+id+')">'+ic+'</g></svg>'; }
+function cizimi(k, renk, t){ return k.id === 'heli' ? CIZ[t || 'saldiri'](renk) : k.id === 'asker' ? CIZ.asker(renk, t || 0) : k.id === 'odul' ? CIZ.kesif(renk) : CIZ[k.id](renk); }
+function cubuk(y){ return '<div class="cu"><i style="width:'+y+'%"></i></div>'; }
+function durum(k){ return (k.yuzde < 30 ? 'Sırada bekliyor' : 'Yapılıyor') + ': %' + k.yuzde; }
+
+function liste(){
+ oyunuKapat(); $('geri').hidden = true; scrollTo(0,0);
+ ana.innerHTML = '<h1>Yeni oyunlardan tadımlık</h1><p>Bu kısa bir gösterim. 5 dakika sürer. Asıl oyunundaki altınlar ve araçlar yerinde duruyor.</p><div id="kart">'
+  + '<button class="k hazir" data-k="renk">'+'<img src="renkler.webp" alt=""><div><b>Aracının rengini seç</b><span>Bütün renkler ücretsiz. Dokun, boya, sür!</span><span class="du">'+(gor.renk?'✓ Denedin':'▶ Hazır, şimdi dene')+'</span></div></button>'
+  + K.map(function(k){ return '<button class="k" data-k="'+k.id+'">'+resim(cizimi(k,k.renk),k.yuzde)+'<b>'+k.ad+'</b><span>'+k.kisa+'</span><span class="du">'+(gor[k.id]?'✓ Baktın · ':'')+durum(k)+'</span>'+cubuk(k.yuzde)+'</button>'; }).join('')
+  + '</div><a class="git" href="'+ASIL+'">Bitti, asıl oyuna dön</a>';
+ [].forEach.call(ana.querySelectorAll('[data-k]'), function(b){ b.onclick = function(){ var i = b.getAttribute('data-k'); gor[i] = 1; if (i === 'renk') renkler(); else ayrinti(K.filter(function(k){ return k.id === i; })[0]); }; });
+}
+function renkler(){
+ oyunuKapat(); $('geri').hidden = false; scrollTo(0,0);
+ ana.innerHTML = '<h2>Hangi aracı boyayalım?</h2><p>Garaj açılınca yuvarlak renklerden birine dokun. Sonra biraz sürebilirsin.</p><div class="sec" id="os">'+O.map(function(o,i){ return '<button data-o="'+i+'">'+o.ad+'</button>'; }).join('')+'</div>';
+ [].forEach.call(ana.querySelectorAll('[data-o]'), function(b){ b.onclick = function(){ oyunAc(O[+b.getAttribute('data-o')]); }; });
+}
+function ayrinti(k){
+ $('geri').hidden = false; scrollTo(0,0);
+ var renk = k.renk, t = k.tur ? k.tur[0][0] : null, p = [0,0,0];
+ ana.innerHTML = '<h2>'+k.ad+'</h2><p>'+k.uzun+'</p>'+(k.tur?'<div class="sec">'+k.tur.map(function(x,i){ return '<button data-t="'+i+'">'+x[1]+'</button>'; }).join('')+'</div>':'')
+  + (k.id==='odul'?'<div class="sec">'+['Ön parça','Orta parça','Kuyruk'].map(function(x,i){ return '<button data-p="'+i+'">'+x+'</button>'; }).join('')+'</div>':'')
+  + '<div class="sahne" id="sh"></div><div class="iki"><div id="rp"></div><div class="yuk"><b>'+durum(k)+'</b>'+cubuk(k.yuzde)+'<ul>'+k.is.map(function(x){ return '<li>'+(x[0]?'✅ ':'⏳ ')+x[1]+'</li>'; }).join('')+'</ul></div></div><p style="margin-top:14px">Bu bir örnek çizim. Oyundaki hâli biraz farklı olabilir.</p>';
+ function ciz(){ var ic = cizimi(k, renk, t);
+  if (k.id !== 'odul') $('sh').innerHTML = resim(ic, 100);
+  else { var a = [[0,126],[126,100],[226,174]]; $('sh').innerHTML = '<svg viewBox="0 0 400 220"><rect width="400" height="220" fill="#DCE8EE"/>'+a.map(function(q,i){ return '<svg x="'+q[0]+'" y="0" width="'+q[1]+'" height="220" viewBox="'+q[0]+' 0 '+q[1]+' 220">'+(p[i]?ic:ic.replace(/fill="#[0-9a-f]{6}"/gi,'fill="#EDF4F7"').replace(/stroke="#[0-9a-f]{6}"/gi,'stroke="#9db3c1"'))+'</svg>'; }).join('')+(p[0]&&p[1]&&p[2]?'<text x="200" y="212" text-anchor="middle" font-size="21" font-weight="800" fill="#22692a">Tamamlandı! Oyunda böyle olacak.</text>':'')+'</svg>'; }
+  [].forEach.call(ana.querySelectorAll('[data-t]'), function(b){ b.className = k.tur[+b.getAttribute('data-t')][0] === t ? 'a' : ''; });
+  [].forEach.call(ana.querySelectorAll('[data-p]'), function(b){ b.className = p[+b.getAttribute('data-p')] ? 'a' : ''; }); }
+ [].forEach.call(ana.querySelectorAll('[data-t]'), function(b){ b.onclick = function(){ t = k.tur[+b.getAttribute('data-t')][0]; ciz(); }; });
+ [].forEach.call(ana.querySelectorAll('[data-p]'), function(b){ b.onclick = function(){ p[+b.getAttribute('data-p')] = 1; ciz(); }; });
+ $('rp').appendChild(ARENK.pano({baslik: k.id === 'asker' ? 'Kıyafetini boya' : 'Çizimi boya', secili:'', kendi:k.renk, sec:function(r){ renk = r ? ARENK.LISTE.filter(function(x){ return x[0] === r; })[0][2] : k.renk; ciz(); }}));
+ ciz();
+}
+
+/* Oyunu kapalı çerçevede aç. sandbox'ta allow-same-origin YOK: çerçeve gerçek kayıtlara hiçbir yolla ulaşamaz. Kayıt yerine geçici bellek verilir. */
+function bellek(kayit, bas){
+ var m = {}; Object.keys(kayit).forEach(function(k){ m[k] = typeof kayit[k] === 'string' ? kayit[k] : JSON.stringify(kayit[k]); });
+ var d = {getItem:function(k){ return Object.prototype.hasOwnProperty.call(m,k) ? m[k] : null; }, setItem:function(k,v){ m[k] = String(v); }, removeItem:function(k){ delete m[k]; }, key:function(i){ return Object.keys(m)[i] || null; }, clear:function(){ m = {}; }};
+ Object.defineProperty(d,'length',{get:function(){ return Object.keys(m).length; }});
+ ['localStorage','sessionStorage'].forEach(function(a){ Object.defineProperty(window,a,{configurable:true,value:d}); });
+ var n = 0, z = setInterval(function(){ var b = document.querySelector(bas); if (document.querySelector('.rnk') || ++n > 150){ clearInterval(z); if (document.querySelector('.rnk')) parent.postMessage('yenilik-hazir','*'); return; } if (b && document.readyState === 'complete') b.click(); }, 400);
+}
+function oyunAc(o){
+ oyunuKapat(); $('oyun').style.display = 'block'; $('oyun').innerHTML = ''; oyunKalan = -1; $('sureY').textContent = o.ad + ' açılıyor…';
+ var url = new URL('../t-132519/' + o.yol, location.href).href;
+ fetch(url).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(function(h){
+  if ($('oyun').style.display === 'none' || bitti) return;
+  h = h.replace(/<script>\s*\/\* TEST SÜRÜMÜ[\s\S]*?<\/script>\s*<script>[\s\S]*?bd-test-2026[\s\S]*?<\/script>/, '');
+  var bas = '<base href="'+url+'"><meta http-equiv="Content-Security-Policy" content="connect-src '+location.origin+' data: blob:; frame-src \'none\'"><script>('+bellek+')('+JSON.stringify(o.kayit)+','+JSON.stringify(o.bas)+')<\/script><style>#cikB,#molaB,#cikP .a,#cikP .o,#cikP .b,#cikP .k{display:none!important}</style>';
+  var f = document.createElement('iframe'); f.setAttribute('sandbox','allow-scripts'); f.setAttribute('allow','autoplay'); f.title = o.ad;
+  f.style.top = $('ust').offsetHeight + 'px'; f.style.height = 'calc(100% - ' + $('ust').offsetHeight + 'px)';
+  f.srcdoc = h.replace('<head>', '<head>' + bas); $('oyun').appendChild(f); if (oyunKalan < 0) oyunKalan = OYUN + 20;
+ }).catch(function(){ renkler(); ana.insertAdjacentHTML('afterbegin','<p>Bu oyun şimdi açılmadı. Başka birini dene.</p>'); });
+}
+function oyunuKapat(){ $('oyun').style.display = 'none'; $('oyun').innerHTML = ''; oyunKalan = 0; }
+addEventListener('message', function(e){ var f = $('oyun').firstChild; if (f && e.source === f.contentWindow && e.data === 'yenilik-hazir') oyunKalan = OYUN; });
+
+function son(){ bitti = true; oyunuKapat(); $('geri').hidden = true; $('sureY').textContent = 'Tadımlık bitti'; $('sureC').style.width = '0'; scrollTo(0,0);
+ ana.innerHTML = '<div id="son"><div class="sahne">'+resim(CIZ.ucak('#a9b0b8'),45)+'</div><h1>Gerisi yakında!</h1><p>5 dakikan doldu. Yeni araçlar hazırlanmaya devam ediyor.</p><a class="git" href="'+ASIL+'">Bitti, asıl oyuna dön</a></div>'; }
+$('geri').onclick = function(){ if ($('oyun').style.display === 'block') renkler(); else liste(); };
+setInterval(function(){
+ if (bitti || document.hidden) return;
+ kalan--; try { sessionStorage.setItem('yenilik_kalan', kalan); } catch(e){}
+ if (kalan <= 0) return son();
+ if (oyunKalan > 0 && --oyunKalan === 0){ renkler(); ana.insertAdjacentHTML('afterbegin','<p><b>Bu kadarı tadımlık!</b> Şimdi başka bir araca bak.</p>'); }
+ var dk = Math.ceil(kalan/60); $('sureY').textContent = 'Tadımlık: ' + (dk > 1 ? dk + ' dakika kaldı' : 'son 1 dakika'); $('sureC').style.width = kalan/TOPLAM*100 + '%';
+}, 1000);
+if (kalan <= 0) son(); else liste();
+})();
+</script>
+</body>
+</html>
