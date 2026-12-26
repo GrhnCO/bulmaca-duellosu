@@ -177,10 +177,11 @@ import { sahneKur } from './sahne.js';
       b.onclick = function(){ yuvaSec = q.id; efekt.inis(); parcaYenile(); }; sk.appendChild(b);
     });
     var l = $('parcaListe'); l.innerHTML = '';
-    [[null, 'Kendi hâli']].concat(y.s).forEach(function(o){
+    if (y.id === 'boya') l.appendChild(ARENK.pano({kendi:k.renk, secili:takili.boya, sec:function(r){ modTak(k.id, 'boya', r); kaydet(); efekt.inis(); S3.resim(CK.donat(k, kayit), $('parcaResim')); }}));
+    else [[null, 'Kendi hâli']].concat(y.s).forEach(function(o){
       var a = y.id + ':' + o[0], ac = !o[0] || CK.modAcik(kayit, a), tak = o[0] ? takili[y.id] === o[0] : !takili[y.id], b = document.createElement('button');
       b.className = 'sec' + (tak ? ' takili' : '') + (ac ? '' : ' kapali'); b.disabled = !ac;
-      b.innerHTML = (y.id === 'boya' ? '<em style="background:' + (o[2] || k.renk) + '"></em>' : '') + (ac ? '' : '🔒 ') + o[1] + (tak ? ' ✔' : '') + (kayit.yeni[a] ? '<i>yeni</i>' : '');
+      b.innerHTML = (ac ? '' : '🔒 ') + o[1] + (tak ? ' ✔' : '') + (kayit.yeni[a] ? '<i>yeni</i>' : '');
       b.onclick = function(){ modTak(k.id, y.id, o[0]); kaydet(); if (o[0]) efekt.satin(); else efekt.inis(); parcaYenile(); }; l.appendChild(b);
     });
     y.s.forEach(function(s){ delete kayit.yeni[y.id + ':' + s[0]]; }); kaydet();
@@ -347,6 +348,9 @@ import { sahneKur } from './sahne.js';
     resimSira = [];
     $('garajPara').textContent = '🪙 ' + kayit.para + ' · 🔧 Modifiye parasız!';
     var l = $('garajListe'); l.innerHTML = '';
+    var eskiR = $('renkP'), sk = kamyonBul(kayit.secili), rp = ARENK.pano({ad:sk.ad, kendi:sk.renk, secili:(kayit.mod[sk.id]||{}).boya, resim:function(t){ S3.resim(CK.donat(sk, kayit), t); },
+      sec:function(r){ modTak(sk.id, 'boya', r); kaydet(); efekt.inis(); var q = l.querySelector('.secili canvas'); if (q) S3.resim(CK.donat(sk, kayit), q); }});
+    rp.id = 'renkP'; rp.className += ' rnkUst'; if (eskiR) eskiR.remove(); l.parentNode.insertBefore(rp, l);
     ARACLAR.map(kamyonBul).forEach(function(k){
       var secili = kayit.secili === k.id;
       var d = document.createElement('div'); d.className = 'kart' + (secili ? ' secili' : '');

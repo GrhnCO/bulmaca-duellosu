@@ -162,6 +162,8 @@ MAT.sari.color.setHex(BOYA.g); MAT.sari.roughness = BOYA.r; MAT.sari.metalness =
 MAT.sariKoyu.color.setHex(BOYA.k); if (SEV === 4) { MAT.sariKoyu.metalness = 1; MAT.sariKoyu.roughness = 0.3; }
 if (SEV >= 3) MAT.mavi.color.setHex(0xC7352B);
 const BOYA0 = MAT.sari.color.clone(), KIR_RENK = new THREE.Color(0x8C7B62);
+/* oyuncunun seçtiği renk (ortak/renk.js); seçilmemişse seviyenin boyası durur */
+function renkUygula() { const r = window.ARENK.boya('maden3d', 'ex', ''); BOYA0.set(r || BOYA.g); if (SEV === 1) { MAT.sariKoyu.color.set(r || BOYA.k); if (r) MAT.sariKoyu.color.multiplyScalar(0.5); } bakimRenk(); }
 function bakimRenk() { MAT.sari.color.copy(BOYA0).lerp(KIR_RENK, (1 - BAKIM / 100) * 0.55); MAT.sari.roughness = BOYA.r + (1 - BAKIM / 100) * 0.4; }
 function kutu(w, h, d, mat, r = 0.06) { return golge(new THREE.Mesh(r > 0 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d), mat)); }
 function silindir(r1, r2, h, mat, seg = 20) { return golge(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat)); }
@@ -543,7 +545,7 @@ function hud() {
 let balT = 0;
 function balon(t, sn) { const b = $('bal'); b.textContent = t; b.classList.add('acik'); clearTimeout(balT); balT = setTimeout(() => b.classList.remove('acik'), (sn || 3) * 1000); }
 function panel(html) { $('pi').innerHTML = html; $('pn').style.display = 'flex'; O.dur = true; }
-function panelKapat() { $('pn').style.display = 'none'; O.dur = false; O.son = performance.now(); }
+function panelKapat() { $('pn').style.display = 'none'; $('pn').style.background = $('pn').style.alignItems = $('pi').style.maxWidth = ''; O.dur = false; O.son = performance.now(); }
 window.__panelKapat = panelKapat;
 function yuzenYazi(dunya, metin, renk) {
   const d = document.createElement('div'); d.className = 'yy'; d.textContent = metin; d.style.color = renk || '#FFF8E1'; $('yyk').appendChild(d);
@@ -609,6 +611,14 @@ function vur(b, guc, uc) {
   const oran = b.hp / b.hp0;
   if (b.hp <= 0) kir(b);
   else b.m.material = blokMat[b.tur][oran < 0.2 ? 4 : oran < 0.4 ? 3 : oran < 0.6 ? 2 : oran < 0.85 ? 1 : 0];
+}
+/* renk kutusu altta açılır, ekskavatör görünür kalır */
+function renkAc() {
+  if ($('pn').style.display === 'flex') return;
+  panel('<div id="pR"></div><button id="pT" style="font:inherit;font-size:20px;font-weight:800;border:0;border-radius:14px;padding:12px 28px;background:#2F7D33;color:#fff">Tamam</button>');
+  $('pn').style.background = 'none'; $('pn').style.alignItems = 'flex-end'; $('pi').style.maxWidth = '640px';
+  $('pR').replaceWith(window.ARENK.pano({ baslik: 'Ekskavatörünün rengini seç', kendi: '#' + new THREE.Color(BOYA.g).getHexString(), secili: window.ARENK.al('maden3d', 'ex'), sec: (r) => { window.ARENK.koy('maden3d', 'ex', r); renkUygula(); } }));
+  $('pT').onclick = panelKapat;
 }
 function bakimYaz() { const b = $('bak'); b.textContent = '🔧 %' + Math.round(BAKIM); b.classList.toggle('dolu', BAKIM < 50); }
 function bakimYap() {
@@ -947,8 +957,8 @@ window.__oyun = { O, K: () => K, adim: (sn, n, cizme) => { for (let i = 0; i < (
 
 /* ---------------- başlat ---------------- */
 $('ev').onclick = () => { kaydet(); location.href = '../madeni/'; };
-$('mod').onclick = modDegis; $('bak').onclick = bakimYap;
-bakimRenk(); bakimYaz(); kumandaKur();
+$('mod').onclick = modDegis; $('bak').onclick = bakimYap; $('rnkAc').onclick = renkAc;
+renkUygula(); bakimYaz(); kumandaKur();
 (() => { const sonra = SEV_ESIK[SEV]; $('sev').textContent = '⭐'.repeat(SEV) + ' ' + SEV_AD[SEV - 1]; $('sev').title = sonra ? 'Sonraki seviye için ' + Math.max(0, sonra - (Number(K.y) || 0)) + ' 🌟 daha' : 'En üst seviye'; })();
 window.addEventListener('pagehide', kaydet);
 document.addEventListener('visibilitychange', () => { if (document.hidden) kaydet(); else son = performance.now(); });
