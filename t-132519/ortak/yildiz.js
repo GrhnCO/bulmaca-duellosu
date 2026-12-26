@@ -62,7 +62,7 @@ var PARCA={
  kabin:{ad:'Kabin',ik:'🪟',tip:'matrix',etki:'yakit',acik:'Yakıtı daha az harcar'},
  isik:{ad:'Farlar',ik:'💡',tip:'shadow',etki:'mik',acik:'Uzaktaki taşları görür, çeker'},
  egzoz:{ad:'Egzoz',ik:'💨',tip:'code',etki:'guc',acik:'Motoru güçlendirir'},
- boya:{ad:'Boya',ik:'🎨',tip:'memory',etki:'boya',acik:'Makinene kendi rengini seç'}
+ boya:{ad:'Boya',ik:'🎨',tip:'memory',etki:'boya',acik:'Makinene parlak yarış şeridi takar'}
 };
 var KADEME=[{ad:'Bronz',renk:'#CD7F32',tc:3,altin:150,mz:[['demir',4]]},{ad:'Gümüş',renk:'#B0BEC5',tc:10,altin:700,mz:[['demir',8],['bakir',6]]},{ad:'Altın',renk:'#FFC107',tc:25,altin:2500,mz:[['bakir',10],['kristal',8],['lav',4]]}];
 /* Gerçek dünya görevleri: ebeveyn onaylar, 🗝️ anahtar verir (günde en çok 2) */

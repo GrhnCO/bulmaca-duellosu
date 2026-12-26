@@ -115,10 +115,11 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 </head>
 <body>
 <div id="app"></div>
+<script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/cikis.js?v=5"></script>
 <script>
 /* ===== Akıllı Araba Kupası · saf üreticiler (node ile test edilir) ===== */
-var SURUM='Akıllı Araba Kupası · TEST · Sürüm 4.15 · 26 Ara 2026';
+var SURUM='Akıllı Araba Kupası · TEST · Sürüm 4.22 · 26 Ara 2026';
 var RENK=[{ad:'kırmızı',h:'#E53935'},{ad:'mavi',h:'#1E88E5'},{ad:'sarı',h:'#FDD835'},{ad:'yeşil',h:'#43A047'},{ad:'mor',h:'#8E24AA'}];
 var DONME_RENK=['#E53935','#1E88E5','#43A047','#8E24AA','#FB8C00'];
 var YON_AD=['yukarı','sağa','aşağı','sola'];
@@ -396,7 +397,10 @@ if(typeof document!=='undefined'){
  function madenAc(){try{return window.DY?(DY.oku().ac||[]):[];}catch(e){return [];}}
  function madenNitro(){var a=madenAc();return a.indexOf('a_nitro2')>=0?2:a.indexOf('a_nitro1')>=0?1:0;}
  function madenSec(){var i=parseInt(LS.al('ay_msec')||'-1',10);var m=MADEN_ARABA[i];return m&&madenAc().indexOf(m.maden)>=0?m:null;}
- function seciliAraba(k){return madenSec()||ARABALAR[k.secili]||ARABALAR[0];}
+ /* oyuncunun seçtiği renk (ortak/renk.js) */
+ function aracId(a){return a.maden||'a'+ARABALAR.indexOf(a);}
+ function boyali(a){var r=ARENK.boya('araba',aracId(a),'');return r?{ad:a.ad,r:r,s:ARENK.sus(r,a.s),maden:a.maden,asil:a}:a;}
+ function seciliAraba(k){return boyali(madenSec()||ARABALAR[k.secili]||ARABALAR[0]);}
  var LS={al:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},yaz:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
  function kayitAl(){var a=null,b=null;try{a=JSON.parse(LS.al('ay_kayit')||'null');}catch(e){}try{b=JSON.parse(LS.al('ay_kayit_yedek')||'null');}catch(e){}return birlestir(a,b);}
  function kayitYaz(y){var k=birlestir(kayitAl(),y);var s=JSON.stringify(k);LS.yaz('ay_kayit',s);LS.yaz('ay_kayit_yedek',s);return k;}
@@ -785,13 +789,16 @@ if(typeof document!=='undefined'){
 
  function garajEkran(){
   S.ekran='garaj';var k=kayitAl();
-  var h='<h2>🚗 '+T().yer+'</h2><p style="text-align:center;font-size:18px">'+M('Yarışacağın {A} hangisi? Dokun.')+'</p><div class="garaj">';
-  ARABALAR.forEach(function(a,i){var ac=k.acik.indexOf(i)>=0;
+  var h='<h2>🚗 '+T().yer+'</h2><p style="text-align:center;font-size:18px">'+M('Yarışacağın {A} hangisi? Dokun.')+'</p><div id="renkP"></div><div class="garaj">';
+  ARABALAR.forEach(function(a,i){var ac=k.acik.indexOf(i)>=0;if(ac)a=boyali(a);
    h+='<button data-a="'+i+'" class="'+(k.secili===i&&!madenSec()?'secili':'')+'" '+(ac?'':'disabled')+'><div class="'+(ac?'':'kilit')+'" style="width:100%">'+T().ciz(a.r,a.s,false,true)+'</div>'+(ac?a.ad:'🔒 Bölüm '+i+' sonunda')+'</button>';});
-  var mac=madenAc(),ms=madenSec();MADEN_ARABA.forEach(function(a,i){var ac=mac.indexOf(a.maden)>=0;
-   h+='<button data-m="'+i+'" class="'+(ms===a?'secili':'')+'" '+(ac?'':'disabled')+'><div class="'+(ac?'':'kilit')+'" style="width:100%">'+T().ciz(a.r,a.s,false,true)+'</div>'+(ac?a.ad+(a.maden==='a_ajan'?' 🗝️':' ⛏️'):(a.maden==='a_ajan'?'🔒 Gerçek görev':'🔒 Dedektif Madeni'))+'</button>';});
+  var mac=madenAc(),ms=madenSec();MADEN_ARABA.forEach(function(a,i){var ac=mac.indexOf(a.maden)>=0,sc=ms===a;if(ac)a=boyali(a);
+   h+='<button data-m="'+i+'" class="'+(sc?'secili':'')+'" '+(ac?'':'disabled')+'><div class="'+(ac?'':'kilit')+'" style="width:100%">'+T().ciz(a.r,a.s,false,true)+'</div>'+(ac?a.ad+(a.maden==='a_ajan'?' 🗝️':' ⛏️'):(a.maden==='a_ajan'?'🔒 Gerçek görev':'🔒 Dedektif Madeni'))+'</button>';});
   h+='</div><div class="satir"><button id="ana">🏠 Ana sayfa</button></div>';
   APP.innerHTML=h+surumYaz();
+  var sa=seciliAraba(k).asil||seciliAraba(k),svg=function(){var b=boyali(sa);return T().ciz(b.r,b.s,false,true);},rp=ARENK.pano({ad:sa.ad,kendi:sa.r.toLowerCase(),secili:ARENK.al('araba',aracId(sa)),svg:svg,
+   sec:function(r){ARENK.koy('araba',aracId(sa),r);var q=APP.querySelector('.garaj .secili>div');if(q)q.innerHTML=svg();}});
+  rp.className+=' rnkUst';document.getElementById('renkP').replaceWith(rp);
   APP.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var k2=kayitAl();k2.secili=+b.dataset.a;kayitYaz(k2);LS.yaz('ay_msec','-1');garajEkran();};});
   APP.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){LS.yaz('ay_msec',b.dataset.m);garajEkran();};});
   document.getElementById('ana').onclick=function(){gec(anaEkran);};
