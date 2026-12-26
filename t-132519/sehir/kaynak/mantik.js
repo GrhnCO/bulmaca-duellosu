@@ -101,7 +101,7 @@ function surus(Y, a, dt) {
   if (g.nitro && a.nitro >= 1 && a.nitT <= 0 && !a.bitti) { a.nitro -= 1; a.nitT = 1.7; Y.olay.push(['nitro', a]); }
   g.nitro = 0; a.nitro = Math.min(3, a.nitro + dt * 0.025);
   const it = a.nitT > 0 || a.okT > 0; a.nitT = Math.max(0, a.nitT - dt); a.okT = Math.max(0, a.okT - dt);
-  const vm = k.hiz * (it ? 1.24 : 1), av = Math.abs(a.v), gaz = it ? 1 : g.gaz;
+  const vm = it ? Math.min(47, k.hiz * 1.24) : k.hiz /* üst sınır ışık için: daha hızlısı kenarları titreştiriyor */, av = Math.abs(a.v), gaz = it ? 1 : g.gaz;
   if (gaz > 0) a.v += (a.v < 0 ? 26 : k.ivme * (it ? 1.7 : 1) * (gaz - (a.v / vm) ** 2)) * dt;
   else if (gaz < 0) a.v = a.v > 0 ? Math.max(a.v > 0.5 ? 0 : -1, a.v - 27 * dt) : Math.max(-8, a.v - 9 * dt);
   else a.v -= Math.sign(a.v) * Math.min(av, (5 + av * 0.12) * dt);
