@@ -64,7 +64,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <body>
 <canvas id="cv"></canvas>
 <div class="hud">
- <div class="ust2"><button class="kutu dugme" id="ev" title="Madene dön" style="background:#C2410C;font-size:18px">⬅ Çık</button><button class="kutu dugme" id="mod" style="font-size:17px"></button><button class="kutu dugme" id="bak" style="font-size:17px">🔧</button><div class="kutu" id="sev" style="font-size:15px"></div></div>
+ <div class="ust2"><button class="kutu dugme" id="ev" title="Madene dön" style="background:#C2410C;font-size:18px">⬅ Çık</button><button class="kutu dugme" id="mod" style="font-size:17px"></button><button class="kutu dugme" id="bak" style="font-size:17px">🔧</button><button class="kutu dugme" id="rnkAc" style="font-size:17px" aria-label="Ekskavatörün rengi">🎨 Renk</button><div class="kutu" id="sev" style="font-size:15px"></div></div>
  <div class="sayac">
   <div class="kutu">🪙 <span id="al">0</span></div><div class="kutu">💎 <span id="ts">0</span></div>
   <div class="kutu">🌟 <span id="yz">0</span></div><div class="kutu">🪣 <span id="kp">0/8</span></div>
@@ -81,8 +81,9 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="hata"><div>Bu cihazda 3B görüntü açılamadı.<br><br><a href="../madeni/">⛏️ Dedektif Madeni'ne dön</a></div></div>
 <div id="yukl">⛏️ Maden hazırlanıyor…</div>
 <script src="../ortak/yildiz.js"></script>
+<script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/gl.js?v=1"></script>
-<script src="oyun.js"></script>
+<script src="oyun.js?v=2"></script>
 <script src="../ortak/cikis.js?v=5"></script>
 <script>
 /* Mola menüsü ortak dosyada. Pencere ya da su molası açıkken düğme görünmez. */
