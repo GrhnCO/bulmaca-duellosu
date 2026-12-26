@@ -1,4 +1,4 @@
-/* Dev Teker Şov 3B'nin kendi sürüş ve bölüm mantığı (24.12 istekleri).
+/* Canavar Kamyon 3B'nin kendi sürüş ve bölüm mantığı (24.12 istekleri).
    Eski oyunun mantığı mantik.js'te aynen durur; buradan yalnız araç listesi, zemin ve kayıt işleri alınır.
    Yeni: geri vites ileriyle aynı hızda, nitro, süper zıplama, ön takla, fırıl, 10 bölüm.
    Altınlar elle dizilmez: önce bir araç bölümü gerçekten sürer, altınlar onun uçtuğu yola konur. Böylece hepsi toplanabilir. */
@@ -70,11 +70,41 @@ var PARCA = [
 function parcaVar(kayit, id, p){ return !!(kayit.parca && kayit.parca[id] && kayit.parca[id][p]); }
 function parcaTakili(kayit, id, p){ return parcaVar(kayit, id, p) && !(kayit.cikan && kayit.cikan[id] && kayit.cikan[id][p]); }
 function donat(k, kayit){
-  if (k.tur !== 'araba') return k;
-  var t = {}, n = 0; PARCA.forEach(function(p){ t[p.id] = parcaTakili(kayit, k.id, p.id); if (t[p.id]) n++; });
-  if (!n) return k;
-  return Object.assign({}, k, {parca:t, ezer:n === PARCA.length, gor:k.id + PARCA.map(function(p){ return t[p.id] ? 1 : 0; }).join(''),
-    teker:t.teker ? Math.max(32, k.teker + 6) : k.teker, hiz:k.hiz*(t.motor ? 1.06 : 1), ivme:k.ivme*(t.motor ? 1.15 : 1), zip:t.yay ? 1.15 : 1});
+  var h = (kayit.mod || {})[k.id] || {}, m = {}, gor = k.id, ar = k.tur === 'araba';
+  YUVA.forEach(function(y){ if (h[y.id] && modUyar(k, y) && modBul(y.id + ':' + h[y.id])){ m[y.id] = h[y.id]; gor += '|' + y.id + ':' + h[y.id]; } });
+  if (gor === k.id) return k;
+  var t = {teker:!!m.teker, yay:!!m.yay, motor:!!m.motor, demir:!!m.on};
+  return Object.assign({}, k, {mod:m, parca:t, ezer:t.teker && t.yay && t.motor && t.demir, gor:gor, renk:m.boya ? modBul('boya:' + m.boya).renk : k.renk,
+    teker:!t.teker ? k.teker : ar ? Math.max(32, k.teker + 6) : k.teker + 3, hiz:k.hiz*(t.motor ? (ar ? 1.06 : 1.04) : 1), ivme:k.ivme*(t.motor ? 1.15 : 1), zip:t.yay ? (ar ? 1.15 : 1.08) : 1});
+}
+/* --- Modifiye (25.12): bütün araçlara, parasız. Seçenek bir kez açılınca her araçta kullanılır; her biten bölüm sıradaki 1, dev bölümü 3 seçenek açar. --- */
+var YUVA = [
+  {id:'teker', ad:'Teker', im:'⚫', yok:['tank'], s:[['dev','Dev teker'],['altin','Altın jant'],['diken','Dikenli teker'],['cicek','Çiçek jant'],['zincir','Kar zinciri']]},
+  {id:'yay', ad:'Yay', im:'🌀', yok:['tank'], s:[['yuksek','Yüksek yay'],['cift','Çift yay'],['zipzip','Zıpzıp yay']]},
+  {id:'motor', ad:'Motor', im:'🔥', yok:['tank'], s:[['guc','Güçlü motor'],['boru','Sekiz borulu motor'],['turbo','Çift turbo']]},
+  {id:'on', ad:'Ön', im:'🛡️', yok:[], s:[['koruma','Koruma demiri'],['kurek','Kar küreği'],['boynuz','Dev boynuz'],['dis','Köpek balığı ağzı'],['kanca','Kancalı vinç']]},
+  {id:'egzoz', ad:'Egzoz', im:'💨', yok:[], s:[['yan','Yan egzoz'],['dik','Upuzun egzoz'],['trompet','Trompet egzoz']]},
+  {id:'tavan', ad:'Tavan', im:'🎩', yok:[], s:[['bayrak','Yarış bayrağı'],['yuzgec','Köpek balığı yüzgeci'],['sapka','Parti şapkası'],['lamba','Tavan lambaları'],['kulak','Tavşan kulağı'],['pervane','Pervane'],['tac','Şampiyon tacı']]},
+  {id:'arka', ad:'Arka', im:'🚀', yok:[], s:[['ruzgar','Rüzgârlık'],['yedek','Yedek teker'],['balon','Balonlar'],['roket','İkiz roket'],['cift','İki katlı rüzgârlık'],['kanat','Kartal kanadı']]},
+  {id:'boya', ad:'Boya', im:'🎨', yok:[], s:[['turkuaz','Turkuaz','#3fa9a5'],['limon','Limon','#d8c451'],['mor','Mor','#8a6fc0'],['cimen','Çimen','#6aa84f'],['pembe','Pembe','#d58aa8'],['gece','Gece mavisi','#3f5c8f'],['seftali','Şeftali','#e0a074'],['gumus','Gümüş','#a9b0b8'],['cikolata','Çikolata','#8a6248'],['altin','Altın','#c9a24a']]},
+  {id:'sus', ad:'Süs', im:'⭐', yok:[], s:[['yildiz','Yıldızlar'],['simsek','Şimşek'],['pati','Pati izi'],['dalga','Dalga'],['dama','Yarış daması'],['alev','Alev'],['kalp','Kalpler'],['bir','1 numara'],['gezegen','Gezegenler']]}
+];
+var MOD_BAS = ['boya:turkuaz','sus:yildiz','tavan:bayrak','teker:dev'];
+var MOD_SIRA = ['yay:yuksek','motor:guc','on:koruma','arka:ruzgar','boya:limon','sus:simsek','egzoz:yan','tavan:yuzgec','teker:altin','on:kurek','boya:mor','arka:yedek','sus:pati','motor:boru','tavan:sapka','teker:diken','boya:cimen','on:boynuz','arka:balon','sus:dalga','yay:cift','egzoz:dik','boya:pembe','tavan:lamba','sus:dama','arka:roket','teker:cicek','boya:gece','on:dis','tavan:kulak','sus:alev','motor:turbo','boya:seftali','arka:cift','egzoz:trompet','sus:kalp','tavan:pervane','boya:gumus','on:kanca','teker:zincir','sus:bir','boya:cikolata','yay:zipzip','arka:kanat','sus:gezegen','boya:altin','tavan:tac'];
+var ESKI_YUVA = {teker:['teker','dev'], yay:['yay','yuksek'], motor:['motor','guc'], demir:['on','koruma']};
+function modBul(anahtar){ var p = anahtar.split(':'), y = YUVA.filter(function(q){ return q.id === p[0]; })[0], s = y && y.s.filter(function(q){ return q[0] === p[1]; })[0]; return s ? {yuva:y, id:s[0], ad:s[1], renk:s[2]} : null; }
+function modUyar(k, yuva){ return yuva.yok.indexOf(k.tur) < 0; }
+function modAcik(kayit, anahtar){ return !!(kayit.acik && kayit.acik[anahtar]); }
+/* sıradaki n seçeneği açar, açılanları verir */
+function modAc(kayit, n){ var l = []; MOD_SIRA.forEach(function(a){ if (l.length < n && !kayit.acik[a]){ kayit.acik[a] = 1; kayit.yeni[a] = 1; l.push(a); } }); return l; }
+/* eski kayıt: araçta takılı dört parça olduğu gibi yeni yuvalara geçer; sahip olunan her parça açık sayılır. Kaybolan bir şey yoktur, eski alanlar da silinmez */
+function modHazirla(kayit){
+  var id, p, ilk = !kayit.acik; kayit.yeni = kayit.yeni || {}; kayit.acik = kayit.acik || {}; MOD_BAS.forEach(function(a){ kayit.acik[a] = 1; });
+  if (!kayit.mod){ kayit.mod = {}; for (id in kayit.parca) for (p in ESKI_YUVA) if (parcaTakili(kayit, id, p)) (kayit.mod[id] = kayit.mod[id] || {})[ESKI_YUVA[p][0]] = ESKI_YUVA[p][1]; }
+  for (id in kayit.parca) for (p in ESKI_YUVA) if (kayit.parca[id][p]) kayit.acik[ESKI_YUVA[p].join(':')] = 1;
+  for (id in kayit.mod) for (p in kayit.mod[id]) kayit.acik[p + ':' + kayit.mod[id][p]] = 1;
+  /* oyunda ilerlemiş oyuncuya birkaç hediye; hepsi birden değil */
+  return ilk ? modAc(kayit, Math.min(6, Math.floor((kayit.enBolum || 1)/2))) : [];
 }
 function ezebilir(k){ return k.tur !== 'araba' || !!k.ezer; }
 /* Eski kayıt (parçalardan önce): o gün garajdaki arabalar ezebiliyordu, dört parçaları hediye takılı gelir */
@@ -305,6 +335,10 @@ function birlestir(a, b){
   /* alınan parçalar iki kayıttan toplanır; hiç parça alanı yoksa eski kayıttır, boş bırakılır (eskiyeHediye tamamlar) */
   if ((a && a.parca) || (b && b.parca)){ o.parca = {}; [a, b].forEach(function(q){ if (q && q.parca) for (var id in q.parca) o.parca[id] = Object.assign({}, o.parca[id], q.parca[id]); }); }
   o.gorev = Object.assign({}, a && a.gorev, b && b.gorev); o.kupa = Object.assign({}, a && a.kupa, b && b.kupa); o.surum = Math.max((a && a.surum) || 0, (b && b.surum) || 0);
+  /* modifiye: açılanlar iki kayıttan toplanır, takılı olanlarda ilk kayıt geçerlidir */
+  if ((a && a.acik) || (b && b.acik)) o.acik = Object.assign({}, a && a.acik, b && b.acik);
+  if ((a && a.mod) || (b && b.mod)) o.mod = Object.assign({}, b && b.mod, a && a.mod);
+  o.yeni = (a && a.yeni) || (b && b.yeni) || {};
   o.cikan = (a && a.cikan) || (b && b.cikan) || {}; return o;
 }
-export default Object.assign({}, CK, {ODUL:ODUL, ARACLAR:ARACLAR, TEMALAR:TEMALAR, YENI:YENI, gorev:gorev, BOSSLAR:BOSSLAR, topY:topY, HAZIR:HAZIR, BOLUM_SAYISI:BOLUM_SAYISI, NITRO:NITRO, arac:arac, kamyonYeni:aracYeni, adim:adim, bolumUret:bolumUret, birlestir:birlestir, PARCA:PARCA, fiyat:fiyat, donat:donat, ezebilir:ezebilir, parcaVar:parcaVar, parcaTakili:parcaTakili, eskiyeHediye:eskiyeHediye, kopruYuk:kopruYuk, KOPRU_EGIM:KOPRU_EGIM, altinEksik:altinEksik});
+export default Object.assign({}, CK, {ODUL:ODUL, ARACLAR:ARACLAR, TEMALAR:TEMALAR, YENI:YENI, gorev:gorev, BOSSLAR:BOSSLAR, topY:topY, HAZIR:HAZIR, BOLUM_SAYISI:BOLUM_SAYISI, NITRO:NITRO, arac:arac, kamyonYeni:aracYeni, adim:adim, bolumUret:bolumUret, birlestir:birlestir, PARCA:PARCA, YUVA:YUVA, MOD_BAS:MOD_BAS, MOD_SIRA:MOD_SIRA, modBul:modBul, modUyar:modUyar, modAcik:modAcik, modAc:modAc, modHazirla:modHazirla, fiyat:fiyat, donat:donat, ezebilir:ezebilir, parcaVar:parcaVar, parcaTakili:parcaTakili, eskiyeHediye:eskiyeHediye, kopruYuk:kopruYuk, KOPRU_EGIM:KOPRU_EGIM, altinEksik:altinEksik});

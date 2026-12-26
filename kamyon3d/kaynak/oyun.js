@@ -1,4 +1,4 @@
-/* Dev Teker Şov, 3B deneme. Sürüş ve bölümler mantik3.js'te (eski oyunun mantığı mantik.js'te aynen durur), görüntü sahne.js'te.
+/* Canavar Kamyon 3B, 3B deneme. Sürüş ve bölümler mantik3.js'te (eski oyunun mantığı mantik.js'te aynen durur), görüntü sahne.js'te.
    Derleme: npm i three@0.187 esbuild
    npx esbuild kaynak/oyun.js --bundle --minify --format=iife --target=safari15 --outfile=oyun.js
    Işık kuralı: yanıp sönme, flaş, patlama parlaması, kamera sarsıntısı yok. */
@@ -25,6 +25,8 @@ import { sahneKur } from './sahne.js';
   var hediye = CK.eskiyeHediye((oku(ANAHTAR) || oku(YEDEK)) ? kayit : (kayit.parca = {}, kayit));
   function kaydet(){ try { var j = JSON.stringify(kayit); localStorage.setItem(ANAHTAR, j); localStorage.setItem(YEDEK, j); } catch(e){} }
   kaydet();
+  /* modifiye: eski takılı parçalar yeni yuvalara geçer, açık parçalar hazırlanır */
+  CK.modHazirla(kayit); kaydet();
   /* 25.12: bölüm sayısı 10'dan 20'ye çıktı; eskiden 10'a ulaşmış oyuncuya 11 de açılır */
   if (!(kayit.surum >= 2)){ if (kayit.enBolum >= 10) kayit.enBolum = Math.max(11, kayit.enBolum); kayit.surum = 2; kaydet(); }
   var AYAR_A = 'dt3d_ayar';
@@ -159,25 +161,38 @@ import { sahneKur } from './sahne.js';
   function kamyonBul(id){ return CK.KAMYONLAR.filter(function(k){ return k.id===id; })[0] || CK.KAMYONLAR[0]; }
 
   /* Parça ekranı ve ATEŞ düğmesi buradan eklenir; sayfa dosyası değişmez */
-  document.head.insertAdjacentHTML('beforeend', '<style>#bossCan{position:fixed;top:max(66px,calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);width:min(340px,52vw);z-index:9;opacity:0;transition:opacity .6s ease;pointer-events:none;background:rgba(255,255,255,.85);border-radius:14px;padding:6px 12px 9px;font-size:17px;font-weight:800;color:#2d4a6b;text-align:center;box-sizing:border-box}#bossCan>div{height:12px;border-radius:6px;background:#d9d2c2;overflow:hidden;margin-top:3px}#bossDolu{height:100%;width:100%;background:#c98a4b;transition:width .6s ease}#mesaj{top:max(136px,17%)}@media(max-height:480px){#mesaj{top:112px}}#ates{right:calc(var(--p)*0.85 + 12px);background:#b0704a}#parca{justify-content:flex-start}#parcaResim{position:static;width:min(380px,80vw);height:auto;border-radius:18px}#parcaListe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(820px,94vw)}#parcaListe .kart{width:auto}#parcaListe .im{font-size:34px;line-height:1.2}#parcaListe .ad{font-size:17px}@media(max-width:640px){#parcaListe{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-height:480px){#parcaResim{width:190px}}.kart .guc{font-size:15px;font-weight:800;color:#3a7a44}.kart button.kucuk{font-size:16px;padding:8px 12px}</style>');
-  document.body.insertAdjacentHTML('beforeend', '<div id="bossCan"><span id="bossAd"></span><div><div id="bossDolu"></div></div></div><div class="ped ust" id="ates">🎯<br>ATEŞ</div><div class="ekran" id="parca"><h2 id="parcaBaslik"></h2><canvas id="parcaResim" width="380" height="220"></canvas><p class="para" id="parcaPara"></p><p id="parcaDurum"></p><div id="parcaListe"></div><div class="satir"><button class="yesil" id="parcaSur">Bunu sür</button><button class="gri" id="parcaKapat">⬅ Garaj</button></div></div>');
-  var parcaArac = null;
-  function parcaAc(id){ parcaArac = kamyonBul(id); ekranAc('parca'); }
+  document.head.insertAdjacentHTML('beforeend', '<style>#bossCan{position:fixed;top:max(66px,calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);width:min(340px,52vw);z-index:9;opacity:0;transition:opacity .6s ease;pointer-events:none;background:rgba(255,255,255,.85);border-radius:14px;padding:6px 12px 9px;font-size:17px;font-weight:800;color:#2d4a6b;text-align:center;box-sizing:border-box}#bossCan>div{height:12px;border-radius:6px;background:#d9d2c2;overflow:hidden;margin-top:3px}#bossDolu{height:100%;width:100%;background:#c98a4b;transition:width .6s ease}#mesaj{top:max(136px,17%)}@media(max-height:480px){#mesaj{top:112px}}#ates{right:calc(var(--p)*0.85 + 12px);background:#b0704a}#parca{justify-content:flex-start}#parcaResim{position:static;width:min(380px,80vw);height:auto;border-radius:18px}#parcaYuva,#parcaListe{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(900px,96vw)}#parcaYuva button,#parcaListe button{margin:0}#parcaYuva button{position:relative;display:flex;flex-direction:column;align-items:center;min-width:76px;padding:8px 8px;font-size:22px;line-height:1.15}#parcaYuva button span{font-size:15px}#parcaListe{min-height:112px;align-content:flex-start}#parcaListe .sec{position:relative;display:flex;align-items:center;gap:8px;background:#fff;color:#2d3f5c;border:3px solid #cfd8dc;box-shadow:none;font-size:17px;padding:10px 14px;min-height:50px}#parcaListe .takili{border-color:#4c9d50;background:#e6f2e2}#parcaListe .kapali{background:#e8e5dc;color:#75736c}#parcaListe em{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa}#parca i{position:absolute;top:-8px;right:-6px;background:#b0704a;color:#fff;font-style:normal;font-size:13px;font-weight:800;border-radius:9px;padding:1px 7px}#parcaDurum{margin:2px 0;text-align:center}@media(max-height:480px){#parcaResim{width:150px}#parcaYuva button{min-width:60px;padding:5px}}#sonucParca{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:19px;font-weight:800;color:#2d4a6b;margin:0 0 6px}#sonucParca:empty{display:none}.kart .guc{font-size:15px;font-weight:800;color:#3a7a44}.kart button.kucuk{font-size:16px;padding:8px 12px}</style>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="bossCan"><span id="bossAd"></span><div><div id="bossDolu"></div></div></div><div class="ped ust" id="ates">🎯<br>ATEŞ</div><div class="ekran" id="parca"><h2 id="parcaBaslik"></h2><canvas id="parcaResim" width="380" height="220"></canvas><div id="parcaYuva"></div><div id="parcaListe"></div><p id="parcaDurum"></p><div class="satir"><button class="yesil" id="parcaSur">Bunu sür</button><button class="turuncu" id="parcaKar">🎲 Karıştır</button><button class="mavi" id="parcaSade">🧽 Kendi hâli</button><button class="gri" id="parcaKapat">⬅ Garaj</button></div></div>');
+  /* --- Modifiye ekranı: üstte araç, altında yuvalar, onun altında o yuvanın seçenekleri. Her şey parasız. --- */
+  var parcaArac = null, yuvaSec = 'boya';
+  function yuvalar(k){ return CK.YUVA.filter(function(y){ return CK.modUyar(k, y); }); }
+  function parcaAc(id, yuva){ parcaArac = kamyonBul(id); var l = yuvalar(parcaArac).map(function(y){ return y.id; }); if (yuva) yuvaSec = yuva; if (l.indexOf(yuvaSec) < 0) yuvaSec = l[0]; ekranAc('parca'); }
+  function modTak(id, yuva, sec){ var m = kayit.mod[id] = kayit.mod[id] || {}; if (sec) m[yuva] = sec; else delete m[yuva]; }
   function parcaYenile(){
-    var k = parcaArac, d = CK.donat(k, kayit), n = 0, l = $('parcaListe'); l.innerHTML = '';
-    $('parcaBaslik').textContent = '🔧 ' + k.ad; $('parcaPara').textContent = '🪙 ' + kayit.para; S3.resim(d, $('parcaResim'));
-    CK.PARCA.forEach(function(p){
-      var var_ = CK.parcaVar(kayit, k.id, p.id), tak = CK.parcaTakili(kayit, k.id, p.id), yeter = kayit.para >= p.fiyat; if (tak) n++;
-      var c = document.createElement('div'); c.className = 'kart' + (tak ? ' secili' : ''); c.innerHTML = '<div class="im">' + p.im + '</div><div class="ad">' + p.ad + '</div><div class="bilgi">' + p.not + '</div>';
-      var b = document.createElement('button'); b.className = tak ? 'gri' : var_ || yeter ? 'turuncu' : 'gri'; b.textContent = tak ? 'Çıkar' : var_ ? '🔧 Tak' : '🪙 ' + p.fiyat + (yeter ? ' Al' : ''); b.disabled = !var_ && !yeter;
-      b.onclick = function(){
-        var ck = kayit.cikan[k.id] = kayit.cikan[k.id] || {};
-        if (!CK.parcaVar(kayit, k.id, p.id)){ if (kayit.para < p.fiyat) return; kayit.para -= p.fiyat; (kayit.parca[k.id] = kayit.parca[k.id] || {})[p.id] = 1; delete ck[p.id]; efekt.satin(); }
-        else { if (tak) ck[p.id] = 1; else delete ck[p.id]; efekt.inis(); }
-        kaydet(); parcaYenile(); };
-      c.appendChild(b); l.appendChild(c);
+    var k = parcaArac, d = CK.donat(k, kayit), takili = kayit.mod[k.id] || {}, y = CK.YUVA.filter(function(q){ return q.id === yuvaSec; })[0], acik = 0, top = 0;
+    $('parcaBaslik').textContent = '🔧 ' + k.ad; S3.resim(d, $('parcaResim'));
+    var sk = $('parcaYuva'); sk.innerHTML = '';
+    yuvalar(k).forEach(function(q){
+      var yeni = q.s.some(function(s){ return kayit.yeni[q.id + ':' + s[0]]; }), b = document.createElement('button'); b.className = q.id === yuvaSec ? 'mavi sec' : 'gri'; b.innerHTML = q.im + '<span>' + q.ad + '</span>' + (yeni ? '<i>yeni</i>' : ''); 
+      b.onclick = function(){ yuvaSec = q.id; efekt.inis(); parcaYenile(); }; sk.appendChild(b);
     });
-    $('parcaDurum').textContent = n === 4 ? '💪 Dört parça tamam! Bu araba artık hurdaları ezer.' : '🔧 ' + (4 - n) + ' parça daha tak, hurdaları ezsin!';
+    var l = $('parcaListe'); l.innerHTML = '';
+    [[null, 'Kendi hâli']].concat(y.s).forEach(function(o){
+      var a = y.id + ':' + o[0], ac = !o[0] || CK.modAcik(kayit, a), tak = o[0] ? takili[y.id] === o[0] : !takili[y.id], b = document.createElement('button');
+      b.className = 'sec' + (tak ? ' takili' : '') + (ac ? '' : ' kapali'); b.disabled = !ac;
+      b.innerHTML = (y.id === 'boya' ? '<em style="background:' + (o[2] || k.renk) + '"></em>' : '') + (ac ? '' : '🔒 ') + o[1] + (tak ? ' ✔' : '') + (kayit.yeni[a] ? '<i>yeni</i>' : '');
+      b.onclick = function(){ modTak(k.id, y.id, o[0]); kaydet(); if (o[0]) efekt.satin(); else efekt.inis(); parcaYenile(); }; l.appendChild(b);
+    });
+    y.s.forEach(function(s){ delete kayit.yeni[y.id + ':' + s[0]]; }); kaydet();
+    CK.YUVA.forEach(function(q){ q.s.forEach(function(s){ top++; if (CK.modAcik(kayit, q.id + ':' + s[0])) acik++; }); });
+    var kuvvet = ['teker','yay','motor','on'], var_ = kuvvet.filter(function(q){ return takili[q]; }).length;
+    $('parcaDurum').textContent = (k.tur !== 'araba' ? '' : var_ === 4 ? '💪 Bu araba hurdaları ezer! ' : '🔧 Teker, yay, motor ve ön parça tak, hurdaları ezsin! (' + var_ + '/4) ') + '🎁 ' + acik + '/' + top + (acik < top ? ' parça açık. Bölüm bitir, yenisi gelsin!' : ' parça. Hepsi senin!');
+  }
+  /* yalnız açık parçalardan rastgele bir süs takımı kurar; kuvvet parçaları takılıysa boş bırakılmaz */
+  function parcaKaristir(){
+    var k = parcaArac; yuvalar(k).forEach(function(y){ var l = y.s.filter(function(s){ return CK.modAcik(kayit, y.id + ':' + s[0]); }), kv = ['teker','yay','motor','on'].indexOf(y.id) >= 0;
+      if (!l.length) return; if (!kv && Math.random() < 0.25) modTak(k.id, y.id, null); else modTak(k.id, y.id, l[Math.floor(Math.random()*l.length)][0]); });
+    kaydet(); efekt.firil(); parcaYenile();
   }
 
   function ekranAc(ad){
@@ -277,7 +292,7 @@ import { sahneKur } from './sahne.js';
   function bolumBitir(){
     var o = CK.ODUL, k = kazanc() + o.bitis;
     kasayaKoy(); kayit.para += o.bitis; kayit.kazanilan += o.bitis; kayit.ezilen += sayac.ezme + sayac.vurus; kayit.takla += sayac.takla; kayit.bolumBitti++; kayit.enBolum = Math.max(kayit.enBolum, Math.min(SON, bolum.no + 1));
-    kaydet();
+    var yeniP = CK.modAc(kayit, bolum.boss ? 3 : 1); kaydet();
     function satir(ad, n, o){ return n ? '<tr><td>' + ad + ' × ' + n + '</td><td>🪙 ' + n*o + '</td></tr>' : ''; }
     $('sonucTablo').innerHTML =
       (CK.ezebilir(kam) ? '<tr><td>🚗 Ezilen araba × ' + sayac.ezme + '</td><td>🪙 ' + sayac.ezme*ezmeOdul() + '</td></tr>' : '') +
@@ -290,9 +305,18 @@ import { sahneKur } from './sahne.js';
       (sayac.tam ? '<tr><td>⭐ Bütün altınlar</td><td>🪙 ' + o.tam + '</td></tr>' : '') +
       '<tr><td>🏁 Bitiş ödülü</td><td>🪙 ' + o.bitis + '</td></tr>';
     $('sonucToplam').textContent = '+' + k + ' altın · Toplam 🪙 ' + kayit.para;
+    parcaHaber(yeniP);
     $('sonraki').style.display = bolum.no < SON ? '' : 'none';
     sayac = null; muzikDurdur(); motorDurdur();
     ekranAc('sonuc'); efekt.bitis();
+  }
+
+  /* bölüm sonunda açılan parçalar ve "hemen tak" düğmesi */
+  function parcaHaber(l){
+    var e = $('sonucParca'); e.innerHTML = ''; if (!l.length) return;
+    var a = l.map(CK.modBul), sp = document.createElement('span'); sp.textContent = '🎁 Yeni parça: ' + a.map(function(q){ return q.yuva.im + ' ' + q.ad; }).join(', '); e.appendChild(sp);
+    var uy = a.filter(function(q){ return CK.modUyar(kam, q.yuva); })[0]; if (!uy) return;
+    var b = document.createElement('button'), id = kam.id; b.className = 'turuncu'; b.textContent = '🔧 Tak'; b.onclick = function(){ bolum = null; parcaAc(id, uy.yuva.id); }; e.appendChild(b);
   }
 
   /* --- Döngü --- */
@@ -321,7 +345,7 @@ import { sahneKur } from './sahne.js';
   function resimSonraki(){ resimT = 0; var r = resimSira.shift(); if (!r || ekranAdi !== 'garaj') { resimSira = []; return; } S3.resim(r[0], r[1]); if (resimSira.length) resimT = setTimeout(resimSonraki, 16); }
   function garajYenile(){
     resimSira = [];
-    $('garajPara').textContent = '🪙 ' + kayit.para + (hediye.length ? ' · 🎁 Arabalarına parçalar hediye!' : '');
+    $('garajPara').textContent = '🪙 ' + kayit.para + ' · 🔧 Modifiye parasız!';
     var l = $('garajListe'); l.innerHTML = '';
     ARACLAR.map(kamyonBul).forEach(function(k){
       var secili = kayit.secili === k.id;
@@ -340,7 +364,7 @@ import { sahneKur } from './sahne.js';
         bt.onclick = function(){ if (kayit.para < fiyat || kayit.sahip.indexOf(k.id) >= 0) return; kayit.para -= fiyat; kayit.sahip.push(k.id); kayit.secili = k.id; kaydet(); efekt.satin(); anlat('satin', true); garajYenile(); }; }
       else { bt.textContent = 'Bunu sür'; bt.className = 'yesil'; bt.onclick = function(){ kayit.secili = k.id; kaydet(); garajYenile(); }; }
       d.appendChild(bt);
-      if (sahip && k.tur === 'araba'){ var pb = document.createElement('button'), pn = CK.PARCA.filter(function(p){ return CK.parcaTakili(kayit, k.id, p.id); }).length; pb.className = 'kucuk'; pb.textContent = '🔧 Parçalar ' + pn + '/4'; pb.onclick = function(){ parcaAc(k.id); }; d.appendChild(pb); }
+      if (sahip){ var pb = document.createElement('button'); pb.className = 'kucuk'; pb.textContent = '🔧 Modifiye et'; pb.onclick = function(){ parcaAc(k.id); }; d.appendChild(pb); }
       l.appendChild(d);
     });
     if (!resimT) resimT = setTimeout(resimSonraki, 16);
@@ -367,6 +391,9 @@ import { sahneKur } from './sahne.js';
   $('bolumKapat').onclick = function(){ ekranAc('menu'); };
   $('garajAc').onclick = function(){ sesBaslat(); ekranAc('garaj'); anlat('garaj'); };
   $('garajKapat').onclick = function(){ ekranAc('menu'); };
+  $('parcaKar').onclick = parcaKaristir;
+  $('parcaSade').onclick = function(){ kayit.mod[parcaArac.id] = {}; kaydet(); efekt.inis(); parcaYenile(); };
+  $('sonucToplam').insertAdjacentHTML('afterend', '<div id="sonucParca"></div>');
   $('parcaKapat').onclick = function(){ ekranAc('garaj'); };
   $('parcaSur').onclick = function(){ kayit.secili = parcaArac.id; kaydet(); bolumBaslat(secBolum); };
   $('ayarAc').onclick = function(){ sesBaslat(); ekranAc('ayarlar'); };
