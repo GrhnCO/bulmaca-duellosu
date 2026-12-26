@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta name="robots" content="noindex,nofollow">
+<script>
+/* TEST SÜRÜMÜ: kayıtlar ayrı alanda (bdtest_ öneki). Gerçek oyunun kayıtlarına dokunmaz. */
+(function(){if(window.__BD_TEST)return;var P='bdtest_',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k=S.key,cl=S.clear,ld=Object.getOwnPropertyDescriptor(S,'length');
+ function L(t){return t===window.localStorage;}
+ function ks(t){var a=[],n=ld.get.call(t);for(var i=0;i<n;i++){var x=k.call(t,i);if(x&&x.indexOf(P)===0)a.push(x.slice(P.length));}return a;}
+ S.getItem=function(x){return L(this)?g.call(this,P+x):g.call(this,x);};
+ S.setItem=function(x,v){return L(this)?st.call(this,P+x,v):st.call(this,x,v);};
+ S.removeItem=function(x){return L(this)?r.call(this,P+x):r.call(this,x);};
+ S.key=function(i){if(!L(this))return k.call(this,i);var a=ks(this);return i<a.length?a[i]:null;};
+ S.clear=function(){if(!L(this))return cl.call(this);var t=this;ks(t).forEach(function(x){r.call(t,P+x);});};
+ Object.defineProperty(S,'length',{configurable:true,get:function(){return L(this)?ks(this).length:ld.get.call(this);}});
+ window.__BD_TEST=1;
+})();
+</script>
+<script>
+(function(){/* 24.12: test şifresi değişti (kule yönetici şifresinden ayrı); önceden girmiş cihaz yine açık */var H='77d21583ff3e3ddc1b1720a517cc37b3f056be99eb46c05eb48af7309757263e',SALT='bd-test-2026';
+ function ok(){try{var t=localStorage.getItem('bd_testgiris');return t===H.slice(0,12)||t==='2de3589dccfb';}catch(e){return false;}}
+ if(ok())return;
+ document.documentElement.style.visibility='hidden';
+ document.addEventListener('DOMContentLoaded',function(){
+  var d=document.createElement('div');d.id='tgate';d.style.cssText='position:fixed;inset:0;background:#FFF8F0;z-index:99999;display:flex;align-items:center;justify-content:center;visibility:visible;font-family:system-ui,sans-serif';
+  d.innerHTML='<div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:320px;box-shadow:0 2px 12px rgba(0,0,0,.1)"><div style="font-size:20px;font-weight:700;margin-bottom:6px">🧪 Test sürümü</div><div style="font-size:14px;color:#6D4C41;margin-bottom:12px">Ebeveyn şifresini yaz.</div><input id="tpw" type="password" inputmode="numeric" style="-webkit-user-select:text;user-select:text;touch-action:auto;font-size:20px;padding:8px;width:160px;text-align:center;border:2px solid #ccc;border-radius:10px"><br><button id="tgo" style="margin-top:12px;font-size:17px;padding:8px 20px;border:0;border-radius:10px;background:#4527A0;color:#fff">Gir</button><div id="tmsg" style="color:#C62828;font-size:14px;margin-top:8px"></div></div>';
+  document.body.appendChild(d);
+  function dene(){var v=document.getElementById('tpw').value.trim();crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+v)).then(function(b){var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+   if(h===H){localStorage.setItem('bd_testgiris',H.slice(0,12));d.remove();document.documentElement.style.visibility='';}else document.getElementById('tmsg').textContent='Şifre yanlış.';});}
+  document.getElementById('tgo').onclick=dene;document.getElementById('tpw').onkeydown=function(e){if(e.key==='Enter')dene();};
+ });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Şehir Yarışı</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#BCCFD8;color:#22282c;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  input{-webkit-user-select:text!important;user-select:text!important;touch-action:auto}
+  #sahne{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  button{font-family:inherit;font-weight:800;font-size:21px;line-height:1.15;border:0;border-radius:14px;padding:14px 24px;margin:6px;background:#4b5963;color:#fff;box-shadow:0 4px 0 #2b343b;cursor:pointer;touch-action:manipulation;min-height:54px}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #2b343b}
+  button.ana{background:#B8501F;box-shadow:0 4px 0 #74300f}button.bab{background:#2F5C96;box-shadow:0 4px 0 #1b3860}
+  .ekran{position:fixed;inset:0;z-index:20;display:none;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) 16px 20px}
+  .ekran.acik{display:block;animation:gel .4s ease}@keyframes gel{from{opacity:0}to{opacity:1}}
+  .pano{max-width:560px;margin:3vh auto 0;background:#EFEADC;border-radius:20px;padding:20px;text-align:center;box-sizing:border-box}
+  h1{margin:0;font-size:clamp(36px,8vmin,60px);line-height:1;font-weight:900;letter-spacing:-.5px;color:#2b343b}h2{margin:0 0 8px;font-size:clamp(26px,5vmin,34px);font-weight:900;color:#2b343b}
+  p{font-size:19px;font-weight:600;margin:10px 0;line-height:1.4}.sat{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+  .para{font-weight:900;font-size:22px;color:#6f4f0a;white-space:nowrap}.para:before{content:"";display:inline-block;width:20px;height:20px;border-radius:50%;background:#D9A93A;border:3px solid #a87c1c;box-sizing:border-box;vertical-align:-3px;margin-right:7px}
+  #menu .iki2{display:flex;gap:10px;margin:14px 0 6px}#menu .iki2 button{flex:1 1 0;margin:0;font-size:clamp(20px,3.4vmin,26px);min-height:92px;padding:10px}
+  .zr{display:inline-flex;background:#D8D2C2;border-radius:14px;padding:4px;margin:8px 0}.zr button{margin:0;background:none;color:#3c454c;box-shadow:none;min-height:48px;padding:8px 20px;font-size:19px}.zr button.sc{background:#fff;color:#22282c;box-shadow:0 1px 4px rgba(30,30,20,.25)}
+  #sec{background:#DAD6CA;padding-bottom:calc(200px + env(safe-area-inset-bottom))!important}.gu{max-width:1080px;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  #sTab{max-width:1080px;margin:0 auto 12px;display:flex;gap:10px}#sTab button{flex:1 1 0;margin:0;background:#C6C0B0;color:#33393e;box-shadow:none}#sTab .o0.sc{background:#B0442A;color:#fff}#sTab .o1.sc{background:#2F5C96;color:#fff}
+  #sL{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .kr{margin:0;padding:0 0 12px;background:#F6F2E7;color:#22282c;box-shadow:none;border-radius:16px;border:4px solid transparent;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:3px}.kr:active{transform:none;box-shadow:none}
+  .kr canvas{width:100%;display:block}.kr b{font-size:22px;font-weight:900;margin:8px 0 3px}.kr em{font-style:normal;font-size:17px;font-weight:800;margin-top:7px;color:#4b5358;padding:0 8px}.kr.sc.o0{border-color:#B0442A}.kr.sc.o1{border-color:#2F5C96}.kr.kl canvas{filter:saturate(.35)}
+  .cb{display:flex;gap:4px;align-items:center;font-size:15px;font-weight:700}.cb span{width:58px;text-align:left}.cb i{width:18px;height:9px;border-radius:3px;background:#d3cdbd}.cb i.d{background:#4F7D86}
+  #sAlt{position:fixed;left:0;right:0;bottom:0;z-index:3;display:none;justify-content:center;gap:10px;padding:10px 14px calc(92px + env(safe-area-inset-bottom));background:#DAD6CA}#sec.acik #sAlt{display:flex}#sAlt button{margin:0;min-width:130px}#sAlt .ana{min-width:230px;font-size:24px}
+  table{margin:8px auto;border-collapse:collapse;font-size:20px;font-weight:700;width:100%}td{padding:7px 10px;text-align:left}td:last-child{text-align:right;font-variant-numeric:tabular-nums}td small{display:block;font-size:14px;font-weight:600;color:#5a6267}tr.o0{background:#EBCFC2}tr.o1{background:#C9D7E8}
+  .pl{position:fixed;z-index:5;display:none;left:0;top:0;width:100%;height:100%;overflow:hidden}
+  body.iki.yan .pl{width:50%}body.iki.yan #p1{left:50%;box-shadow:inset 3px 0 0 #EFEADC}body.iki:not(.yan) .pl{height:50%}body.iki:not(.yan) #p1{top:50%;box-shadow:inset 0 3px 0 #EFEADC}
+  .alan{position:absolute;inset:0;touch-action:none}
+  .ust{position:absolute;top:max(10px,env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));display:flex;gap:8px;align-items:stretch;pointer-events:none;color:#fff;font-weight:900}.ust>div{background:rgba(24,29,33,.76);border-radius:13px;padding:6px 14px;white-space:nowrap}
+  .sr{font-size:22px}.sr b{font-size:clamp(32px,5.4vmin,42px);line-height:1.05}.tr{font-size:clamp(16px,2.6vmin,21px);display:flex;align-items:center}
+  #p0 .sr{box-shadow:inset 0 -5px 0 #C7452B}#p1 .sr{box-shadow:inset 0 -5px 0 #4C7FC4}
+  .ms{position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;padding:0 10px}.ms span{display:inline-block;background:rgba(24,29,33,.78);color:#fff;font-weight:900;font-size:clamp(24px,5.4vmin,46px);line-height:1.15;padding:10px 26px;border-radius:16px}
+  .jb{--r:clamp(52px,9.5vmin,72px);position:absolute;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);box-sizing:border-box;border-radius:50%;border:3px solid rgba(255,255,255,.65);background:rgba(43,52,59,.34);pointer-events:none;opacity:.7;transition:opacity .2s}.jb.on{opacity:1}.jb.on b{display:none}
+  .jb i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:rgba(240,244,246,.8);border:2px solid rgba(43,52,59,.5);box-sizing:border-box}.jb b{position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:rgba(24,29,33,.74);color:#fff;border-radius:8px;padding:4px 10px;font-size:16px;font-weight:900}
+  .nt{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));margin:0;width:clamp(92px,16vmin,124px);height:clamp(92px,16vmin,124px);border-radius:50%;padding:0;background:rgba(47,110,122,.9);border:3px solid rgba(255,255,255,.7);box-shadow:none;font-size:clamp(17px,2.8vmin,22px);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}.nt:active{transform:scale(.96);box-shadow:none}.nt.bos{background:rgba(67,76,83,.72)}.nt.on{background:#B8501F}
+  .nt i{display:none}.nt em{display:flex;gap:5px}.nt u{width:15px;height:15px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;text-decoration:none}.nt u.d{background:#F2E3B0}
+  .hz{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(clamp(92px,16vmin,124px) + 40px + env(safe-area-inset-bottom));background:rgba(24,29,33,.7);color:#fff;border-radius:12px;padding:5px 12px;font-weight:800;font-size:15px;pointer-events:none;min-width:84px;text-align:center;box-sizing:border-box}.hz b{font-size:24px;font-variant-numeric:tabular-nums}
+  #hrt{position:fixed;z-index:6;display:none;pointer-events:none;width:clamp(150px,23vmin,220px);right:calc(12px + env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+  body.iki.yan #hrt{right:auto;left:50%;transform:translateX(-50%);top:58px}body.iki:not(.yan) #hrt{width:132px;top:max(8px,env(safe-area-inset-top))}
+  body.iki.yan #p1 .ust{left:14px}
+  @media(max-height:480px){.pano{margin-top:0;padding:10px}#menu .iki2 button{min-height:60px}p{margin:4px 0}.hz{display:none}}
+  @media(max-width:520px){#sL{grid-template-columns:1fr 1fr;gap:9px}.cb i{width:12px}.cb span{width:50px;font-size:13px}.kr em{font-size:14px}.ust{flex-direction:column;gap:5px;align-items:flex-start}body:not(.iki) .ust{left:12px}}
+  #hazir,#hata{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#DAD6CA;color:#2b343b;font-size:26px;font-weight:900;text-align:center;padding:20px}#hata{display:none;z-index:60}
+  #hyol{width:240px;height:10px;border-radius:5px;background:#b9b3a3;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#B8501F;animation:hgit 2s ease-in-out infinite alternate}@keyframes hgit{to{transform:translateX(150px)}}
+</style>
+</head>
+<body>
+<canvas id="sahne"></canvas>
+<div id="hazir" role="status">Şehir hazırlanıyor<div id="hyol"><i></i></div></div>
+<div class="pl" id="p0"></div><div class="pl" id="p1"></div><canvas id="hrt" width="320" height="180"></canvas>
+
+<div class="ekran" id="menu"><div class="pano"><h1>Şehir Yarışı</h1>
+  <div class="iki2"><button class="ana" id="bTek">Bilgisayarla yarış</button><button class="bab" id="bIki">Babayla yarış</button></div>
+  <div class="zr" id="mz" role="group" aria-label="Rakipler"></div>
+  <div class="sat" style="align-items:center;gap:14px"><span class="para" id="mPara">0</span><button id="bAyar">Ayarlar</button></div></div></div>
+
+<div class="ekran" id="sec"><div class="gu"><h2 id="sBas" style="margin:0"></h2><span class="para" id="sPara">0</span></div><div id="sTab"></div><div id="sL"></div><div id="sAlt"><button id="sGeri">Geri</button><button class="ana" id="sBasla">Yarışa başla</button></div></div>
+
+<div class="ekran" id="sonuc"><div class="pano"><h2 id="oBas"></h2><table id="oTab"></table><p id="oNot"></p><div class="sat"><button class="ana" id="oYine">Yine yarış</button><button id="oAraba">Arabalar</button><button id="oMenu">Ana sayfa</button></div></div></div>
+
+<div class="ekran" id="ayarlar"><div class="pano"><h2>Ayarlar</h2><div class="sat"><button id="aSes"></button><button id="aMuz"></button></div><p>Sürmek için parmağını sol alta koy, dönmek için yana it. Aşağı çekersen fren yapar.</p><button class="ana" id="aGeri">Tamam</button></div></div>
+
+<div id="hata"><div>Bu cihazda 3 boyutlu görüntü açılamadı.<br>Kazandıkların duruyor.</div></div>
+<script src="../ortak/cikis.js?v=5"></script>
+<script>
+window.addEventListener('error',function(){if(!window.SEHIR)document.getElementById('hata').style.display='flex';});
+/* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun.js?v=1';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+</script>
+</body>
+</html>
