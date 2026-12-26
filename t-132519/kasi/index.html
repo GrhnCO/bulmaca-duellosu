@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kaşı Kaşı!</title>
+<meta name="claude:search" content="Sırt kaşıma oyunu. Oyuncu parmağıyla sırtı kaşır, kaşınan yeri tepkilerden bulur, numaralı bölgeleri sırayla kaşır, tişörtün altında kaçan kaşıntı cinini yakalar. Aynı tablette iki kişilik saklama oyunu da var.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#54736c;font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;color:#2c211b;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#t{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#ses{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));height:46px;padding:0 14px;border:0;border-radius:14px;background:#2c211bd9;color:#fbf3e4;font-weight:700;font-size:16px}
+#gorev{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));max-width:calc(100vw - 140px);min-height:46px;padding:7px 16px;border-radius:14px;background:#fbf3e4;font-size:19px;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:12px}
+#gorev i{display:flex;gap:6px}#gorev i b{width:14px;height:14px;border-radius:50%;border:2.5px solid #b4540a}#gorev i b.t{background:#b4540a}
+#dizi{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px}
+#dizi button,#sakdug{min-height:60px;padding:0 26px;border:3px solid #fbf3e4;border-radius:20px;background:#b4540a;color:#fff;font-size:21px;font-weight:800}
+#arac{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(172px + env(safe-area-inset-top));display:flex;flex-direction:column;flex-wrap:wrap;gap:8px;max-height:calc(100vh - 190px)}
+#arac button{width:76px;height:76px;padding:0;border:3px solid #fbf3e4;border-radius:20px;background:#e9dfca;overflow:hidden}
+#arac button.s{background:#f0b95a;border-color:#7a3a1e}#arac canvas{width:100%;height:100%;display:block;pointer-events:none}
+.ort{position:fixed;inset:0;display:flex;padding:14px 14px calc(100px + env(safe-area-inset-bottom));background:#2c211b4d;overflow:auto}
+.kut{margin:auto;background:#fbf3e4;border-radius:26px;padding:22px;max-width:640px;width:100%;text-align:center}
+h1{margin:0 0 4px;font-size:42px;line-height:1.05;color:#8f3f12;font-weight:900}
+.kut p{margin:0 0 14px;font-size:20px;line-height:1.35}
+.kart{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kart button{display:flex;align-items:center;gap:10px;padding:8px;border:0;border-radius:20px;background:#f0d9ac;text-align:left;font-size:19px;font-weight:800;line-height:1.2;min-height:96px}
+.kart button small{display:block;font-size:15px;font-weight:700;color:#6d4a2c;margin-top:3px}
+.kart canvas{width:80px;height:80px;border-radius:16px;flex:none}
+.iki{margin-top:14px;padding-top:12px;border-top:3px dotted #cfae7c}.iki h2{margin:0 0 8px;font-size:21px}.iki .kart button{background:#b9d3cb;min-height:64px;justify-content:center;text-align:center;font-size:20px}
+.dug{display:grid;gap:10px;margin-top:6px}.dug button{min-height:62px;border:0;border-radius:18px;background:#b4540a;color:#fff;font-size:23px;font-weight:800;padding:8px 14px}.dug button.ikinci{background:#e7d3ad;color:#2c211b;font-size:20px;min-height:54px}
+#hediye{display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:800;margin:0 0 12px;text-align:left}#hediye canvas{width:92px;height:92px;border-radius:18px;background:#f0b95a}
+.not{font-size:13px;color:#7a6049;margin:12px 0 0!important}
+@media(max-width:560px){.kart button{flex-direction:column;text-align:center;font-size:17px;gap:4px}.kart canvas{width:54px;height:54px}.kut{padding:12px 14px}h1{font-size:30px}.kut p{font-size:17px;margin-bottom:8px}.kart{gap:8px}.kart button{min-height:0}.iki{margin-top:8px;padding-top:8px}.iki h2{font-size:18px}.iki .kart button{min-height:52px;font-size:18px}#secim button{font-size:16px}#bas .not{display:none}#gorev{font-size:16px;padding:6px 12px}}
+@media(orientation:portrait){#arac{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));flex-direction:row;flex-wrap:nowrap;max-width:calc(100vw - 20px)}#dizi{right:auto;left:50%;transform:translateX(-50%)}#arac button{width:min(76px,14.5vw);height:min(76px,14.5vw)}#dizi{bottom:calc(104px + env(safe-area-inset-bottom))}}
+@media(max-height:480px){#dizi{right:auto;left:calc(12px + env(safe-area-inset-left));transform:none}#bas p{display:none}#bas .ort,#bas{padding-bottom:70px;padding-top:6px}#bas .kut{padding:8px 16px}#bas h1{font-size:22px}.iki{margin-top:6px;padding-top:6px}.iki h2{font-size:16px;margin-bottom:4px}#ver .dug{grid-template-columns:1fr}.kut{padding:12px 18px;max-width:760px}h1{font-size:26px}.kut p{font-size:16px;margin-bottom:6px}.kart{grid-template-columns:repeat(4,1fr)}.iki .kart{grid-template-columns:1fr 1fr}.kart button{flex-direction:column;text-align:center;font-size:15px;min-height:0;gap:2px}.kart canvas{width:56px;height:56px}.iki .kart button{min-height:48px}.dug{grid-template-columns:1fr 1fr 1fr}.dug button,.dug button.ikinci{font-size:18px;min-height:52px}#arac{top:140px;max-height:calc(100vh - 146px)}#arac button{width:58px;height:58px}#dizi button,#sakdug{min-height:50px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="t"></canvas>
+<div id="gorev" hidden><span></span><i></i></div>
+<button id="ses">Ses açık</button>
+<div id="arac" hidden></div>
+<div id="dizi" hidden><button id="tekrar">Tekrar söyle</button><button id="sakdug">Sakladım</button></div>
+<div class="ort" id="bas"><div class="kut"><h1>Kaşı Kaşı!</h1><p>Kimin sırtı kaşınıyor? Parmağınla kaşı!</p><div class="kart" id="secim"></div><div class="iki"><h2>İki kişi: kaşıntıyı sakla, öbürü bulsun</h2><div class="kart"><button data-iki="baba">Babayla oyna</button><button data-iki="anne">Anneyle oyna</button></div></div><p class="not">Deneme · 26 Ara 2026</p></div></div>
+<div class="ort" id="ver" hidden><div class="kut"><h1 id="verb"></h1><p id="very"></p><div class="dug"><button id="verd"></button></div></div></div>
+<div class="ort" id="bit" hidden><div class="kut"><h1 id="bitb"></h1><p id="bity"></p><div id="hediye"></div><div class="dug"><button id="sira"></button><button id="yine" class="ikinci">Bir daha kaşı</button><button id="menuye" class="ikinci">Başka sırt seç</button></div></div></div>
+<script src="ciz.js?v=2"></script>
+<script src="ses.js?v=2"></script>
+<script src="oyun.js?v=2"></script>
+<script src="../ortak/cikis.js?v=5"></script>
+</body>
+</html>
