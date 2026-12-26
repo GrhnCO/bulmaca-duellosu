@@ -35,7 +35,8 @@ export function sahneKur(kanvas, C) {
   const KAL = [1.75, 1.4, 1.1, 0.85, 0.85]; let kal = 0, say = 0, top = 0, W = 1, H = 1;
   function kaliteUygula() { cizer.setPixelRatio(Math.min(window.devicePixelRatio || 1, KAL[kal])); cizer.setSize(W, H, false); gunes.castShadow = kal < 4; }
   function olc(dt) { say++; top += dt; if (say < 80) return; const o = top / say; say = 0; top = 0; if (o > 0.026 && kal < KAL.length - 1) { kal++; kaliteUygula(); } }
-  function boyut(w, h) { W = w; H = h; [kamera, dk].forEach((k) => { k.aspect = w / h; k.fov = w >= h ? 50 : 57; k.updateProjectionMatrix(); }); kaliteUygula(); }
+  let pozH = null;
+  function boyut(w, h) { W = w; H = h; if (pozH) pozH(); [kamera, dk].forEach((k) => { k.aspect = w / h; k.fov = w >= h ? 50 : 57; k.updateProjectionMatrix(); }); kaliteUygula(); }
 
   /* ---------- ahşap malzemeler ---------- */
   function tahtaDoku(ton, t) { const r = C.rng(t); return doku(256, 256, (c) => { for (let i = 0; i < 4; i++) { c.fillStyle = ton[Math.floor(r() * 3)]; c.fillRect(0, i * 64, 256, 64); c.strokeStyle = 'rgba(80,48,18,.3)'; c.lineWidth = 2; for (let j = 0; j < 5; j++) { const y = i * 64 + 6 + r() * 52, d = r() * 8 - 4; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(80, y + d, 170, y - d, 256, y); c.stroke(); } c.fillStyle = 'rgba(66,38,14,.75)'; c.fillRect(0, i * 64, 256, 3); c.beginPath(); c.arc(12, i * 64 + 32, 3.4, 0, 7); c.arc(244, i * 64 + 32, 3.4, 0, 7); c.fill(); } }, true); }
@@ -201,7 +202,10 @@ export function sahneKur(kanvas, C) {
   /* tankın içi: göz kulede, kuleyle birlikte döner. Dronun gördüğü ayrı küçük bir ekrana çizilir (dört karede bir) */
   const dEk = new THREE.WebGLRenderTarget(336, 210), dKam = new THREE.PerspectiveCamera(58, 1.6, 0.5, 300), dYz = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: dEk.texture, fog: false, depthTest: false, depthWrite: false })); dYz.renderOrder = 999; dYz.visible = false; dYz.frustumCulled = false; kamera.add(dYz); sahne.add(kamera);
   const icP0 = cizer.toneMappingExposure, icD = { on: 0, n: 0, hz: 0 }, g1 = V(0, 0, 0), g2 = V(0, 0, 0), dB = V(0, 0, 0);
-  function icAc(v, r, kr) { cizer.toneMappingExposure = icP0 * (v && kr ? 0.5 : 1); /* karda dışarısı camdan biraz loş görünür */ icD.on = v; icD.hz = 0; dYz.visible = !!v; if (tank) tank.icGor(!!v, kr); if (!v) Object.values(filo.L || {}).forEach((d) => { d.g.visible = true; }); if (v && r) { const t = Math.tan(kamera.fov * Math.PI / 360), as = W / H; dYz.position.set(((r.x + r.w / 2) / W * 2 - 1) * t * as, (1 - (r.y + r.h / 2) / H * 2) * t, -1); dYz.scale.set(r.w / H * 2 * t, r.h / H * 2 * t, 1); } }
+  /* Parlaklık: karda ve dik ekranda (tank ekranın çoğunu kaplar, sallanınca büyük alan titrer) biraz loş. Işık sınırı için, kaldırma. */
+  function pozla() { cizer.toneMappingExposure = icP0 * (icD.kr ? (icD.on ? 0.5 : 0.68) : W < H ? (icD.on ? 0.85 : 0.74) : 1); }
+  pozH = pozla;
+  function icAc(v, r, kr) { icD.on = v; icD.kr = kr; pozla(); icD.hz = 0; dYz.visible = !!v; if (tank) tank.icGor(!!v, kr); if (!v) Object.values(filo.L || {}).forEach((d) => { d.g.visible = true; }); if (v && r) { const t = Math.tan(kamera.fov * Math.PI / 360), as = W / H; dYz.position.set(((r.x + r.w / 2) / W * 2 - 1) * t * as, (1 - (r.y + r.h / 2) / H * 2) * t, -1); dYz.scale.set(r.w / H * 2 * t, r.h / H * 2 * t, 1); } }
   function icKam(kalk) { tank.kok.updateMatrixWorld(true); g1.copy(tank.goz); tank.kule.localToWorld(g1); g2.copy(tank.goz); g2.x += 10; g2.y += Math.tan(Math.min(0.9, kalk * 0.62)) * 10 - (W < H ? -0.9 : 1.3); if (W < H) g1.y += 0.35; tank.kule.localToWorld(g2);
     /* sarsıntı ve ani dönüş göze yumuşak gelir (ışık sınırı): yükseklik ve bakış yavaşça izler */
     const kx = Math.tan(Math.min(0.9, kalk * 0.62)) * 0.8, ey = -(W < H ? -0.9 : 1.3) + (g2.y - g1.y - kx * 12.5 + (W < H ? -0.9 : 1.3)) * 0.05, yn = Math.atan2(g2.x - g1.x, -(g2.z - g1.z)) * (W < H ? 0.35 : 0); if (!icD.hz) { icD.y = g1.y; icD.e = ey; icD.b = yn; icD.k = kx; icD.x = g1.x; icD.hz = 1; } icD.x += (g1.x - icD.x) * 0.1; icD.y += (g1.y - icD.y) * 0.07; icD.e += (ey - icD.e) * 0.04; icD.b += Math.max(-0.003, Math.min(0.003, (yn - icD.b) * 0.05)); icD.k += Math.max(-0.05, Math.min(0.05, (kx - icD.k) * 0.08));
