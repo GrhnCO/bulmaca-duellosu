@@ -53,12 +53,13 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="hud"><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
 <div id="bal"></div>
 <div id="panel"></div>
+<script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/cikis.js?v=5"></script>
 <script>
 if(typeof document!=='undefined'){
 (function(){
 'use strict';
-var SURUM='Dedektif Madeni · Sürüm 4.15 · 26 Ara 2026';
+var SURUM='Dedektif Madeni · Sürüm 4.22 · 27 Ara 2026';
 var $=function(i){return document.getElementById(i);};
 var APP=$('app'),cv=$('cv'),cx=cv.getContext('2d');
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -166,13 +167,13 @@ function patronHTML(al){var st=DY.patronDurum(K,al.id),kal=Math.max(1,Math.round
  return '<div class="kart" style="background:#EFEBE9"><div style="font-size:19px;font-weight:800">🪨 '+esc(al.ad)+' Patron Kayası '+(st.n+1)+'</div>'+
  '<div style="height:16px;background:#D7CCC8;border-radius:9px;overflow:hidden;margin:8px 0"><i style="display:block;height:100%;width:'+Math.round(st.hasar/st.hp*100)+'%;background:#8D6E63"></i></div>'+
  '<div class="not" style="font-size:17px">Kalan sertlik: '+kal+'. Dev bir kaya! Birkaç günde kırılır. İçinden hazine sandığı çıkar: altın, 💎, '+DY.MALZEME[al.mz].ik+' ve bazen fosil.'+(st.n===0&&DY.ALANLAR.indexOf(al)<DY.ALANLAR.length-1?' Kırınca yeni alanın yolu açılır!':'')+'</div></div>';}
-var BOYA=[[0,'Sarı','#FBC02D','#C17900'],[1,'Kırmızı','#E53935','#8E1B1B'],[1,'Mavi','#1E88E5','#0D47A1'],[2,'Yeşil','#43A047','#1B5E20'],[2,'Mor','#8E24AA','#4A148C'],[3,'Gece Siyahı','#37474F','#FFC107'],[3,'Turuncu Şimşek','#FB8C00','#4E342E']];
-function boyaSec(){var l=DY.parca(K,'boya'),b=lsAl('bd_maden_boya',0);if(!BOYA[b]||BOYA[b][0]>l)b=0;return b;}
+var BOYA=[[0,'Sarı','#FBC02D','#C17900'],[1,'Kırmızı','#E53935','#8E1B1B'],[1,'Mavi','#1E88E5','#0D47A1'],[2,'Yeşil','#43A047','#1B5E20'],[2,'Mor','#8E24AA','#4A148C'],[3,'Gece Siyahı','#37474F','#FFC107'],[3,'Turuncu Şimşek','#FB8C00','#4E342E'],[0,'Turkuaz','#3fa9a5','#1f5f5c'],[0,'Gece mavisi','#3f5c8f','#22365a'],[0,'Pembe','#d58aa8','#8a4a66'],[0,'Çikolata','#8a6248','#4b3324'],[0,'Gümüş','#a9b0b8','#5c656e']];
+function boyaSec(){var b=lsAl('bd_maden_boya',0);return BOYA[b]?b:0;}/* renkler hep açık (26.12); Boya parçası artık yarış şeridi takar */
 function dozerOnizle(id,w,h){var c=$(id);if(!c)return;var d=Math.min(2,window.devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';var g=c.getContext('2d');g.setTransform(d*1.6,0,0,d*1.6,0,0);dozerCizC(g,w/3.2,h/3.2,0);}
 function atolye(){window.scrollTo(0,0);
  var mk=DY.makine(K);
  var h='<h2>🛠️ Dedektif Atölyesi</h2>'+sayacHTML()+'<p class="alt">Kendi makineni parça parça kur! Her parça bir bulmaca türüne bağlı: o türü düşünerek bilirsen parça hazırlanır.</p>'+
- '<div class="kart" style="text-align:center"><canvas id="onz"></canvas><div class="not" style="font-size:16px">Bıçak gücü ×'+mk.guc.toFixed(2)+' · Hız +'+mk.hiz+' · Kepçe +'+mk.kap+' · Yakıt tasarrufu %'+Math.round((1-mk.yakit)*100)+' · Mıknatıs +'+mk.mik+'</div></div><div class="liste">';
+ '<div class="kart" style="text-align:center"><canvas id="onz"></canvas><div class="not" style="font-size:16px">Bıçak gücü ×'+mk.guc.toFixed(2)+' · Hız +'+mk.hiz+' · Kepçe +'+mk.kap+' · Yakıt tasarrufu %'+Math.round((1-mk.yakit)*100)+' · Mıknatıs +'+mk.mik+'</div></div><div id="renkP"></div><div class="liste">';
  Object.keys(DY.PARCA).forEach(function(s){var P=DY.PARCA[s],l=DY.parca(K,s),r=DY.parcaDurum(K,s);
   var kad=l?DY.KADEME[l-1]:null;
   h+='<div class="oge '+(r.d==='tam'?'var':'')+'"'+(kad?' style="border-color:'+kad.renk+'"':'')+'><div class="ik">'+P.ik+'</div><div class="ad">'+esc(P.ad)+(kad?' <span style="color:'+kad.renk+'">●</span>':'')+'</div><div class="ac">'+esc(P.acik)+'<br><small>'+(kad?esc(kad.ad)+' takılı':'Henüz takılmadı')+'</small></div>';
@@ -183,13 +184,12 @@ function atolye(){window.scrollTo(0,0);
     '<button data-p="'+s+'" '+(r.d==='alinir'?'':'disabled')+' class="yesil">🔧 Tak</button>';}
   h+='</div>';});
  h+='</div>';
- var bl=DY.parca(K,'boya');
- h+='<div class="kart"><div style="font-size:19px;font-weight:800">🎨 Makinenin rengi</div><div class="satir">'+BOYA.map(function(b,i){var ac=b[0]<=bl;return '<button data-b="'+i+'" '+(ac?'':'disabled')+' style="background:'+b[2]+';color:#fff;text-shadow:0 1px 2px #000'+(boyaSec()===i?';outline:4px solid #4E342E':'')+'">'+esc(b[1])+(ac?'':' 🔒')+'</button>';}).join('')+'</div><div class="not" style="margin-top:6px">Yeni renkler Boya parçasıyla açılır (Hafıza sorusu).</div></div>';
  APP.innerHTML=h+geriDugme();dozerOnizle('onz',260,130);
  APP.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){if(DY.parcaTak(K,b.dataset.p)){kaydet();SES.fosil();var P=DY.PARCA[b.dataset.p],kd=DY.KADEME[DY.parca(K,b.dataset.p)-1];
   panelAc('<canvas id="onz2"></canvas><div style="font-size:24px;font-weight:800">'+P.ik+' '+esc(kd.ad)+' '+esc(P.ad)+' takıldı!</div><div class="not" style="font-size:18px;margin:8px 0">'+esc(P.acik)+'. Makinen artık daha güçlü!</div><div class="satir"><button id="pTamam" class="yesil">Süper!</button></div>');dozerOnizle('onz2',260,130);
   $('pTamam').onclick=function(){panelKapat();atolye();};}};});
- APP.querySelectorAll('[data-b]').forEach(function(b){b.onclick=function(){lsYaz('bd_maden_boya',+b.dataset.b);if(gorunum()!=='sari')lsYaz('bd_maden_gor','sari');atolye();};});
+ $('renkP').replaceWith(ARENK.pano({baslik:'Makinenin rengini seç',liste:BOYA.map(function(b,i){return [String(i),b[1],b[2]];}),secili:gorunum()==='sari'?String(boyaSec()):'',
+  sec:function(r){lsYaz('bd_maden_boya',+r);if(gorunum()!=='sari')lsYaz('bd_maden_gor','sari');dozerOnizle('onz',260,130);}}));
  $('geri').onclick=ana;}
 function pinSor(neden,tamam){var var_=lsAl('bd_pin',null),yeni=!var_;
  panelAc('<div style="font-size:40px">🔐</div><div style="font-size:21px;font-weight:800">Bir büyük onaylasın</div><div class="not" style="font-size:17px;margin:6px 0">'+esc(neden)+'</div>'+
@@ -345,6 +345,7 @@ function dozerCizC(c,x0,y0,an){var g=gorunum(),s=g==='mega'?1.25:1,B=BOYA[boyaSe
  if(P('motor')){c.fillStyle='#546E7A';rr(c,-30,-9,10,18,3);c.fill();c.strokeStyle=KR('motor');c.lineWidth=2;c.strokeRect(-29,-7,8,14);}
  c.fillStyle=govde;rr(c,-20,-14,36,28,7);c.fill();
  if(g==='kristal'){c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(-16,-12);c.lineTo(-4,-12);c.lineTo(-14,10);c.closePath();c.fill();}
+ if(P('boya')){c.fillStyle=KR('boya');c.fillRect(-19,-11,34,2.5);c.fillRect(-19,8.5,34,2.5);}
  if(P('sasi')){c.fillStyle=KR('sasi');c.fillRect(-20,-2,36,4);}
  c.fillStyle='#BBDEFB';rr(c,-14,-9,14,18,4);c.fill();c.strokeStyle=koyu;c.lineWidth=2;c.strokeRect(-14,-9,14,18);
  if(P('kabin')){c.fillStyle=KR('kabin');rr(c,-16,-11,18,22,4);c.globalAlpha=0.55;c.fill();c.globalAlpha=1;}
