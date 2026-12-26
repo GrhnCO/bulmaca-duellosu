@@ -57,15 +57,16 @@ function montOn(c,g,w1,w2,et){
  /* montun kenarları, cep */c.strokeStyle='#a67806';c.lineWidth=2;c.beginPath();c.moveTo(-w1*.14,-g*.97);c.quadraticCurveTo(w1*.27,-g*.5,w1*.18,et+3);c.moveTo(w1*.52,-g*.97);c.quadraticCurveTo(w1*.74,-g*.5,w1*.68,et+1);c.stroke();
  c.strokeStyle='rgba(130,92,4,.75)';c.lineWidth=1.5;yr(c,-w2*.66,-g*.3,w2*.62,g*.26,3);c.stroke();c.beginPath();c.moveTo(-w2*.66,-g*.2);c.lineTo(-w2*.04,-g*.2);c.moveTo(-w2*.98,et-3);c.lineTo(w1*.16,et-1);c.stroke();}
 function kisi(c,ad,st){
- var K=KISI[ad],amp=st.amp||0,ph=st.ph||0,i,B=[],p;
+ var K=KISI[ad],amp=st.amp||0,ph=st.ph||0,i,B=[],KB=[K,K],on=st.onden,p;/* onden: yüzü bize dönük koşar ya da oturur; kalkan bacak kısalır */
  for(i=0;i<2;i++){p=ph+i*Math.PI;
-  if(st.ba)B.push(st.ba[i]);else if(st.otur)B.push([1.25-i*.1,1.35]);
+  if(on){var kk=st.otur?0:Math.max(0,Math.sin(p))*Math.min(1,amp),L=KB[i]=Object.create(K);L.bacak=K.bacak*(st.otur?.5:1-.42*kk);L.baldir=K.baldir*(st.otur?.8:1-.55*kk);L.ayak=K.ayak*.86;var kt=(i?1:-1)*(st.otur?1.05:.05+.1*kk);B.push([kt,st.otur?kt*1.05:kt]);}
+  else if(st.ba)B.push(st.ba[i]);else if(st.otur)B.push([1.25-i*.1,1.35]);
   else if(st.zip)B.push(i?[-.25,1.15]:[1.05,1.3]);
   else if(st.comel)B.push(i?[.15,1.75]:[1.45,1.5]);
   else B.push([amp*(.82*Math.sin(p)+.1)+(1-Math.min(1,amp))*(i?-.07:.07),amp*(.22+1.2*Math.max(0,Math.cos(p)))]);}
- var enalt=0;for(i=0;i<2;i++)enalt=Math.max(enalt,Math.cos(B[i][0])*K.bacak+Math.cos(B[i][0]-B[i][1])*K.baldir);
- if(st.otur)enalt=0;
- var hy=-(enalt+K.ayak*.25),eg=(st.egim||0)+amp*.13;
+ var enalt=0;for(i=0;i<2;i++)enalt=Math.max(enalt,Math.cos(B[i][0])*KB[i].bacak+Math.cos(B[i][0]-B[i][1])*KB[i].baldir);
+ if(st.otur&&!on)enalt=0;
+ var hy=-(enalt+K.ayak*.25),eg=(st.egim||0)+(on?0:amp*.13);
  c.save();c.translate(st.x,st.y-(st.hava||0));c.scale(st.ayna?-st.s:st.s,st.s);if(st.don)c.rotate(st.don);
  var kalcaY=hy,T=function(x,y){var co=Math.cos(eg),si=Math.sin(eg);return[x*co-y*si,x*si+y*co+kalcaY];};
  var om=T(0,-K.govde+K.kw[0]*.55),dg=K.gw[0]*.42;
@@ -75,9 +76,9 @@ function kisi(c,ad,st){
   if(st.zip)return j?[2.2,.4]:[-.9,.5];if(st.comel)return[.9,.5];
   return[-amp*.95*Math.sin(p)+.03,.22+1.2*Math.min(1,amp)];}
  var a1=kolA(1),a0=kolA(0);
- kolCiz(c,K,om[0]+dg*.35,om[1]+1,a1[0],a1[1]);
- bacakCiz(c,K,2,kalcaY,B[1][0],B[1][1]);
- if(!st.onbacak)bacakCiz(c,K,-2,kalcaY,B[0][0],B[0][1]);
+ var bx=on?K.gw[1]*.2:2;if(!on)kolCiz(c,K,om[0]+dg*.35,om[1]+1,a1[0],a1[1]);
+ bacakCiz(c,KB[1],bx,kalcaY,B[1][0],B[1][1]);
+ if(!st.onbacak)bacakCiz(c,KB[0],-bx,kalcaY,B[0][0],B[0][1]);
  /* gövde */
  c.save();c.translate(0,kalcaY);c.rotate(eg);var g=K.govde,w1=K.gw[0]/2,w2=K.gw[1]/2,et=K.etek||0,gr=c.createLinearGradient(-w1,-g*.3,w1,0);
  gr.addColorStop(0,K.ust[1]);gr.addColorStop(.3,K.ust[0]);gr.addColorStop(.62,K.ust[1]);gr.addColorStop(1,K.ust[2]);
@@ -96,7 +97,8 @@ function kisi(c,ad,st){
   if(K.atki){uzuv(c,n[0]-15,n[1]+3,n[0]+15,n[1]+3,11,11,K.atki);uzuv(c,n[0]+9,n[1]+5,n[0]+14+eg*8-amp*20,n[1]+36-amp*12,10,8,K.atki);}}
  if(!st.bassiz)basCiz();
  if(st.onbacak)bacakCiz(c,K,-2,kalcaY,B[0][0],B[0][1]);
- kolCiz(c,K,om[0]-dg*.3,om[1]+2,a0[0],a0[1]);
+ if(on)kolCiz(c,K,om[0]+dg*.95,om[1]+2,a1[0],a1[1]);
+ kolCiz(c,K,om[0]-dg*(on?.95:.3),om[1]+2,a0[0],a0[1]);
  c.restore();
  return{omuz:[st.x+om[0]*st.s,st.y-(st.hava||0)+om[1]*st.s],basCiz:function(){c.save();c.translate(st.x,st.y-(st.hava||0));c.scale(st.s,st.s);basCiz();c.restore();}};
 }
