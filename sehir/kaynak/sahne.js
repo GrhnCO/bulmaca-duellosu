@@ -161,14 +161,18 @@ export function sahneKur(kanvas) {
   const okM = new THREE.MeshStandardMaterial({ roughness: 0.8, map: doku(256, 192, (c, w, h) => { c.fillStyle = '#6D949E'; c.fillRect(0, 0, w, h); c.strokeStyle = '#93B4BB'; c.lineWidth = 22; for (const x of [50, 120, 190]) { c.beginPath(); c.moveTo(x - 24, 26); c.lineTo(x + 28, 96); c.lineTo(x - 24, 166); c.stroke(); } }) });
   let grup = null, Y = null, A = [], aIm, dIm, saat = 0, W = 1, H = 1; const kam = [0, 1].map(() => { const k = new THREE.PerspectiveCamera(62, 1, 0.4, 800); k.h = { yon: 0, x: 0, y: 0, z: 0, ilk: true }; return k; });
   const hazirArac = {}; ARABA.forEach((k) => { hazirArac[k.id] = arabaYap(k); });
+  /* oyuncunun boyadığı araba (k.gor = kimlik|renk): son birkaçı saklanır, kullanılmayan bellekten silinir */
+  const boyaliArac = {};
+  function aracAl(k) { return k.gor ? boyaliArac[k.gor] || (boyaliArac[k.gor] = arabaYap(k)) : hazirArac[k.id]; }
+  function boyaBuda(en) { const l = Object.keys(boyaliArac).filter((n) => !boyaliArac[n].kok.parent); l.slice(0, Math.max(0, l.length - en)).forEach((n) => { const m = boyaliArac[n]; m.kok.traverse((q) => { if (q.isMesh) q.geometry.dispose(); }); m.alev.children[0].material.dispose(); delete boyaliArac[n]; }); }
   function etiket(ad, renk) { const m = new THREE.SpriteMaterial({ map: doku(256, 64, (c) => { c.font = '900 38px ' + YAZI; const w = Math.min(244, c.measureText(ad).width + 34); c.fillStyle = renk; c.beginPath(); if (c.roundRect) c.roundRect(128 - w / 2, 6, w, 52, 18); else c.rect(128 - w / 2, 6, w, 52); c.fill(); c.fillStyle = '#F6F2E6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ad, 128, 34, 214); }), depthWrite: false, toneMapped: false, transparent: true }), s = new THREE.Sprite(m); s.scale.set(3.0, 0.75, 1); return s; }
   function temizle() { if (!grup) return; sahne.remove(grup); A.forEach((a) => { a.et.material.map.dispose(); a.et.material.dispose(); }); aIm.dispose(); dIm.dispose(); grup = null; }
   function kur(y) {
     temizle(); Y = y; grup = new THREE.Group(); sahne.add(grup);
-    const sayac = {}; A = Y.A.map((a) => { const n = sayac[a.araba.id] = (sayac[a.araba.id] || 0) + 1, m = n > 1 ? arabaYap(a.araba) : hazirArac[a.araba.id], et = etiket(a.ad, a.no === 0 ? '#A8482F' : a.no === 1 ? '#3F6CA6' : '#6B7A84'), gl = new THREE.Mesh(golgeG, golgeM); m.kok.visible = true; gl.renderOrder = 1; grup.add(m.kok, et, gl); return { a, m, et, gl, yat: 0 }; });
+    const sayac = {}; A = Y.A.map((a) => { const n = sayac[a.araba.gor || a.araba.id] = (sayac[a.araba.gor || a.araba.id] || 0) + 1, m = n > 1 ? arabaYap(a.araba) : aracAl(a.araba), et = etiket(a.ad, a.no === 0 ? '#A8482F' : a.no === 1 ? '#3F6CA6' : '#6B7A84'), gl = new THREE.Mesh(golgeG, golgeM); m.kok.visible = true; gl.renderOrder = 1; grup.add(m.kok, et, gl); return { a, m, et, gl, yat: 0 }; });
     aIm = new THREE.InstancedMesh(altinG, altinM, Y.esya.altin.length); dIm = new THREE.InstancedMesh(dubaG, mat, Y.esya.duba.length); aIm.frustumCulled = dIm.frustumCulled = false; grup.add(aIm, dIm);
     Y.esya.ok.forEach((o) => { const g = new THREE.PlaneGeometry(o.b, o.g * 2).rotateX(-Math.PI / 2), m = new THREE.Mesh(g, okM); const e = Math.asin(kis((nokta(o.s + 2).y - nokta(o.s - 2).y) / 4)); m.rotation.set(0, o.yon, e, 'YZX'); m.position.set(o.x, o.y + 0.06, o.z); grup.add(m); });
-    kam.forEach((k) => { k.h.ilk = true; }); isik(0);
+    kam.forEach((k) => { k.h.ilk = true; }); isik(0); boyaBuda(2);
   }
   /* trafik ışığı: sırayla yanar, sonra hepsi yeşil kalır */
   function isik(n) { isikM.forEach((m, i) => { m.color.set(n === 4 ? 0x6FA873 : i < n ? 0xC98A3C : 0x4A4F54); m.emissive.set(n === 4 ? 0x2E5C34 : i < n ? 0x6A4216 : 0); }); }
@@ -200,7 +204,9 @@ export function sahneKur(kanvas) {
     cizer.setScissorTest(false);
   }
   /* araba kartlarının resimleri */
-  function resimler() { const s = new THREE.Scene(); s.environment = sahne.environment; s.environmentIntensity = 0.55; s.background = new THREE.Color(0xDAD6CA); s.add(new THREE.HemisphereLight(0xffffff, 0xB0A890, 2)); const g = new THREE.DirectionalLight(0xffffff, 2); g.position.set(4, 7, 6); s.add(g); const k = new THREE.PerspectiveCamera(26, 1.8, 0.5, 50); k.position.set(6.6, 3.0, 7.2); k.lookAt(0, 0.6, 0); const gl = new THREE.Mesh(golgeG, golgeM); gl.position.y = 0.01; s.add(gl); const R = {}; cizer.setPixelRatio(1); cizer.setSize(432, 240, false); cizer.setScissorTest(false); cizer.setViewport(0, 0, 432, 240);
-    ARABA.forEach((a) => { const m = hazirArac[a.id], ust = m.kok.parent; s.add(m.kok); m.on.forEach((t) => { t.rotation.y = 0.3; }); cizer.render(s, k); const c = document.createElement('canvas'); c.width = 432; c.height = 240; c.getContext('2d').drawImage(kanvas, 0, 0); R[a.id] = c; m.on.forEach((t) => { t.rotation.y = 0; }); s.remove(m.kok); if (ust) ust.add(m.kok); }); kalite(); return R; }
-  return { kur, ciz, boyut, olc, isik, resimler, cizer, sahne, kam, bilgi: () => cizer.info.render };
+  let resimS = null;
+  function resimSahne() { if (resimS) return resimS; const s = new THREE.Scene(); s.environment = sahne.environment; s.environmentIntensity = 0.55; s.background = new THREE.Color(0xDAD6CA); s.add(new THREE.HemisphereLight(0xffffff, 0xB0A890, 2)); const g = new THREE.DirectionalLight(0xffffff, 2); g.position.set(4, 7, 6); s.add(g); const k = new THREE.PerspectiveCamera(26, 1.8, 0.5, 50); k.position.set(6.6, 3.0, 7.2); k.lookAt(0, 0.6, 0); const gl = new THREE.Mesh(golgeG, golgeM); gl.position.y = 0.01; s.add(gl); return resimS = { s, k }; }
+  function resim(l) { const { s, k } = resimSahne(), R = {}; cizer.setPixelRatio(1); cizer.setSize(432, 240, false); cizer.setScissorTest(false); cizer.setViewport(0, 0, 432, 240);
+    l.forEach((a) => { const m = aracAl(a), ust = m.kok.parent; s.add(m.kok); m.kok.visible = true; m.kok.position.set(0, 0, 0); m.kok.rotation.set(0, 0, 0); m.govde.rotation.x = 0; m.alev.visible = false; m.on.forEach((t) => { t.rotation.y = 0.3; }); cizer.render(s, k); const c = document.createElement('canvas'); c.width = 432; c.height = 240; c.getContext('2d').drawImage(kanvas, 0, 0); R[a.id] = c; m.on.forEach((t) => { t.rotation.y = 0; }); s.remove(m.kok); if (ust) ust.add(m.kok); }); kalite(); boyaBuda(4); return R; }
+  return { kur, ciz, boyut, olc, isik, resimler: () => resim(ARABA), resim, cizer, sahne, kam, bilgi: () => cizer.info.render };
 }

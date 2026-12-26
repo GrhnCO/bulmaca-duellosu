@@ -44,6 +44,7 @@
     font-size:clamp(16px,3.2vmin,24px);padding:10px 16px;background:#8a6fc0;box-shadow:0 4px 0 #634a92}
   #mesaj{position:fixed;top:22%;left:0;right:0;text-align:center;z-index:11;font-size:38px;font-weight:800;color:#2d4a6b;
     text-shadow:0 2px 0 #fff;pointer-events:none;opacity:0;transition:opacity .5s ease}
+  #garaj{justify-content:flex-start}  /* uzun garajda ilk sıra ekranın üstünde kaybolmasın */
   .garajliste{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:980px}
   .kart{background:#fff;border-radius:18px;padding:10px;width:210px;text-align:center;box-shadow:0 3px 0 #d5ccb5}
   .kart canvas{position:static;width:190px;height:110px}
@@ -123,6 +124,7 @@
   <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🏁 Menü</button></div>
 </div>
 
+<script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/cikis.js?v=5"></script>
 <script>
 'use strict';
@@ -505,6 +507,9 @@ if (typeof document !== 'undefined') {
   var sayac = null, parcaciklar = [], bitti = 0, secBolum = kayit.enBolum, kamX = 0, kamY = 0;
   function kamyonBul(id){ return CK.KAMYONLAR.filter(function(k){ return k.id===id; })[0] || CK.KAMYONLAR[0]; }
 
+  /* oyuncunun seçtiği renk (ortak/renk.js); tankta kule de aynı rengin açığı olur */
+  function boyali(k){ var r = ARENK.boya('kamyon', k.id, ''); return r ? Object.assign({}, k, {renk:r, renk2:k.tur === 'tank' ? shade(r, 26) : ARENK.sus(r, k.renk2)}) : k; }
+
   function ekranAc(ad){
     ['menu','garaj','ayarlar','durdu','sonuc'].forEach(function(e){ $(e).classList.toggle('acik', e===ad); });
     var oyunda = (ad === 'oyun');
@@ -521,7 +526,7 @@ if (typeof document !== 'undefined') {
 
   function bolumBaslat(no){
     sesBaslat();
-    bolum = CK.bolumUret(no); kam = kamyonBul(kayit.secili); s = CK.kamyonYeni(kam);
+    bolum = CK.bolumUret(no); kam = boyali(kamyonBul(kayit.secili)); s = CK.kamyonYeni(kam);
     s.y = CK.zemin(bolum, s.x) + kam.teker;
     sayac = {ezme:0, takla:0, zipla:0, altin:0, temiz:0}; yatan = 0; parcaciklar = []; bitti = 0;
     kamX = s.x; kamY = s.y;
@@ -782,15 +787,18 @@ if (typeof document !== 'undefined') {
   function arkaPlanMenu(){ cx.setTransform(DPR,0,0,DPR,0,0); cx.fillStyle = '#cfe8f5'; cx.fillRect(0,0,W,H); }
 
   /* --- Garaj --- */
+  function kartCiz(t, k){ var g = t.getContext('2d'); g.fillStyle = '#eef5ea'; g.fillRect(0,0,380,220); g.fillStyle = '#cbbf9f'; g.fillRect(0,190,380,30); kamyonCiz(g, k, 190, 190 - k.teker*0.95, 0, 0.95, null); }
   function garajYenile(){
     $('garajPara').textContent = '🪙 ' + kayit.para;
     var l = $('garajListe'); l.innerHTML = '';
+    var eskiR = $('renkP'), sk = kamyonBul(kayit.secili), rp = ARENK.pano({ad:sk.ad, kendi:sk.renk, secili:ARENK.al('kamyon', sk.id), resim:function(t){ kartCiz(t, boyali(sk)); },
+      sec:function(r){ ARENK.koy('kamyon', sk.id, r); efekt.altin(); var q = l.querySelector('.secili canvas'); if (q) kartCiz(q, boyali(sk)); }});
+    rp.id = 'renkP'; rp.className += ' rnkUst'; if (eskiR) eskiR.remove(); l.parentNode.insertBefore(rp, l);
     CK.KAMYONLAR.forEach(function(k){
       var sahip = kayit.sahip.indexOf(k.id) >= 0, secili = kayit.secili === k.id;
       var d = document.createElement('div'); d.className = 'kart' + (secili ? ' secili' : '');
       var kc = document.createElement('canvas'); kc.width = 380; kc.height = 220; d.appendChild(kc);
-      var g = kc.getContext('2d'); g.fillStyle = '#eef5ea'; g.fillRect(0,0,380,220); g.fillStyle = '#cbbf9f'; g.fillRect(0,190,380,30);
-      kamyonCiz(g, k, 190, 190 - k.teker*0.95, 0, 0.95, null);
+      var g = kc.getContext('2d'); kartCiz(kc, sahip ? boyali(k) : k);
       if (!sahip){ g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0,0,380,220); }
       var ad = document.createElement('div'); ad.className = 'ad'; ad.textContent = (k.tur==='tank'?'🪖 ':k.tur==='araba'?'🏎️ ':'') + k.ad; d.appendChild(ad);
       var bilgi = document.createElement('div'); bilgi.className = 'bilgi';

@@ -7,7 +7,12 @@ const oku = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (
 let K = Mk.birlestir(oku(KA), oku(KY)); const ayar = Object.assign({ ses: 1, muzik: true }, oku(AY) || {});
 const kaydet = () => { try { const j = JSON.stringify(K); localStorage.setItem(KA, j); localStorage.setItem(KY, j); } catch (e) {} }, ayarKaydet = () => { try { localStorage.setItem(AY, JSON.stringify(ayar)); } catch (e) {} };
 const para = () => K.kz - K.hc;
-const S = sahneKur($('sahne')); const RES = S.resimler();
+const S = sahneKur($('sahne'));
+/* oyuncunun seçtiği renk (ortak/renk.js); yalnız oyuncuların arabasına uygulanır */
+const ARENK = window.ARENK, hex = (n) => '#' + n.toString(16).padStart(6, '0'), sayi = (h) => parseInt(h.slice(1), 16);
+const boyali = (k) => { const r = ARENK.boya('sehir', k.id, ''); return r ? { ...k, renk: sayi(r), renk2: sayi(ARENK.sus(r, hex(k.renk2))), gor: k.id + '|' + r } : k; };
+const RES = S.resim(ARABA.map(boyali));
+const menuAraba = () => { const y = Mk.yarisKur([{ ad: '', araba: K.sec[0] }], 5, 1, 3); y.A.forEach((a) => { if (a.no !== undefined) a.araba = boyali(a.araba); }); S.kur(y); };
 let W = 1, H = 1, ekran = 'menu', iki = false, Y = null, oy = [], sonSn = 0, no = 0, tohum = (Date.now() & 0xffff) || 1;
 
 /* ---------- ses: dosya yok; davul ve bas yok (sürekli vuruş istenmiyor) ---------- */
@@ -48,7 +53,9 @@ function goster(ad) { ekran = ad; document.querySelectorAll('.ekran').forEach((e
 function menuYaz() { $('mPara').textContent = para(); $('mz').innerHTML = ''; ZOR.forEach((z, i) => { const b = document.createElement('button'); b.textContent = z.ad; b.className = K.zor === i ? 'sc' : ''; b.onclick = () => { K.zor = i; kaydet(); menuYaz(); }; $('mz').appendChild(b); }); }
 let secO = 0;
 function secYaz() { $('sPara').textContent = para(); const T = $('sTab'); T.innerHTML = ''; T.style.display = iki ? '' : 'none'; $('sBas').textContent = iki ? AD[secO] + ' arabasını seçsin' : 'Arabanı seç'; if (iki) AD.forEach((a, i) => { const b = document.createElement('button'); b.textContent = a + ': ' + Mk.arabaBul(K.sec[i]).ad; b.className = 'o' + i + (secO === i ? ' sc' : ''); b.onclick = () => { secO = i; secYaz(); }; T.appendChild(b); });
-  const l = $('sL'); l.innerHTML = ''; const en = { hiz: [34, 42], ivme: [11, 15.5], tut: [1.55, 1.88] };
+  const l = $('sL'), sa = Mk.arabaBul(K.sec[secO]), eskiR = $('sRenk'), kopya = (t) => { t.getContext('2d').drawImage(RES[sa.id], 0, 0, t.width, t.height); }; l.innerHTML = '';
+  const rp = ARENK.pano({ ad: sa.ad, kendi: hex(sa.renk), secili: ARENK.al('sehir', sa.id), resim: kopya, sec: (r) => { ARENK.koy('sehir', sa.id, r); sesAc(); CAL.altin(); Object.assign(RES, S.resim([boyali(sa)])); const q = l.querySelector('.kr.sc canvas'); if (q) kopya(q); } });
+  rp.id = 'sRenk'; rp.className += ' rnkUst'; if (eskiR) eskiR.remove(); l.parentNode.insertBefore(rp, l); const en = { hiz: [34, 42], ivme: [11, 15.5], tut: [1.55, 1.88] };
   ARABA.forEach((a) => { const v = K.sahip.includes(a.id), b = document.createElement('button'), sc = K.sec[secO] === a.id, ob = iki && K.sec[1 - secO] === a.id, ek = a.fiyat - para(); b.type = 'button'; b.className = 'kr' + (sc ? ' sc o' + secO : '') + (v ? '' : ' kl'); const c = document.createElement('canvas'); c.width = 432; c.height = 240; c.getContext('2d').drawImage(RES[a.id], 0, 0); b.appendChild(c); const cb = (n, d) => { const k = Math.round(1 + 4 * (a[d] - en[d][0]) / (en[d][1] - en[d][0])); return `<div class="cb"><span>${n}</span>${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= k ? 'd' : ''}"></i>`).join('')}</div>`; };
     b.insertAdjacentHTML('beforeend', `<b>${a.ad}</b>${cb('Hız', 'hiz')}${cb('Kalkış', 'ivme')}${cb('Dönüş', 'tut')}<em>${v ? (sc ? 'Seçildi' : ob ? AD[1 - secO] + ' seçti' : 'Seç') : ek > 0 ? `${a.fiyat} altın · ${ek} altın daha topla` : `Al: ${a.fiyat} altın`}</em>`);
     b.onclick = () => { sesAc(); if (!v) { if (ek > 0) return; K.hc += a.fiyat; K.sahip.push(a.id); CAL.al(); } else if (ob) return; K.sec[secO] = a.id; kaydet(); secYaz(); }; if (ob || (!v && ek > 0)) b.setAttribute('aria-disabled', 'true'); l.appendChild(b); }); }
@@ -58,7 +65,7 @@ function mesaj(i, t, sn = 1.8) { const m = PN[i].ms; m.firstChild.textContent = 
 function basla() {
   sesAc(); if (iki && K.sec[0] === K.sec[1]) { K.sec[1] = K.sahip.find((x) => x !== K.sec[0]); kaydet(); } no++; tohum = (tohum * 48271 + 11) % 2147483647;
   Y = Mk.yarisKur((iki ? [0, 1] : [0]).map((i) => ({ ad: AD[i], araba: K.sec[i] })), iki ? 4 : 5, K.zor, tohum); oy = Y.A.filter((a) => a.no !== undefined).sort((a, b) => a.no - b.no); oy.forEach((a) => { a.yatan = 0; a.odul = 0; }); PN.forEach((p) => { p.son = {}; p.msT = 0; p.ms.style.opacity = 0; });
-  sonSn = 0; S.kur(Y); motorKur(oy.length); muzikKur(tohum); harT(); goster('oyun'); oy.forEach((_, i) => mesaj(i, 'Hazır ol!', 1.2));
+  oy.forEach((a) => { a.araba = boyali(a.araba); }); sonSn = 0; S.kur(Y); motorKur(oy.length); muzikKur(tohum); harT(); goster('oyun'); oy.forEach((_, i) => mesaj(i, 'Hazır ol!', 1.2));
 }
 /* toplanan altın hemen kasaya girer: yarıda bırakınca da kaybolmaz */
 function kasa() { oy.forEach((a) => { const t = a.altin + a.odul; if (t > a.yatan) { K.kz += t - a.yatan; a.yatan = t; } }); kaydet(); }
@@ -93,12 +100,12 @@ window.addEventListener('pagehide', () => { if (ekran === 'oyun' && oy.length) k
 document.addEventListener('touchmove', (e) => { if (ekran === 'oyun' && e.cancelable) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 $('bTek').onclick = () => { sesAc(); iki = false; secO = 0; goster('sec'); }; $('bIki').onclick = () => { sesAc(); iki = true; secO = 0; if (K.sec[0] === K.sec[1]) K.sec[1] = K.sahip.find((x) => x !== K.sec[0]); goster('sec'); };
-$('sGeri').onclick = () => goster('menu'); $('sBasla').onclick = basla; $('bAyar').onclick = () => goster('ayarlar'); $('aGeri').onclick = () => goster('menu');
+$('sGeri').onclick = () => { menuAraba(); goster('menu'); }; $('sBasla').onclick = basla; $('bAyar').onclick = () => goster('ayarlar'); $('aGeri').onclick = () => goster('menu');
 $('aSes').onclick = () => { ayar.ses = (ayar.ses + 1) % 3; ayarKaydet(); sesAc(); sesUygula(); ayarYaz(); CAL.altin(); }; $('aMuz').onclick = () => { ayar.muzik = !ayar.muzik; ayarKaydet(); sesUygula(); ayarYaz(); };
 $('oYine').onclick = basla; $('oAraba').onclick = () => { secO = 0; goster('sec'); }; $('oMenu').onclick = () => goster('menu');
 const birakMenu = () => { dur = false; kasa(); motorSus(); goster('menu'); };
 window.MOLA = { oyunda: () => ekran === 'oyun', dur: () => { dur = true; kasa(); birak(); }, devam: () => { dur = false; on = performance.now(); sesAc(); }, ana: birakMenu, not: 'Topladığın altınlar kayıtlı.', ek: [{ ad: '↺ Baştan başla', yap: () => { dur = false; basla(); } }],
   durum: () => ({ d: ekran === 'oyun' ? no : null, b: iki ? 'Baba ile' : 'Tek', bit: !!(oy[0] && oy[0].bitti), il: Y && oy[0] ? kis(Math.round(oy[0].il / PIST.L / TUR * 100), 0, 100) : 0, kz: K.kz, hc: K.hc }) };
 /* menünün arkasında başlangıç çizgisinde bekleyen arabalar */
-S.kur(Mk.yarisKur([{ ad: '', araba: K.sec[0] }], 5, 1, 3)); goster('menu'); $('hazir').remove(); requestAnimationFrame(kare);
+menuAraba(); goster('menu'); $('hazir').remove(); requestAnimationFrame(kare);
 window.SEHIR = { tik, durum: () => ({ ekran, Y, oy, K, iki }), S, Mk, basla, goster, iki: (v) => { iki = v; }, PN };

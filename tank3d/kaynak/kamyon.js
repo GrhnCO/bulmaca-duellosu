@@ -6,7 +6,7 @@ import { V, M, MAT, yk, sil, koy, sekil, kalin, doku, sadelestir, at } from './t
 /* Renkler bedava, hepsi baştan açık */
 export const FKRENK = [['Kırmızı', 0xA93A2E], ['Turuncu', 0xC4682A], ['Sarı', 0xC9A033], ['Yeşil', 0x4E7A3A], ['Turkuaz', 0x2F8580], ['Mavi', 0x2F66A3], ['Lacivert', 0x27385F], ['Mor', 0x67468F], ['Pembe', 0xB9587F], ['Beyaz', 0xC9CFD3], ['Gri', 0x6C757C], ['Siyah', 0x2B2F34]];
 const CAM = M(0x4F6B78, { roughness: 0.2, metalness: 0.4 }), PI = Math.PI, IKI = [-1, 1], boya = {};
-function renk(i) { if (!boya[i]) { const c = new THREE.Color(FKRENK[i][1]), a = c.clone().lerp(new THREE.Color(0xffffff), 0.28), k = c.clone().multiplyScalar(0.55); boya[i] = { ana: M(c, { roughness: 0.42, metalness: 0.15 }), acik: M(a, { roughness: 0.45 }), koyu: M(k, { roughness: 0.55 }) }; } return boya[i]; }
+export function renk(i) { if (!boya[i]) { const c = new THREE.Color(FKRENK[i][1]), a = c.clone().lerp(new THREE.Color(0xffffff), 0.28), k = c.clone().multiplyScalar(0.55); boya[i] = { ana: M(c, { roughness: 0.42, metalness: 0.15 }), acik: M(a, { roughness: 0.45 }), koyu: M(k, { roughness: 0.55 }) }; } return boya[i]; }
 
 /* Kocaman füze: burnu +x yönünde, ortası sıfırda */
 export function fuzeCiz(g, B, r = 0.34, L = 3.1) {
@@ -67,4 +67,4 @@ export function kamyonYap(C, o) {
   T.guncelle(0, 0); return T;
 }
 /* Uçan füzeler: burnu -z yönünde (mermiKoy böyle ister) */
-export const FKMERMI = {}; FKRENK.forEach((_, i) => { [['fz', 0.4, 2.8], ['kf', 0.13, 0.85]].forEach(([ad, r, L]) => { FKMERMI[ad + i] = () => { const g = new THREE.Group(), a = new THREE.Group(); fuzeCiz(a, renk(i), r, L); a.rotation.y = PI / 2; g.add(a); return sadelestir(g); }; }); });
+export const FKMERMI = {}; FKRENK.forEach((_, i) => { [['fz', 0.4, 2.8], ['kf', 0.13, 0.85], ['hf', 0.18, 1.5]].forEach(([ad, r, L]) => { FKMERMI[ad + i] = () => { const g = new THREE.Group(), a = new THREE.Group(); fuzeCiz(a, renk(i), r, L); a.rotation.y = PI / 2; g.add(a); return sadelestir(g); }; }); });
