@@ -30,22 +30,33 @@
   @media(max-width:520px){#boss{left:96px;right:12px;width:auto;transform:none}}
   #mesaj.alt{top:calc(max(10px,env(safe-area-inset-top)) + 118px)}
   #mesaj span{display:inline-block;background:rgba(24,29,33,.82);color:#fff;font-weight:900;font-size:clamp(20px,4.4vmin,34px);padding:9px 22px;border-radius:14px}
-  #tus{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none;padding:0 14px;--t:clamp(74px,14.5vmin,124px);--y:clamp(62px,14vmin,112px)}
+  #tus{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none;padding:0 14px;--q:clamp(48px,min(12vh,13vw),92px);--a:clamp(56px,min(12.5vh,17vw),94px);--ar:clamp(12px,3vh,26px)}
+  @media(max-width:520px){#tus{padding:0 9px;--q:calc((100vw - 58px)/6.72)}}
   #tus button{pointer-events:auto;margin:0;touch-action:none}
-  .sol,.sag,.yon,.silah,.namlu{display:flex;gap:10px;align-items:flex-end}.sol{flex-direction:row-reverse;gap:12px}
-  .tk{width:var(--t);height:var(--y);padding:0;font-size:clamp(30px,6vmin,46px);line-height:1;background:rgba(43,52,59,.9);border:3px solid rgba(255,255,255,.35);box-shadow:none;color:#fff}
-  .tk small{display:block;font-size:clamp(12px,2.1vmin,16px);margin-top:5px;letter-spacing:.5px}
+  .el{display:flex;flex-direction:column;gap:var(--ar);width:calc(var(--q)*3.36 + 14px)}
+  .tk{padding:0;line-height:1;background:rgba(43,52,59,.82);border:3px solid rgba(255,255,255,.35);box-shadow:none;color:#fff;min-height:0}
+  .tk small{display:block;font-size:clamp(11px,1.9vmin,15px);margin-top:4px;letter-spacing:.5px}
   .tk:active{transform:none;box-shadow:none}.tk.bas{background:#5d7a3c}.tk.goster{border:5px solid #fff;outline:4px solid #C7622B}
-  #bAtes{background:#C7622B;width:calc(var(--t)*1.25);font-size:clamp(23px,4.4vmin,34px)}#bAtes.bas{background:#8f431a}
-  .sil{position:relative;overflow:hidden;width:clamp(68px,12.5vmin,104px);height:clamp(58px,11.5vmin,88px);padding:3px;font-size:clamp(13px,2.4vmin,17px);background:#8F3F2C;box-shadow:0 4px 0 #58210f;display:none}
-  .sil canvas{width:44px;height:34px;display:block;margin:0 auto 2px}
+  /* iki elde aynı düzen: oklar üstte (başparmağın durduğu yer), silahlar altlarında */
+  .dort{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.dort .tk{height:var(--q);font-size:clamp(24px,4.6vmin,38px)}
+  .dort .y{grid-column:2}.dort .l{grid-column:1;grid-row:2}.dort .a{grid-column:2;grid-row:2}.dort .r{grid-column:3;grid-row:2}
+  .dort b{grid-column:1;grid-row:1;align-self:end;justify-self:center;color:#fff;font-size:clamp(12px,2.1vmin,16px);letter-spacing:.5px;background:rgba(24,29,33,.7);border-radius:8px;padding:4px 9px}
+  .silah{display:flex;gap:7px;height:var(--a)}
+  #bAtes{background:#C7622B;width:100%;height:var(--a);font-size:clamp(23px,4.6vmin,36px)}#bAtes.bas{background:#8f431a}
+  .sil{position:relative;overflow:hidden;flex:0 0 calc((100% - 14px)/3);height:100%;min-height:0;padding:2px;font-size:clamp(11px,2.2vmin,17px);background:#8F3F2C;box-shadow:0 4px 0 #58210f;display:none}
+  .sil canvas{width:min(44px,72%);height:auto;display:block;margin:0 auto 1px}
   .sil i{position:absolute;left:0;right:0;top:0;background:rgba(20,24,27,.68)}
-  .dort{display:grid;grid-template-columns:repeat(3,auto);gap:7px;--q:clamp(50px,calc(10vh - 13px),86px)}.dort .tk{width:calc(var(--q)*1.12);height:var(--q);font-size:clamp(24px,4.6vmin,38px)}
-  #bYuk{grid-column:2}#bSol{grid-column:1;grid-row:2}#bAsa{grid-column:2;grid-row:2}#bSag{grid-column:3;grid-row:2}
-  .yon{flex-direction:column-reverse}.yon .tk{height:clamp(50px,calc(10vh - 13px),86px);font-size:clamp(20px,3.8vmin,30px)}.yon .tk small{margin-top:3px}
-  @media(max-aspect-ratio:9/10){.sol{flex-direction:column-reverse;align-items:flex-start}.sag{flex-direction:column;align-items:flex-end}.dort{--q:clamp(48px,min(8vh,14.5vw),92px)}.yon .tk{height:clamp(66px,9vh,100px)}#tus{padding:0 10px}}
   @media(max-width:520px){#mesaj{left:96px}}
   @media(max-height:480px){.tk small{display:none}#tus{bottom:calc(6px + env(safe-area-inset-bottom))}}
+  /* joystick düzeni: sol el sürer, sağ el parmağını kaydırarak nişan alır; tuşlar küçük ve saydam */
+  #alan{position:fixed;inset:0;z-index:4;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
+  #joyB{--r:clamp(48px,9vmin,66px);position:fixed;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);box-sizing:border-box;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(43,52,59,.3);z-index:5;display:none;pointer-events:none;opacity:.55;transition:opacity .25s}#joyB.on{opacity:1}#joyB.on b{display:none}
+  #joyB i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:rgba(240,244,246,.72);border:2px solid rgba(43,52,59,.5);box-sizing:border-box}
+  #joyB b,#nisI{color:#fff;font-weight:900;font-size:clamp(13px,2.4vmin,18px);text-align:center;white-space:nowrap}#joyB b{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:rgba(24,29,33,.7);border-radius:8px;padding:4px 9px}
+  #nisI{position:fixed;right:clamp(20px,9vw,110px);bottom:calc(var(--n,170px) + env(safe-area-inset-bottom));z-index:5;display:none;pointer-events:none;background:rgba(24,29,33,.7);border-radius:12px;padding:9px 14px}
+  #tus.joy .dort{display:none}#tus.joy .el{width:auto}#tus.joy .silah{height:auto;gap:9px}
+  #tus.joy .sil{flex:none;width:clamp(56px,10vmin,72px);height:clamp(56px,10vmin,72px);border-radius:50%;opacity:.8;font-size:clamp(10px,1.7vmin,13px);box-shadow:none;border:2px solid rgba(255,255,255,.4)}#tus.joy .sil canvas{width:56%}
+  #tus.joy #bAtes{width:clamp(84px,15.5vmin,116px);height:clamp(84px,15.5vmin,116px);border-radius:50%;opacity:.82;font-size:clamp(19px,3.4vmin,27px)}
   .ekran{position:fixed;inset:0;z-index:20;display:none;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) 16px 20px;color:#22282c}
   .ekran.acik{display:block;animation:gel .45s ease}@keyframes gel{from{opacity:0}to{opacity:1}}
   .pano{max-width:560px;margin:0 auto;background:#EFE9DB;border-radius:20px;padding:18px;text-align:center;box-sizing:border-box;border:4px solid #3b444b}
@@ -84,7 +95,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   #hyol{width:240px;height:10px;border-radius:5px;background:#434d57;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#C7622B;animation:hgit 2.4s ease-in-out infinite alternate}
   @keyframes hdon{to{transform:rotate(360deg)}}@keyframes hgit{to{transform:translateX(150px)}}@keyframes hsal{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 </style>
-<link rel="preload" as="script" href="oyun.js?v=5">
+<link rel="preload" as="script" href="oyun.js?v=6">
 </head>
 <body>
 <canvas id="sahne"></canvas>
@@ -92,7 +103,8 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="hud"><div class="kutu"><canvas data-altin width="48" height="48"></canvas><span id="hPara">0</span></div><div class="kutu"><span id="hBol">Bölüm 1</span><span id="durak"></span></div></div>
 <div id="mesaj" role="status"><span></span></div>
 <div id="boss"><span></span><div><i></i></div></div>
-<div id="tus"><div class="sol"><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button></div><div class="yon"><button class="tk" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button></div></div><div class="sag"><div class="dort"><button class="tk" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk" id="bSol" aria-label="Namlu sola">◀</button><button class="tk" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
+<div id="alan"></div><div id="joyB"><b>SÜR</b><i></i></div><div id="nisI">◀ NİŞAN: parmağını kaydır ▶</div>
+<div id="tus"><div class="el"><div class="dort"><b>SÜR</b><button class="tk y" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button><button class="tk l" id="bKSol" aria-label="Tankı sola">◀</button><button class="tk a" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk r" id="bKSag" aria-label="Tankı sağa">▶</button></div><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button></div></div><div class="el"><div class="dort"><b>NİŞAN</b><button class="tk y" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk l" id="bSol" aria-label="Namlu sola">◀</button><button class="tk a" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk r" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
 
 <div class="ekran acik" id="menu"><div class="pano">
   <h1>Tank Ustası 3B</h1><p id="rutbe"></p>
@@ -105,7 +117,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 
 <div class="ekran" id="sonuc"><div class="pano"><h2 id="sBas"></h2><div class="yl" id="sYil"></div><table id="sTab"></table><p id="sNot"></p><div class="sat"><button class="ana" id="sDevam">Sonraki bölüm</button><button id="sGaraj">Garaj</button><button id="sMenu">Ana sayfa</button></div></div></div>
 
-<div class="ekran" id="ayarlar"><div class="pano"><h2>Ayarlar</h2><div class="sat"><button id="aSes"></button><button id="aMuz"></button></div>
+<div class="ekran" id="ayarlar"><div class="pano"><h2>Ayarlar</h2><div class="sat"><button id="aSes"></button><button id="aMuz"></button><button id="aKum"></button></div>
   <p style="font-size:16px">Başka tablete taşımak için: burada "Kodu göster" de, öteki tablette kodu yapıştırıp "Kodu yükle" de. Yüklemek hiçbir şeyi silmez.</p>
   <textarea id="kod" aria-label="Kayıt kodu" placeholder="TK1-..."></textarea><div class="sat"><button id="kGoster">Kodu göster</button><button id="kYukle">Kodu yükle</button></div><p id="kNot" style="font-size:16px"></p><button class="ana" id="aGeri">Tamam</button></div></div>
 
@@ -116,8 +128,8 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script>window.addEventListener('error',function(){if(!window.TANK){document.getElementById('hata').style.display='flex';}});</script>
 <script>
 /* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
-requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun.js?v=5';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun.js?v=6';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
 </script>
-<script>/* Dur menüsündeki "Bu oyunun ana sayfası" */if(window.MOLA)MOLA.ana=function(){document.getElementById('sMenu').onclick();};</script>
+<script>/* Dur menüsündeki "Bu oyunun ana sayfası" */window.addEventListener("load",function(){var n=0,s=setInterval(function(){if(window.MOLA){MOLA.ana=function(){document.getElementById("sMenu").onclick();};clearInterval(s);}else if(++n>100)clearInterval(s);},100);});</script>
 </body>
 </html>
