@@ -142,7 +142,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   #hyol{width:240px;height:10px;border-radius:5px;background:#434d57;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#C7622B;animation:hgit 2.4s ease-in-out infinite alternate}
   @keyframes hdon{to{transform:rotate(360deg)}}@keyframes hgit{to{transform:translateX(150px)}}@keyframes hsal{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 </style>
-<link rel="preload" as="script" href="oyun-yeni.js?v=14">
+<link rel="preload" as="script" href="oyun-yeni.js?v=15">
 </head>
 <body>
 <canvas id="sahne"></canvas><canvas id="gecis"></canvas>
@@ -150,8 +150,8 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="hud"><div class="kutu"><canvas data-altin width="48" height="48"></canvas><span id="hPara">0</span></div><div class="kutu" id="kalkan" style="display:none" aria-label="Kalkan"></div><div class="kutu"><span id="hBol">Bölüm 1</span><span id="durak"></span></div></div>
 <div id="mesaj" role="status"><span></span></div>
 <div id="boss"><span></span><div><i></i></div></div>
-<canvas id="kokC"></canvas><canvas id="gosC"></canvas><button id="gozB" aria-label="Tankın içi ya da dışı"><i></i><span>İçeri</span></button><button id="kmB" aria-label="Tank ile füze kamyonu arasında geç"><i></i><span>Kamyon</span></button><div id="alan"></div><div id="joyB"><b>SÜR</b><i></i></div><div id="nisI">◀ NİŞAN: parmağını kaydır ▶</div>
-<div id="tus"><div class="el"><div class="dort"><b>SÜR</b><button class="tk y" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button><button class="tk l" id="bKSol" aria-label="Tankı sola">◀</button><button class="tk a" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk r" id="bKSag" aria-label="Tankı sağa">▶</button></div><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button><button class="sil" id="bFz"><canvas width="104" height="80"></canvas>FÜZE<i></i></button><button class="sil" id="bBm"><canvas width="104" height="80"></canvas>BOMBA<i></i></button><button class="sil" id="bIn"><canvas width="104" height="80"></canvas><b>İN</b><i></i></button></div></div><div class="el"><div class="dort"><b>NİŞAN</b><button class="tk y" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk l" id="bSol" aria-label="Namlu sola">◀</button><button class="tk a" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk r" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
+<canvas id="kokC"></canvas><canvas id="gosC"></canvas><button id="gozB" aria-label="İçeriden ya da dışarıdan bak"><i></i><span>İçeri</span></button><button id="kmB" aria-label="Tank ile füze kamyonu arasında geç"><i></i><span>Kamyon</span></button><div id="alan"></div><div id="joyB"><b>SÜR</b><i></i></div><div id="nisI">◀ NİŞAN: parmağını kaydır ▶</div>
+<div id="tus"><div class="el"><div class="dort"><b>SÜR</b><button class="tk y" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button><button class="tk l" id="bKSol" aria-label="Sola">◀</button><button class="tk a" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk r" id="bKSag" aria-label="Sağa">▶</button></div><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button><button class="sil" id="bFz"><canvas width="104" height="80"></canvas>FÜZE<i></i></button><button class="sil" id="bBm"><canvas width="104" height="80"></canvas>BOMBA<i></i></button><button class="sil" id="bIn"><canvas width="104" height="80"></canvas><b>İN</b><i></i></button></div></div><div class="el"><div class="dort"><b>NİŞAN</b><button class="tk y" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk l" id="bSol" aria-label="Namlu sola">◀</button><button class="tk a" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk r" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
 
 <div class="ekran acik" id="menu"><div class="pano">
   <h1>Tank Ustası 3B</h1><p id="rutbe"></p>
@@ -171,6 +171,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   <p style="font-size:16px">Başka tablete taşımak için: burada "Kodu göster" de, öteki tablette kodu yapıştırıp "Kodu yükle" de. Yüklemek hiçbir şeyi silmez.</p>
   <textarea id="kod" aria-label="Kayıt kodu" placeholder="TK1-..."></textarea><div class="sat"><button id="kGoster">Kodu göster</button><button id="kYukle">Kodu yükle</button></div><p id="kNot" style="font-size:16px"></p><button class="ana" id="aGeri">Tamam</button></div></div>
 
+<script src="../ortak/gl.js?v=1"></script>
 <script src="../ortak/cikis.js?v=5"></script>
 <div id="hata"><div>Bu cihazda 3 boyutlu görüntü açılamadı.<br>Kazandıkların duruyor.<br><a href="../tank/">Tank Ustası'nı aç</a></div></div>
 <script src="../tank/ciz.js?v=1"></script>
@@ -178,7 +179,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script>window.addEventListener('error',function(){if(!window.TANK){document.getElementById('hata').style.display='flex';}});</script>
 <script>
 /* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
-requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=14';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=15';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
 </script>
 <script>/* Dur menüsündeki "Bu oyunun ana sayfası" */window.addEventListener("load",function(){var n=0,s=setInterval(function(){if(window.MOLA){MOLA.ana=function(){document.getElementById("sMenu").onclick();};clearInterval(s);}else if(++n>100)clearInterval(s);},100);});</script>
 </body>
