@@ -413,13 +413,13 @@ function ust(){var g=O,c=X,i,yb=8-Math.min(KY,KY*.6);
   kolCizim();
   var tl=telYakin(),du=g.hal==='izle'&&g.cs===0&&g.ct>.3,om=g.hal==='kos'&&!g.omuzBit&&g.k===1&&g.x>=B.omuz.a-60&&g.x<B.omuz.b-500&&Math.abs(g.Ba.x-g.x)<190;dugme(om?['OMZA','ÇIK']:[du?'DUR!':tl?'AÇ':'ZIPLA'],om||tl||du);}
 }
-function kolCizim(){var c=X;
+function kolCizim(iki){/* iki: sağa ve sola da itilir */var c=X;
   var r=62,ky=H0+KY*.8-96,kx=108;if(EL.bas){kx=EL.bx;ky=EL.by;}
   c.fillStyle='rgba(35,40,44,.42)';c.beginPath();c.arc(kx,ky,r,0,TAU);c.fill();c.strokeStyle='rgba(244,241,234,.75)';c.lineWidth=3;c.beginPath();c.arc(kx,ky,r,0,TAU);c.stroke();
-  var dx=EL.bas?kl(EL.x-EL.bx,-55,75):0;c.fillStyle='#f4f1ea';c.beginPath();c.arc(kx+dx,ky,30,0,TAU);c.fill();c.fillStyle='#c65f12';cok(c,[kx+dx-8,ky-13,kx+dx+14,ky,kx+dx-8,ky+13]);c.fill();
-  if(!EL.bas){c.fillStyle='rgba(244,241,234,.9)';cok(c,[kx+r+12,ky-14,kx+r+32,ky,kx+r+12,ky+14]);c.fill();}}
+  var dx=EL.bas?kl(EL.x-EL.bx,-55,75):0;c.fillStyle='#f4f1ea';c.beginPath();c.arc(kx+dx,ky,30,0,TAU);c.fill();c.fillStyle='#c65f12';if(iki){cok(c,[kx+dx+4,ky-10,kx+dx+19,ky,kx+dx+4,ky+10]);c.fill();cok(c,[kx+dx-4,ky-10,kx+dx-19,ky,kx+dx-4,ky+10]);c.fill();}else{cok(c,[kx+dx-8,ky-13,kx+dx+14,ky,kx+dx-8,ky+13]);c.fill();}
+  if(!EL.bas){c.fillStyle='rgba(244,241,234,.9)';cok(c,[kx+r+12,ky-14,kx+r+32,ky,kx+r+12,ky+14]);c.fill();if(iki){cok(c,[kx-r-12,ky-14,kx-r-32,ky,kx-r-12,ky+14]);c.fill();}}}
 function dugme(m,mavi){var c=X,zx=VW-104,zy=H0+KY*.8-96;EL.zx=zx;EL.zy=zy;c.fillStyle=mavi?'#2f6b8a':'#c65f12';c.beginPath();c.arc(zx,zy,66,0,TAU);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='800 '+(m[1]?21:24)+'px system-ui,sans-serif';if(m[1]){c.fillText(m[0],zx,zy-3);c.fillText(m[1],zx,zy+21);}else c.fillText(m[0],zx,zy+9);}
-function kumanda(m,mavi){kolCizim();if(m)dugme(m,mavi);}
+function kumanda(m,mavi,iki){kolCizim(iki);if(m)dugme(m,mavi);}
 function serit2(m,y){var c=X;c.font='800 24px system-ui,sans-serif';var w=c.measureText(m).width+40;c.fillStyle='rgba(244,241,234,.95)';yr(c,VW/2-w/2,y,w,46,12);c.fill();c.fillStyle='#23282c';c.textAlign='center';c.fillText(m,VW/2,y+32);}
 function bakis(y){var g=O,c=X,a=g.gec.a,m=a<5?GEC[a][0]:'Şimdi karşıya geç';var w=430,x=VW/2;c.fillStyle='rgba(244,241,234,.96)';yr(c,x-w/2,y,w,a<5?196:56,16);c.fill();c.fillStyle='#23282c';c.textAlign='center';c.font='800 28px system-ui,sans-serif';c.fillText(m,x,y+38);if(a>=5)return;
  /* yakın yüz: karşıdan bakıldığı için onun solu ekranın solu (yolu karşısına almış) */
@@ -447,7 +447,7 @@ addEventListener('keyup',function(e){delete TUS[e.key];});
 
 var no=0,son0=0;
 /* öbür bölümlerin kullandığı ortak parçalar */
-var ORTAK={hiz:hiz,ses:ses,sesAc:sesAc,nk:nk,kol:kol,balonYaz:balonYaz,serit:serit2,kumanda:kumanda,dugme:dugme,sifirla:function(){EL.bas=null;TUS={};}};
+var ORTAK={hiz:hiz,ses:ses,sesAc:sesAc,nk:nk,kol:kol,balonYaz:balonYaz,serit:serit2,kumanda:kumanda,dugme:dugme,merkez:function(p){if(EL.bas){EL.bx=EL.x=p.x;}},sifirla:function(){EL.bas=null;TUS={};}};
 /* sayfa yeni sürüme geçerse oyun aynı yerden sürer */
 var KEY=['x','k','topla','bal2','di','si','on','yil','omuzBit','telBit','izBit','balA','havA','om1','tu','kp','trn','cik','kah'];
 function surdur(){var h=window.claude&&window.claude.hot;if(!h)return;try{h.snapshot(function(){var o=bolumYarim()||(window.MOLA.oyunda()?{}:null);return o?{kosu:o,bolum:BOLUM.id}:{};});
