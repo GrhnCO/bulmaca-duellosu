@@ -61,6 +61,8 @@ if(/[?&]dene/.test(location.search)){window.TK_DENE='dene_';try{if(!localStorage
   @media(max-height:420px){#gozB{top:calc(138px + env(safe-area-inset-top));width:64px;height:50px}}
   #album{background:#D8D2C3}.alU{max-width:980px;margin:0 auto;text-align:center}#alL{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:12px 0}.alk{background:#F6F1E4;border:6px solid #fff;border-radius:14px;padding:10px;box-shadow:0 3px 9px rgba(30,30,20,.25)}.alk.sc{outline:4px solid #6E9A52}.alk canvas{width:100%;height:auto;border-radius:8px}.alk b{display:block;font-size:24px;font-weight:900;margin-top:6px}.alk small{display:block;font-size:15px;font-weight:700;color:#4b5358}.alk i{display:inline-block;font:900 21px Arial,sans-serif;background:#EDEFF0;color:#22282c;border:3px solid #22282c;border-left:14px solid #2F5C96;border-radius:6px;padding:3px 10px;margin:8px 0}.alk i.yok{border-color:#b3aea0;color:#77725f;border-left-width:3px;font-size:16px}.alk button{margin:4px;font-size:16px;min-height:48px;padding:8px 13px}.alk input{width:92%;box-sizing:border-box;font-size:20px;padding:9px;border:2px solid #8b8674;border-radius:10px;text-align:center;-webkit-user-select:text;user-select:text}
   .plk{border-top:2px solid #d5cdb8;margin-top:8px;padding-top:8px}.plk label{display:inline-block;font-size:15px;font-weight:700;margin:0 4px}.alk .plk input{display:block;width:74px;font:900 24px Arial,sans-serif;text-transform:uppercase}.plk p{font-size:15px;margin:8px 0}.plk button:disabled{opacity:.45}
+  #gecis{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+  #tus.pilot #bAtes{background:#2F7A8C}#tus.pilot #bBm{outline:4px solid #fff;opacity:1}#tus.pilot #bRk,#tus.pilot #bHv{opacity:.25}
   #kalkan i{width:20px;height:23px;background:#59656e;clip-path:polygon(0 8%,50% 0,100% 8%,96% 60%,50% 100%,4% 60%)}#kalkan i.d{background:#7FB0C9}@media(max-width:620px){#kalkan{position:fixed;left:10px;top:calc(240px + env(safe-area-inset-top))}}
   #mesaj{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 56px);left:12px;right:12px;text-align:center;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s}
   #durak i.boss{width:22px;height:22px;background:#A8402F}#durak i.boss.ok{background:#8DB46A}#durak i.boss.su{background:#D9612B}
@@ -134,10 +136,10 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   #hyol{width:240px;height:10px;border-radius:5px;background:#434d57;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#C7622B;animation:hgit 2.4s ease-in-out infinite alternate}
   @keyframes hdon{to{transform:rotate(360deg)}}@keyframes hgit{to{transform:translateX(150px)}}@keyframes hsal{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 </style>
-<link rel="preload" as="script" href="oyun-yeni.js?v=10">
+<link rel="preload" as="script" href="oyun-yeni.js?v=11">
 </head>
 <body>
-<canvas id="sahne"></canvas>
+<canvas id="sahne"></canvas><canvas id="gecis"></canvas>
 <div id="hazir" role="status"><svg viewBox="0 0 220 108" aria-hidden="true"><path d="M112 34h96v11h-96z" fill="#4a5a35"/><path d="M58 22h58l12 30H46z" fill="#6b7f4a"/><path d="M22 50h130l14 20-10 8H20L10 66z" fill="#5a6d3e"/><rect x="16" y="72" width="140" height="32" rx="16" fill="#1f262b"/><g class="t"><circle cx="38" cy="88" r="13" fill="#2b343b"/><path d="M29 88h18M38 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="70" cy="88" r="13" fill="#2b343b"/><path d="M61 88h18M70 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="102" cy="88" r="13" fill="#2b343b"/><path d="M93 88h18M102 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="134" cy="88" r="13" fill="#2b343b"/><path d="M125 88h18M134 79v18" stroke="#8b979f" stroke-width="3"/></g></svg><div>Tank hazırlanıyor</div><div id="hyol"><i></i></div></div>
 <div id="hud"><div class="kutu"><canvas data-altin width="48" height="48"></canvas><span id="hPara">0</span></div><div class="kutu" id="kalkan" style="display:none" aria-label="Kalkan"></div><div class="kutu"><span id="hBol">Bölüm 1</span><span id="durak"></span></div></div>
 <div id="mesaj" role="status"><span></span></div>
@@ -170,7 +172,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script>window.addEventListener('error',function(){if(!window.TANK){document.getElementById('hata').style.display='flex';}});</script>
 <script>
 /* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
-requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=10';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=11';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
 </script>
 <script>/* Dur menüsündeki "Bu oyunun ana sayfası" */window.addEventListener("load",function(){var n=0,s=setInterval(function(){if(window.MOLA){MOLA.ana=function(){document.getElementById("sMenu").onclick();};clearInterval(s);}else if(++n>100)clearInterval(s);},100);});</script>
 </body>
