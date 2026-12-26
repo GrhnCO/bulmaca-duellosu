@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oyun süresi</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#FFF8F1;color:#3A2418;font:500 18px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:30px;line-height:1.2;margin:6px 0 4px}h2{font-size:21px;margin:0 0 6px}p{margin:0 0 12px}
+section{background:#fff;border-radius:20px;padding:18px;margin-top:14px}
+button,.lnk{font:700 18px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:52px;padding:12px 18px;border:0;border-radius:14px;background:#FCE6D3;color:#5A2E0E;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.ana{background:#2E7D32;color:#fff;width:100%;min-height:62px;font-size:21px}button.kapa{background:#6D4C41}button.sec{background:#B4540A;color:#fff}
+.sira{display:flex;flex-wrap:wrap;gap:10px}.sira button{flex:1 1 28%}
+input{font:700 28px system-ui,sans-serif;width:170px;height:58px;text-align:center;letter-spacing:6px;border:2px solid #D9B99C;border-radius:14px;background:#FFFBF7;display:block;margin:0 0 12px}
+.buyuk{font-size:26px;font-weight:800}.hata{color:#B71C1C;font-weight:700}ol{margin:0;padding-left:24px}li{margin:6px 0}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>window.VAKIT_ELLE=1;</script>
+<script src="../ortak/vakit.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var m=document.getElementById('m'),$=function(i){return document.getElementById(i);};
+function pinVar(){try{return JSON.parse(localStorage.getItem('bd_pin')||'null');}catch(e){return null;}}
+function kapi(hata){
+ var v=pinVar();
+ m.innerHTML='<h1>Oyun süresi</h1><section><h2>'+(v?'Ebeveyn şifresi':'Ebeveyn şifresi belirle')+'</h2><p>'+(v?'Gelişim raporunu açan 4 rakamlı şifre.':'4 rakam yaz. Aynı şifre gelişim raporunu da açar.')+'</p><input id="p1" type="password" inputmode="numeric" maxlength="4" aria-label="Şifre">'+(v?'':'<p>Bir daha yaz:</p><input id="p2" type="password" inputmode="numeric" maxlength="4" aria-label="Şifre tekrar">')+'<p class="hata" role="alert">'+(hata||'')+'</p><button class="ana" id="ac">'+(v?'Aç':'Kaydet ve aç')+'</button></section><p style="margin-top:16px"><a class="lnk" href="../">Bulmaca sayfası</a></p>';
+ function dene(){var a=$('p1').value.replace(/\D/g,'');if(v){if(VAKIT.pinDogru(a))sayfa();else kapi('Şifre yanlış.');return;}
+  if(a.length!==4)return kapi('4 rakam yazmalısın.');if(a!==$('p2').value.replace(/\D/g,''))return kapi('İki şifre aynı değil.');if(a==='1983')return kapi('Bunu seçme, başka bir şifre yaz.');localStorage.setItem('bd_pin',JSON.stringify(a));sayfa();}
+ $('ac').onclick=dene;m.onkeydown=function(e){if(e.key==='Enter')dene();};$('p1').focus();
+}
+function dk(s){return Math.floor(s/60);}
+function sayfa(){
+ m.onkeydown=null;var V=VAKIT.ana(),L=VAKIT.sinir(V),k=Math.max(0,Math.ceil((L-V.s)/60));
+ var durum=!V.ac?'Bu cihazda kapalı.':V.srb?'Bugün serbest, hatırlatma yok. Bugün '+dk(V.s)+' dakika oynandı.':V.dr==='dolu'?'Bugünkü süre doldu. '+dk(V.s)+' dakika oynandı.':V.dr==='bit'?'Süre doldu, başladığı oyunu bitiriyor.':'Bugün '+dk(V.s)+' dakika oynandı, '+k+' dakika kaldı.';
+ m.innerHTML='<h1>Oyun süresi</h1><p>Yalnız bu cihazda çalışır. Bütün ek oyunların süresi birlikte sayılır, Bulmaca Düellosu sayılmaz.</p>'+
+ '<section><p class="buyuk" id="durum"></p><button class="ana'+(V.ac?' kapa':'')+'" id="ackapa">'+(V.ac?'Bu cihazda kapat':'Bu cihazda aç')+'</button></section>'+
+ (V.ac?'<section><h2>Bugün süre ver</h2><div class="sira"><button data-u="5">+5 dakika</button><button data-u="10">+10 dakika</button><button data-u="15">+15 dakika</button><button id="srb">'+(V.srb?'Hatırlatmayı sürdür':'Bugün serbest')+'</button><button id="sfr">Bugünü sıfırla</button></div></section>':'')+
+ '<section><h2>Günlük süre</h2><div class="sira">'+[30,45,60].map(function(x){return '<button data-l="'+x+'"'+(V.L===x?' class="sec" aria-pressed="true"':'')+'>'+x+' dakika</button>';}).join('')+'</div><p style="margin:14px 0 8px">Karakter çıkınca ses:</p><button id="ses">'+(V.ses?'Ses açık':'Ses kapalı')+'</button></section>'+
+ '<section><h2>Ne olacak?</h2><ol><li><b>'+(V.L-15)+'. dakika:</b> babası kenardan çıkar, haber verir.</li><li><b>'+(V.L-5)+'. dakika:</b> annesi zıplayarak çıkar, son 5 dakika der.</li><li><b>'+V.L+'. dakika:</b> annesi süre bitti der. Yarım oyun kesilmez, başladığı bölümü bitirir. Bölüm uzarsa en çok 10 dakika, madende 3 dakika.</li><li><b>Sonra:</b> yeni oyun açılmaz, annesi terlik sallar.</li></ol></section>'+
+ '<section><h2>Karakterleri hemen gör</h2><div class="sira"><button data-g="baba">Baba</button><button data-g="son5">Son 5 dakika</button><button data-g="bitir">Süre bitti</button><button data-g="terlik">Terlik</button></div></section>'+
+ '<section><h2>Hızlı deneme</h2><p>'+V.L+' dakika 1 dakikada geçer. Gerçek süreye dokunmaz. Bir oyun seç ve oynamaya başla.</p><div class="sira">'+[['kamyon','Canavar Kamyon'],['tank','Tank Ustası'],['tank3d','Tank Ustası 3B'],['araba','Akıllı Araba'],['kosu','Koş Tofita-san!'],['sehir','Şehir Yarışı']].map(function(x){return '<button data-d="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div></section>'+
+ '<p style="margin-top:18px"><a class="lnk" href="../">Bulmaca sayfası</a></p>';
+ $('durum').textContent=durum;
+ function yap(f){var W=VAKIT.ana();f(W);VAKIT.yaz(W);sayfa();}
+ function her(s,f){[].forEach.call(m.querySelectorAll('['+s+']'),function(b){b.onclick=function(){VAKIT.sesKur();f(b.getAttribute(s));};});}
+ $('ackapa').onclick=function(){yap(function(W){if(!W.ac)VAKIT.sifirla(W);W.ac=W.ac?0:1;});};
+ if($('srb')){$('srb').onclick=function(){yap(function(W){W.srb=W.srb?0:1;if(W.srb)W.dr='';});};$('sfr').onclick=function(){yap(VAKIT.sifirla);};}
+ her('data-u',function(u){yap(function(W){W.srb=0;VAKIT.uzat(W,+u);});});
+ her('data-l',function(l){yap(function(W){W.L=+l;if(W.s<VAKIT.sinir(W)){W.dr='';W.an=0;}});});
+ $('ses').onclick=function(){yap(function(W){W.ses=W.ses?0:1;});};
+ her('data-g',function(g){if(!$('vakP'))VAKIT.goster(g,VAKIT.ana(),function(){});});
+ her('data-d',function(d){VAKIT.deneme(V.L);location.href='../'+d+'/';});
+}
+kapi();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&$('durum')&&!$('vakP'))sayfa();});
+})();
+</script>
+</body>
+</html>
