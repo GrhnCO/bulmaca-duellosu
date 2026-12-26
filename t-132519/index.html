@@ -292,7 +292,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 })();
 </script>
 <script src="ortak/yildiz.js"></script>
-<script src="ortak/sure.js?v=1"></script>
+<script src="ortak/sure.js?v=2"></script>
 <script>
 /* ---------- rastgelelik (kodla aynı sorular) ---------- */
 function seedFrom(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;}
@@ -1593,13 +1593,14 @@ function renderOyunlar(){stopTimer();window.scrollTo(0,0);let K=null;try{if(type
 function renderRozet(){stopTimer();window.scrollTo(0,0);app.innerHTML=homeTop('Rozetlerim')+badgesHTML(S.who);document.getElementById('hback').onclick=()=>renderStart();}
 function renderAyar(){stopTimer();window.scrollTo(0,0);const w=S.who;const it=(id,t,ex)=>'<button class="mi" id="'+id+'"><span>'+t+'</span>'+(ex?'<small>'+ex+'</small>':'')+'<i aria-hidden="true">›</i></button>';
  app.innerHTML=homeTop('Ayarlar')+'<div class="lbl">Oyun</div><div class="menu">'+it('help2','❓ Nasıl oynanır?')+(giftSeen()?it('giftb','🎬 Geçmiş olsun videosu'):'')+'</div>'+
-  '<div class="lbl">Anne-baba için</div><div class="menu">'+(w?it('rep','🔒 '+esc(PL[w].name)+' gelişim raporu','ses, sakin ekran, kayıt kopyalama burada'):'')+it('addp2','👥 Oyuncu ekle')+it('gorb','💬 Öneri ve hata bildir','yeni soru çeşidi de önerebilirsin')+'</div>'+
+  '<div class="lbl">Anne-baba için</div><div class="menu">'+(w?it('rep','🔒 '+esc(PL[w].name)+' gelişim raporu','ses, sakin ekran, kayıt kopyalama burada'):'')+it('vakb','⏳ Oyun süresi','ek oyunlarda hatırlatıcı, şifreli')+it('addp2','👥 Oyuncu ekle')+it('gorb','💬 Öneri ve hata bildir','yeni soru çeşidi de önerebilirsin')+'</div>'+
   (w&&!S.with.length&&!isTest()?hakHTML(w):'')+countHTML()+histHTML()+
   '<div class="note" style="text-align:center;margin-top:10px">Bu oyunu Tofita-san için babası yaptı 💛<br>'+surumDugme(0)+'</div>';
  document.getElementById('hback').onclick=()=>renderStart();
  document.getElementById('help2').onclick=()=>renderHelp(0);
  {const gb=document.getElementById('giftb');if(gb)gb.onclick=()=>giftOpen(0);}
  {const rb=document.getElementById('rep');if(rb)rb.onclick=()=>renderPin();}
+ document.getElementById('vakb').onclick=()=>{location.href='vakit/';};
  document.getElementById('gorb').onclick=()=>renderGorusKapi();
  document.getElementById('addp2').onclick=()=>{const go=()=>{S.open='who';S.add=1;S.addPhoto=null;S.addKid=0;renderStart();homeAddFocus();};if(lsGet('bd_pin',null)&&!S.adultOK)return renderPin('',go,'Yeni oyuncu eklemek için bir büyük onaylasın.');go();};}
 function effLv(){return (!isKid(S.who)&&S.with.some(isKid))?Math.min(3,S.lv+2):S.lv;}

@@ -54,7 +54,7 @@ var OKUR={
  maden3d:function(){var o=root.__oyun.O,k=root.__oyun.K(),t=function(i){var e=document.getElementById(i);return e?e.textContent.replace(/\D/g,''):'';};return {d:t('asn')||null,b:t('asn'),bit:false,il:+t('asy')||0,kz:k.al,hc:k.ah,o:o};},
  kosu:function(){var b=root.BOLUM;if(!b||!b.n)return null;var y=b.biter?null:b.yarim&&b.yarim();return {d:document.getElementById('bas').hidden?b.id+'#'+b.n:null,b:b.ad,bit:!!b.biter,il:y&&b.id==='park'&&y.x?y.x/20150*100:null,ek:y?{bl:y.bal2,es:(y.topla||[]).length}:null};}
 };
-OKUR.kamyon3d=OKUR.kamyon;OKUR.tank3d=OKUR.tank;
+OKUR.kamyon3d=OKUR.kamyon;OKUR.tank3d=OKUR.tank;SURE.OKUR=OKUR;
 
 function kimlik(){var A='abcdefghijkmnpqrstuvwxyz23456789',s='';for(var i=0;i<12;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
 function cihaz(){var u=navigator.userAgent,d=navigator.maxTouchPoints>1;if(/iPad/.test(u)||(/Macintosh/.test(u)&&d)||(/Android/.test(u)&&!/Mobile/.test(u)))return 'tablet';return /iPhone|Android|Mobile/.test(u)?'telefon':'bilgisayar';}
@@ -64,7 +64,7 @@ SURE.basla=function(oyun,sec){
  sec=sec||{};var R=null,W=null,D=null,son=performance.now(),dok=Date.now(),yazT=0,anahtar=ONEK+oyun,durdu=false,kz0=null,hc0=null;
  topla('');
  function yeni(w){W=w;D=null;durdu=false;kz0=hc0=null;R={id:kimlik(),o:oyun,g:gun(Date.now()),b:Date.now(),e:Date.now(),s:0,mn:0,dr:0,bo:0,dn:0,n:0,t:0,c:cihaz(),dd:[]};}
- function hal(){if(document.hidden)return '';if(sec.hal)return sec.hal();if(document.getElementById('tgate'))return '';if(document.getElementById('cikP')||document.getElementById('dymola'))return 'dur';
+ function hal(){if(document.hidden)return '';if(sec.hal)return sec.hal();if(document.getElementById('tgate'))return '';if(document.getElementById('cikP')||document.getElementById('vakP')||document.getElementById('dymola'))return 'dur';
   try{return root.MOLA&&root.MOLA.oyunda()?'oyun':'menu';}catch(e){return 'menu';}}
  function oku(){try{var f=root.MOLA&&root.MOLA.durum||sec.oku||OKUR[oyun];return f?f():null;}catch(e){return null;}}
  function kaydet(kapan){if(!R||top(R)<5)return;var o={};for(var k in R)o[k]=R[k];o.w=W;['s','mn','dr','bo'].forEach(function(k){o[k]=Math.round(o[k]);});
