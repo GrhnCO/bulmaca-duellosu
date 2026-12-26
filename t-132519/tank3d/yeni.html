@@ -141,7 +141,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   #hyol{width:240px;height:10px;border-radius:5px;background:#434d57;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#C7622B;animation:hgit 2.4s ease-in-out infinite alternate}
   @keyframes hdon{to{transform:rotate(360deg)}}@keyframes hgit{to{transform:translateX(150px)}}@keyframes hsal{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 </style>
-<link rel="preload" as="script" href="oyun-yeni.js?v=12">
+<link rel="preload" as="script" href="oyun-yeni.js?v=13">
 </head>
 <body>
 <canvas id="sahne"></canvas><canvas id="gecis"></canvas>
@@ -177,7 +177,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script>window.addEventListener('error',function(){if(!window.TANK){document.getElementById('hata').style.display='flex';}});</script>
 <script>
 /* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
-requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=12';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=13';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
 </script>
 <script>/* Dur menüsündeki "Bu oyunun ana sayfası" */window.addEventListener("load",function(){var n=0,s=setInterval(function(){if(window.MOLA){MOLA.ana=function(){document.getElementById("sMenu").onclick();};clearInterval(s);}else if(++n>100)clearInterval(s);},100);});</script>
 </body>
