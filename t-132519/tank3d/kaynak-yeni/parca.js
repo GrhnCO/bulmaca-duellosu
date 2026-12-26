@@ -88,6 +88,11 @@ export function parcaTak(c, tp, pr) {
       if (L > 2) { IKI.forEach((s) => { koy(a, yk(0.06, 0.44, 0.26, 0.02), B.koyu, -0.06, 0.3, s * 0.52, 0, s * 0.3, 0); for (let i = 0; i < 3; i++) koy(a, yk(0.02, 0.09, 0.2, 0.01), MAT.isin, -0.02, 0.18 + i * 0.12, s * 0.52, 0, s * 0.3, 0); }); koy(a, new THREE.TorusGeometry(0.45, 0.02, 8, 30), ALTIN, 0.11, 0.4, 0, 0, PI / 2, 0.36); } }, 0.9, 'y');
     if (L > 1) koy(q, yk(0.34, 0.22, 0.3, 0.03), B.koyu, x + 0.1, y + 0.08, z - 0.36); tepe = Math.max(tepe, L > 1 ? 1.2 : 0.95); }
 
+  /* görev donanımı: yalnız o görevde takılı durur */
+  const kit = c.kit; if (kit === 'zincir') IKI.forEach((s) => { for (let i = 0; i < 9; i++) koy(g, new THREE.TorusGeometry(0.1, 0.03, 6, 12), i % 2 ? TURUNCU : MAT.krom, ar + 0.3 + i * (c.L - 0.6) / 8, yb + 0.05, s * (S1 + 0.17), i % 2 ? PI / 2 : 0, 0, 0); koy(g, new THREE.TorusGeometry(0.26, 0.05, 8, 18), TURUNCU, ar + 0.5, yt + 0.1, s * E * 0.5, PI / 2, 0, 0); });
+  if (kit === 'filtre') IKI.forEach((s) => { koy(g, sil(0.26, 0.26, 0.66, 20), SARI, ar + 0.5, yt + 0.33, s * E * 0.46); for (let i = 0; i < 5; i++) koy(g, sil(0.275, 0.275, 0.05, 20), MAT.koyu, ar + 0.5, yt + 0.1 + i * 0.12, s * E * 0.46); koy(g, sil(0.32, 0.28, 0.12, 20), MAT.celik, ar + 0.5, yt + 0.7, s * E * 0.46); });
+  if (kit === 'snorkel') { koy(g, sil(0.12, 0.12, 1.7, 16), TURUNCU, ar + 0.36, yt + 0.85, E * 0.62); koy(g, new THREE.TorusGeometry(0.24, 0.12, 10, 16, PI).rotateY(PI / 2), TURUNCU, ar + 0.36, yt + 1.7, E * 0.62 - 0.24); [0.4, 0.9, 1.4].forEach((y) => koy(g, sil(0.15, 0.15, 0.07, 16), MAT.koyu, ar + 0.36, yt + y, E * 0.62)); IKI.forEach((s) => koy(g, new THREE.TorusGeometry(0.3, 0.1, 8, 20), s > 0 ? MAT.beyaz : TURUNCU, ar - 0.2, yb + hh * 0.85, s * E * 0.62, 0, PI / 2, 0)); tepe = Math.max(tepe, 1.6); }
+
   return { tepe, bic, adim(yol, z) { don.forEach(([s, h, e]) => { if (e === 'y') s.rotation.y = z * h; else s.rotation.x = e === 'yol' ? yol * 1.6 : z * h; }); } };
 }
 
