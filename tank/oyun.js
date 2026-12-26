@@ -37,6 +37,9 @@ function rutbe(){ var r = RUTBE[0], s = null; RUTBE.forEach(function(x){ if (K.t
 var A3 = 'tk_boss', K = birles(birles(bos(), birles(birles(bos(), oku(A2)), oku(A1))), {bs:oku(A3)||{}, sb:(oku(A1)||{}).sb});
 /* Önce diskteki kayıtla birleşir: 3 boyutlu oyun ayrı sekmede açıksa biri ötekinin kazancını ezmesin */
 function kaydet(){ try { K = birles(birles(bos(), oku(A1)), K); var j = JSON.stringify(K); localStorage.setItem(A1, j); localStorage.setItem(A2, j); localStorage.setItem(A3, JSON.stringify(K.bs)); } catch(e){} }
+/* 3 boyutlu oyunun dronları ve parçaları kendi yerinde durur; kayıt kodu onları da taşır, yüklenen kod hiçbirini azaltmaz */
+function enCok(a, b){ if (b && typeof b === 'object'){ var r = Object.assign({}, a && typeof a === 'object' ? a : {}); Object.keys(b).forEach(function(k){ r[k] = enCok(r[k], b[k]); }); return r; } return Math.max(sayi(a,1e8), sayi(b,1e8)); }
+function ucB(j){ var r = {}; [['dn','tk_dron'],['pr','tk_parca']].forEach(function(x){ var v = oku(x[1]); if (j && j[x[0]]){ v = enCok(v, j[x[0]]); try { localStorage.setItem(x[1], JSON.stringify(v)); } catch(e){} } if (v) r[x[0]] = v; }); return r; }
 var ayar = Object.assign({ses:1, muzik:true}, oku(AYR)||{});
 function ayarKaydet(){ try { localStorage.setItem(AYR, JSON.stringify(ayar)); } catch(e){} }
 
@@ -376,8 +379,8 @@ function surDevam(){ goster('oyun'); if (AC){ mz.ac = true; } if (oy.gorev && oy
 /* Durdurma menüsü bütün oyunlarda ortak: ../ortak/cikis.js */
 window.MOLA = {oyunda:function(){ return ekran === 'oyun'; }, dur:function(){ kaydet(); mz.ac = false; goster('mola'); }, devam:function(){ sesAc(); surDevam(); }, not:'Altınların kayıtlı.', ek:[{ad:'Garaja git', yap:function(){ sesAc(); gDon = 'mola'; goster('garaj'); }}]};
 $('aSes').onclick = function(){ ayar.ses = (ayar.ses+1)%3; ayarKaydet(); sesAc(); sesUygula(); ayarYaz(); cal('tam'); }; $('aMuz').onclick = function(){ ayar.muzik = !ayar.muzik; ayarKaydet(); sesUygula(); ayarYaz(); }; $('aGeri').onclick = function(){ goster('menu'); };
-$('kGoster').onclick = function(){ $('kod').value = 'TK1-'+btoa(JSON.stringify(K)); $('kod').select(); var y = 'Kodun tamamını kopyala.'; $('kNot').textContent = y; try { navigator.clipboard.writeText($('kod').value).then(function(){ $('kNot').textContent = 'Kod kopyalandı.'; }, function(){}); } catch(e){} };
-$('kYukle').onclick = function(){ try { var m = $('kod').value.replace(/\s/g, ''); if (m.indexOf('TK1-') !== 0) throw 0; var j = JSON.parse(atob(m.slice(4))); if (!j || j.v !== 1) throw 0; K = birles(K, j); kaydet(); sec = K.bol; gosS = C.GOVDE[K.gv].s; $('kNot').textContent = 'Kayıt yüklendi.'; } catch(e){ $('kNot').textContent = 'Kod eksik ya da yanlış. Kodun tamamını yapıştır.'; } };
+$('kGoster').onclick = function(){ $('kod').value = 'TK1-'+btoa(JSON.stringify(Object.assign({}, K, ucB()))); $('kod').select(); var y = 'Kodun tamamını kopyala.'; $('kNot').textContent = y; try { navigator.clipboard.writeText($('kod').value).then(function(){ $('kNot').textContent = 'Kod kopyalandı.'; }, function(){}); } catch(e){} };
+$('kYukle').onclick = function(){ try { var m = $('kod').value.replace(/\s/g, ''); if (m.indexOf('TK1-') !== 0) throw 0; var j = JSON.parse(atob(m.slice(4))); if (!j || j.v !== 1) throw 0; K = birles(K, j); kaydet(); ucB(j); sec = K.bol; gosS = C.GOVDE[K.gv].s; $('kNot').textContent = 'Kayıt yüklendi.'; } catch(e){ $('kNot').textContent = 'Kod eksik ya da yanlış. Kodun tamamını yapıştır.'; } };
 [['bRk',roketAt],['bHv',havanAt]].forEach(function(a){ $(a[0]).addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); sesAc(); a[1](); }); });
 (function(){ var a = $('bRk').querySelector('canvas').getContext('2d'); a.translate(48, 40); a.scale(.5, .5); RES.rk(a); a = $('bHv').querySelector('canvas').getContext('2d'); a.translate(44, 42); a.scale(.55, .55); RES.hv(a); document.querySelectorAll('[data-altin]').forEach(function(q){ altinCiz(q.getContext('2d'), q.width/2, q.height/2, q.width/2-1); }); })();
 
