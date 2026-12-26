@@ -89,7 +89,7 @@ function tik(dt) {
 }
 let on = 0; function kare(t) { requestAnimationFrame(kare); const d = Math.min(0.1, (t - on) / 1000 || 0.016); on = t; if (window.__DUR || dur) return; if (ekran === 'sec') return; tik(d); if (ekran === 'oyun') S.olc(d); }
 function boyut() { W = window.innerWidth; H = window.innerHeight; const y = W >= H; document.body.classList.toggle('yan', y); S.boyut(W, H); if (ekran === 'oyun') requestAnimationFrame(birak); }
-window.addEventListener('resize', boyut); window.addEventListener('orientationchange', () => setTimeout(boyut, 300));
+window.addEventListener('pagehide', () => { if (ekran === 'oyun' && oy.length) kasa(); }); window.addEventListener('resize', boyut); window.addEventListener('orientationchange', () => setTimeout(boyut, 300));
 document.addEventListener('touchmove', (e) => { if (ekran === 'oyun' && e.cancelable) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 $('bTek').onclick = () => { sesAc(); iki = false; secO = 0; goster('sec'); }; $('bIki').onclick = () => { sesAc(); iki = true; secO = 0; if (K.sec[0] === K.sec[1]) K.sec[1] = K.sahip.find((x) => x !== K.sec[0]); goster('sec'); };
