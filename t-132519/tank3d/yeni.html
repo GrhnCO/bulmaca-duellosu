@@ -52,6 +52,7 @@ if(/[?&]dene/.test(location.search)){window.TK_DENE='dene_';try{if(!localStorage
   .kutu{background:rgba(24,29,33,.78);color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;font-size:clamp(16px,3vmin,22px);white-space:nowrap;display:flex;align-items:center;gap:8px}
   .kutu canvas{width:24px;height:24px}
   #durak i{display:inline-block;width:13px;height:13px;border-radius:50%;background:#59656e}#durak i.ok{background:#8DB46A}#durak i.su{background:#E2B23C}#durak i.son{width:19px;height:19px;border-radius:5px}
+  #kalkan i{width:20px;height:23px;background:#59656e;clip-path:polygon(0 8%,50% 0,100% 8%,96% 60%,50% 100%,4% 60%)}#kalkan i.d{background:#7FB0C9}@media(max-width:620px){#kalkan{position:fixed;left:10px;top:calc(172px + env(safe-area-inset-top))}}
   #mesaj{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 56px);left:12px;right:12px;text-align:center;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s}
   #durak i.boss{width:22px;height:22px;background:#A8402F}#durak i.boss.ok{background:#8DB46A}#durak i.boss.su{background:#D9612B}
   #boss{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:50%;width:min(520px,72vw);transform:translateX(-50%);z-index:5;pointer-events:none;display:none;text-align:center;color:#fff;font-weight:900;font-size:clamp(15px,2.8vmin,21px);background:rgba(24,29,33,.78);border-radius:12px;padding:5px 12px 9px;box-sizing:border-box}
@@ -124,16 +125,16 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   #hyol{width:240px;height:10px;border-radius:5px;background:#434d57;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#C7622B;animation:hgit 2.4s ease-in-out infinite alternate}
   @keyframes hdon{to{transform:rotate(360deg)}}@keyframes hgit{to{transform:translateX(150px)}}@keyframes hsal{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 </style>
-<link rel="preload" as="script" href="oyun-yeni.js?v=4">
+<link rel="preload" as="script" href="oyun-yeni.js?v=5">
 </head>
 <body>
 <canvas id="sahne"></canvas>
 <div id="hazir" role="status"><svg viewBox="0 0 220 108" aria-hidden="true"><path d="M112 34h96v11h-96z" fill="#4a5a35"/><path d="M58 22h58l12 30H46z" fill="#6b7f4a"/><path d="M22 50h130l14 20-10 8H20L10 66z" fill="#5a6d3e"/><rect x="16" y="72" width="140" height="32" rx="16" fill="#1f262b"/><g class="t"><circle cx="38" cy="88" r="13" fill="#2b343b"/><path d="M29 88h18M38 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="70" cy="88" r="13" fill="#2b343b"/><path d="M61 88h18M70 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="102" cy="88" r="13" fill="#2b343b"/><path d="M93 88h18M102 79v18" stroke="#8b979f" stroke-width="3"/></g><g class="t"><circle cx="134" cy="88" r="13" fill="#2b343b"/><path d="M125 88h18M134 79v18" stroke="#8b979f" stroke-width="3"/></g></svg><div>Tank hazırlanıyor</div><div id="hyol"><i></i></div></div>
-<div id="hud"><div class="kutu"><canvas data-altin width="48" height="48"></canvas><span id="hPara">0</span></div><div class="kutu"><span id="hBol">Bölüm 1</span><span id="durak"></span></div></div>
+<div id="hud"><div class="kutu"><canvas data-altin width="48" height="48"></canvas><span id="hPara">0</span></div><div class="kutu" id="kalkan" style="display:none" aria-label="Kalkan"></div><div class="kutu"><span id="hBol">Bölüm 1</span><span id="durak"></span></div></div>
 <div id="mesaj" role="status"><span></span></div>
 <div id="boss"><span></span><div><i></i></div></div>
 <div id="alan"></div><div id="joyB"><b>SÜR</b><i></i></div><div id="nisI">◀ NİŞAN: parmağını kaydır ▶</div>
-<div id="tus"><div class="el"><div class="dort"><b>SÜR</b><button class="tk y" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button><button class="tk l" id="bKSol" aria-label="Tankı sola">◀</button><button class="tk a" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk r" id="bKSag" aria-label="Tankı sağa">▶</button></div><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button></div></div><div class="el"><div class="dort"><b>NİŞAN</b><button class="tk y" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk l" id="bSol" aria-label="Namlu sola">◀</button><button class="tk a" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk r" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
+<div id="tus"><div class="el"><div class="dort"><b>SÜR</b><button class="tk y" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button><button class="tk l" id="bKSol" aria-label="Tankı sola">◀</button><button class="tk a" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk r" id="bKSag" aria-label="Tankı sağa">▶</button></div><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button><button class="sil" id="bBm"><canvas width="104" height="80"></canvas>BOMBA<i></i></button></div></div><div class="el"><div class="dort"><b>NİŞAN</b><button class="tk y" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk l" id="bSol" aria-label="Namlu sola">◀</button><button class="tk a" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk r" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
 
 <div class="ekran acik" id="menu"><div class="pano">
   <h1>Tank Ustası 3B</h1><p id="rutbe"></p>
@@ -157,7 +158,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script>window.addEventListener('error',function(){if(!window.TANK){document.getElementById('hata').style.display='flex';}});</script>
 <script>
 /* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
-requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=4';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=5';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
 </script>
 <script>/* Dur menüsündeki "Bu oyunun ana sayfası" */window.addEventListener("load",function(){var n=0,s=setInterval(function(){if(window.MOLA){MOLA.ana=function(){document.getElementById("sMenu").onclick();};clearInterval(s);}else if(++n>100)clearInterval(s);},100);});</script>
 </body>
