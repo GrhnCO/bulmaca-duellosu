@@ -51,14 +51,19 @@ export function kamyonYap(C, o) {
   const fz = new THREE.Group(), FY = 0.5; (as > 2 ? [-0.4, 0.4] : [0]).forEach((z) => { const a = new THREE.Group(); fuzeCiz(a, B, as > 2 ? 0.32 : 0.42, as > 2 ? 3.1 : 3.4); a.position.set(1.15, as > 2 ? FY : FY + 0.08, z); fz.add(a); }); const fuze = sadelestir(fz); namlu.add(fuze);
   if (pr.rd) { const a = new THREE.Group(); koy(a, sil(0.05, 0.06, 0.5, 10), MAT.koyu, 1.5, 2.42, 0.7); koy(a, new THREE.SphereGeometry(0.3, 18, 8, 0, 7, 0, 1.1).rotateZ(-PI / 2), MAT.beyaz, 1.4, 2.76, 0.7); ic.add(sadelestir(a)); }
 
-  const im4 = new THREE.Matrix4(), qu = new THREE.Quaternion(), zE = V(0, 0, 1), p3 = V(0, 0, 0), s3 = V(1, 1, 1); let icN = null, dolu = 1;
+  /* makineli takılıysa kabinin üstünde görünür, nişanla döner */
+  const mk = new THREE.Group(); mk.position.set(1.9, 2.42, -0.5); if ((o.sl || {}).mk) { const a = new THREE.Group(); koy(ic, sil(0.05, 0.08, 0.26, 10), MAT.koyu, 1.9, 2.3, -0.5); koy(a, yk(0.46, 0.2, 0.2, 0.03), MAT.koyu); koy(a, yk(0.2, 0.2, 0.16, 0.02), MAT.pirinc, -0.05, -0.02, 0.18); [-0.05, 0.05].forEach((z) => koy(a, sil(0.026, 0.026, 0.6, 10), MAT.celik, 0.5, 0.02, z, 0, 0, -PI / 2)); mk.add(sadelestir(a)); } ic.add(mk);
+  const im4 = new THREE.Matrix4(), qu = new THREE.Quaternion(), zE = V(0, 0, 1), p3 = V(0, 0, 0), s3 = V(1, 1, 1); let dolu = 1;
+  /* Kamyonun içinden bakınca camın üstünden füzenin burnu görünür; kameraya bağlıdır, sahnede titremez */
+  const icF = new THREE.Group(), icG = new THREE.Group(); (as > 2 ? [-0.42, 0.42] : [0]).forEach((z) => { const a = new THREE.Group(); fuzeCiz(a, B, 0.34, 2.6); a.rotation.y = PI / 2; a.position.set(z, 0, 2.29); icG.add(a); }); const icS = sadelestir(icG); icS.traverse((m) => { m.castShadow = m.receiveShadow = false; }); icF.add(icS);
   const T = { kok, kule, namlu, olcu: { L: 6.1 * s, yuk: 3.0 * s, en: (E + 0.06) * s, tepe: 3.5 * s, bic: pr.db ? 3.5 * s : 0 }, bic: null, uz: bl, kamyon: 1, goz: V(1.0, 1.95, 0),
     /* h: füze yatağa ne kadar oturdu (0 atıldı, 1 hazır) */
-    fuzeDolu(h) { dolu = h; if (!icN || !icN.visible) fuze.visible = h > 0.04; fuze.position.x = -(1 - h) * 1.1; },
-    icGor(v, kr) { ic.children.forEach((c) => { if (c !== kule) c.visible = !v; }); kule.children.forEach((c) => { if (c !== namlu) c.visible = !v; }); if (v && !icN) { icN = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, bl, 14).rotateZ(-PI / 2).translate(bl / 2, 0, 0), new THREE.MeshStandardMaterial({ roughness: 0.7 })); namlu.add(icN); } if (icN) icN.material.color.set(kr ? 0xB4BEC4 : 0x6E777D); namlu.children.forEach((c) => { c.visible = c === icN ? !!v : !v; }); if (!v) T.fuzeDolu(dolu); },
-    guncelle(yol, geri) { qu.setFromAxisAngle(zE, -yol / s / R); yer.forEach(([x, yy, z], i) => { im4.compose(p3.set(x, yy, z), qu, s3); tek.forEach((t) => t.setMatrixAt(i, im4)); }); tek.forEach((t) => { t.instanceMatrix.needsUpdate = true; }); yatak.position.x = -geri * 0.4; },
-    ucu(v) { kok.updateMatrixWorld(true); return namlu.localToWorld(v.set(bl + 0.08, 0, 0)); }, mili(v) { kok.updateMatrixWorld(true); return namlu.getWorldPosition(v); }, mkUcu(v) { return kule.localToWorld(v.set(0.6, 1.5, 0)); }, rkUcu(v) { return namlu.localToWorld(v.set(1.6, FY, 0)); }, hvUcu(v) { return ic.localToWorld(v.set(-2.4, 2, 0)); },
-    at() { at(kok); if (pM) { pM.map.dispose(); pM.dispose(); } } };
+    fuzeDolu(h) { dolu = h; if (!icF.parent) fuze.visible = h > 0.04; fuze.position.x = -(1 - h) * 1.1; icS.visible = h > 0.04; icS.position.z = (1 - h) * 1.6; },
+    icF,
+    icGor(v) { ic.children.forEach((c) => { if (c !== kule) c.visible = !v; }); kule.children.forEach((c) => { if (c !== namlu) c.visible = !v; }); namlu.children.forEach((c) => { c.visible = !v; }); if (!v) T.fuzeDolu(dolu); },
+    guncelle(yol, geri) { mk.rotation.set(0, kule.rotation.y, namlu.rotation.z, 'YXZ'); qu.setFromAxisAngle(zE, -yol / s / R); yer.forEach(([x, yy, z], i) => { im4.compose(p3.set(x, yy, z), qu, s3); tek.forEach((t) => t.setMatrixAt(i, im4)); }); tek.forEach((t) => { t.instanceMatrix.needsUpdate = true; }); yatak.position.x = -geri * 0.4; },
+    ucu(v) { kok.updateMatrixWorld(true); return namlu.localToWorld(v.set(bl + 0.08, 0, 0)); }, mili(v) { kok.updateMatrixWorld(true); return namlu.getWorldPosition(v); }, mkUcu(v) { return mk.localToWorld(v.set(0.8, 0, 0)); }, rkUcu(v) { return namlu.localToWorld(v.set(1.6, FY, 0)); }, hvUcu(v) { return ic.localToWorld(v.set(-2.4, 2, 0)); },
+    at() { at(kok); at(icF); if (pM) { pM.map.dispose(); pM.dispose(); } } };
   T.guncelle(0, 0); return T;
 }
 /* Uçan füzeler: burnu -z yönünde (mermiKoy böyle ister) */
