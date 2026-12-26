@@ -62,7 +62,7 @@ if(/[?&]dene/.test(location.search)){window.TK_DENE='dene_';try{if(!localStorage
   #album{background:#D8D2C3}.alU{max-width:980px;margin:0 auto;text-align:center}#alL{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:12px 0}.alk{background:#F6F1E4;border:6px solid #fff;border-radius:14px;padding:10px;box-shadow:0 3px 9px rgba(30,30,20,.25)}.alk.sc{outline:4px solid #6E9A52}.alk canvas{width:100%;height:auto;border-radius:8px}.alk b{display:block;font-size:24px;font-weight:900;margin-top:6px}.alk small{display:block;font-size:15px;font-weight:700;color:#4b5358}.alk i{display:inline-block;font:900 21px Arial,sans-serif;background:#EDEFF0;color:#22282c;border:3px solid #22282c;border-left:14px solid #2F5C96;border-radius:6px;padding:3px 10px;margin:8px 0}.alk i.yok{border-color:#b3aea0;color:#77725f;border-left-width:3px;font-size:16px}.alk button{margin:4px;font-size:16px;min-height:48px;padding:8px 13px}.alk input{width:92%;box-sizing:border-box;font-size:20px;padding:9px;border:2px solid #8b8674;border-radius:10px;text-align:center;-webkit-user-select:text;user-select:text}
   .plk{border-top:2px solid #d5cdb8;margin-top:8px;padding-top:8px}.plk label{display:inline-block;font-size:15px;font-weight:700;margin:0 4px}.alk .plk input{display:block;width:74px;font:900 24px Arial,sans-serif;text-transform:uppercase}.plk p{font-size:15px;margin:8px 0}.plk button:disabled{opacity:.45}
   #gecis{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
-  #tus.pilot #bAtes{background:#2F7A8C}#tus.pilot #bBm{outline:4px solid #fff;opacity:1}#tus.pilot #bRk,#tus.pilot #bHv{opacity:.25}
+  #tus.pilot #bAtes{background:#2F7A8C}#tus.pilot #bBm{outline:4px solid #fff;opacity:1}#tus.pilot #bIn,#tus.asker #bRk,#tus.asker #bHv,#tus.asker #bFz,#tus.asker #bBm,#tus.pilot #bFz,#tus.pilot #bRk,#tus.pilot #bHv{opacity:.25}
   #kmB{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(236px + env(safe-area-inset-top));z-index:15;margin:0;width:76px;height:60px;min-height:0;padding:0;border:3px solid rgba(255,255,255,.75);border-radius:18px;background:rgba(43,52,59,.82);box-shadow:none;color:#fff;font-size:14px;line-height:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;touch-action:manipulation}
   #kmB i{width:34px;height:15px;background:linear-gradient(#fff,#fff) 0 0/20px 5px no-repeat,linear-gradient(#fff,#fff) 0 7px/22px 4px no-repeat,linear-gradient(#fff,#fff) 100% 100%/10px 12px no-repeat,radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3px) 0 100%/9px 6px no-repeat,radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3px) 10px 100%/9px 6px no-repeat}
   #kmB.t i{background:linear-gradient(#fff,#fff) 14px 3px/20px 3px no-repeat,linear-gradient(#fff,#fff) 7px 0/13px 7px no-repeat,linear-gradient(#fff,#fff) 0 100%/30px 7px no-repeat}
@@ -91,6 +91,7 @@ if(/[?&]dene/.test(location.search)){window.TK_DENE='dene_';try{if(!localStorage
   #bAtes{background:#C7622B;width:100%;height:var(--a);font-size:clamp(23px,4.6vmin,36px)}#bAtes.bas{background:#8f431a}
   .sil{position:relative;overflow:hidden;flex:0 0 calc((100% - 14px)/3);height:100%;min-height:0;padding:2px;font-size:clamp(11px,2.2vmin,17px);background:#8F3F2C;box-shadow:0 4px 0 #58210f;display:none}
   .sil canvas{width:min(44px,72%);height:auto;display:block;margin:0 auto 1px}
+  #bIn{background:#4F6B3A}#bIn.pas{filter:grayscale(.7) brightness(.7)}#tus.asker #bIn{outline:4px solid #fff;opacity:1}#bIn b{font:inherit}
   .sil i{position:absolute;left:0;right:0;top:0;background:rgba(20,24,27,.68)}
   @media(max-width:520px){#mesaj{left:96px}}
   @media(max-height:480px){.tk small{display:none}#tus{bottom:calc(6px + env(safe-area-inset-bottom))}}
@@ -141,7 +142,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   #hyol{width:240px;height:10px;border-radius:5px;background:#434d57;overflow:hidden}#hyol i{display:block;width:90px;height:10px;border-radius:5px;background:#C7622B;animation:hgit 2.4s ease-in-out infinite alternate}
   @keyframes hdon{to{transform:rotate(360deg)}}@keyframes hgit{to{transform:translateX(150px)}}@keyframes hsal{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 </style>
-<link rel="preload" as="script" href="oyun-yeni.js?v=13">
+<link rel="preload" as="script" href="oyun-yeni.js?v=14">
 </head>
 <body>
 <canvas id="sahne"></canvas><canvas id="gecis"></canvas>
@@ -150,7 +151,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="mesaj" role="status"><span></span></div>
 <div id="boss"><span></span><div><i></i></div></div>
 <canvas id="kokC"></canvas><canvas id="gosC"></canvas><button id="gozB" aria-label="Tankın içi ya da dışı"><i></i><span>İçeri</span></button><button id="kmB" aria-label="Tank ile füze kamyonu arasında geç"><i></i><span>Kamyon</span></button><div id="alan"></div><div id="joyB"><b>SÜR</b><i></i></div><div id="nisI">◀ NİŞAN: parmağını kaydır ▶</div>
-<div id="tus"><div class="el"><div class="dort"><b>SÜR</b><button class="tk y" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button><button class="tk l" id="bKSol" aria-label="Tankı sola">◀</button><button class="tk a" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk r" id="bKSag" aria-label="Tankı sağa">▶</button></div><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button><button class="sil" id="bFz"><canvas width="104" height="80"></canvas>FÜZE<i></i></button><button class="sil" id="bBm"><canvas width="104" height="80"></canvas>BOMBA<i></i></button></div></div><div class="el"><div class="dort"><b>NİŞAN</b><button class="tk y" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk l" id="bSol" aria-label="Namlu sola">◀</button><button class="tk a" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk r" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
+<div id="tus"><div class="el"><div class="dort"><b>SÜR</b><button class="tk y" id="bIleri" aria-label="İleri">▲<small>İLERİ</small></button><button class="tk l" id="bKSol" aria-label="Tankı sola">◀</button><button class="tk a" id="bGeri" aria-label="Geri">▼<small>GERİ</small></button><button class="tk r" id="bKSag" aria-label="Tankı sağa">▶</button></div><div class="silah"><button class="sil" id="bRk"><canvas width="104" height="80"></canvas>ROKET<i></i></button><button class="sil" id="bHv"><canvas width="104" height="80"></canvas>HAVAN<i></i></button><button class="sil" id="bFz"><canvas width="104" height="80"></canvas>FÜZE<i></i></button><button class="sil" id="bBm"><canvas width="104" height="80"></canvas>BOMBA<i></i></button><button class="sil" id="bIn"><canvas width="104" height="80"></canvas><b>İN</b><i></i></button></div></div><div class="el"><div class="dort"><b>NİŞAN</b><button class="tk y" id="bYuk" aria-label="Namlu yukarı">▲</button><button class="tk l" id="bSol" aria-label="Namlu sola">◀</button><button class="tk a" id="bAsa" aria-label="Namlu aşağı">▼</button><button class="tk r" id="bSag" aria-label="Namlu sağa">▶</button></div><button class="tk" id="bAtes">ATEŞ</button></div></div>
 
 <div class="ekran acik" id="menu"><div class="pano">
   <h1>Tank Ustası 3B</h1><p id="rutbe"></p>
@@ -177,7 +178,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script>window.addEventListener('error',function(){if(!window.TANK){document.getElementById('hata').style.display='flex';}});</script>
 <script>
 /* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
-requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=13';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
+requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.src='oyun-yeni.js?v=14';s.onerror=function(){document.getElementById('hata').style.display='flex';};document.body.appendChild(s);},30);});
 </script>
 <script>/* Dur menüsündeki "Bu oyunun ana sayfası" */window.addEventListener("load",function(){var n=0,s=setInterval(function(){if(window.MOLA){MOLA.ana=function(){document.getElementById("sMenu").onclick();};clearInterval(s);}else if(++n>100)clearInterval(s);},100);});</script>
 </body>
