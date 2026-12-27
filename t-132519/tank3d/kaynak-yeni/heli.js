@@ -10,7 +10,7 @@ const PI = Math.PI, IKI = [-1, 1], CAM = M(0x4F6B78, { roughness: 0.18, metalnes
 const DISK = new THREE.MeshBasicMaterial({ color: 0xA3ACB2, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }), SOLUK = new THREE.MeshBasicMaterial({ color: 0x8A949B, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
 
 /* Kesitlerden yumuşak gövde: [x, orta y, yarı en, yarı yükseklik, köşelilik (2 yuvarlak, 4 kutumsu)] */
-function govde(S, sg = 22) {
+export function govde(S, sg = 22) {
   const p = [], uv = [], ix = [], n = sg + 1; S.forEach(([x, y, w, h, k = 2.4]) => { for (let i = 0; i <= sg; i++) { const a = i / sg * PI * 2, c = Math.cos(a), s = Math.sin(a); p.push(x, y + h * Math.sign(s) * Math.abs(s) ** (2 / k), w * Math.sign(c) * Math.abs(c) ** (2 / k)); uv.push(0, 0); } });
   for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < sg; i++) { const a = j * n + i, b = a + n; ix.push(a, a + 1, b, a + 1, b + 1, b); }
   [[0, 1], [S.length - 1, 0]].forEach(([j, t]) => { const o = p.length / 3; p.push(S[j][0], S[j][1], 0); uv.push(0, 0); for (let i = 0; i < sg; i++) t ? ix.push(o, j * n + i + 1, j * n + i) : ix.push(o, j * n + i, j * n + i + 1); });
