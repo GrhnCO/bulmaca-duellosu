@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="../ortak/yedek.js?v=1"></script>
 <script>
 /* Test adresinde oynanan kayıt varsa ana adrese bir kez, silmeden taşınır (oyun açılışta kayıt ile yedeği birleştirir). */
 (function(){try{var L=localStorage;if(L.getItem('tk_testten'))return;var t=L.getItem('bdtest_tk_kayit');if(t&&!L.getItem('tk_kayit')&&!L.getItem('tk_kayit_yedek'))L.setItem('tk_kayit_yedek',t);L.setItem('tk_testten','1');}catch(e){}})();
@@ -147,7 +148,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   <textarea id="kod" aria-label="Kayıt kodu" placeholder="TK1-..."></textarea><div class="sat"><button id="kGoster">Kodu göster</button><button id="kYukle">Kodu yükle</button></div><p id="kNot" style="font-size:16px"></p><button class="ana" id="aGeri">Tamam</button></div></div>
 
 <script src="../ortak/gl.js?v=1"></script>
-<script src="../ortak/cikis.js?v=5"></script>
+<script src="../ortak/cikis.js?v=8"></script>
 <div id="hata"><div>Bu cihazda 3 boyutlu görüntü açılamadı.<br>Kazandıkların duruyor.<br><a href="../tank/">Tank Ustası'nı aç</a></div></div>
 <script src="../tank/ciz.js?v=1"></script>
 <script src="../tank/boss.js?v=1"></script>
