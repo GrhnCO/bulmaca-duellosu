@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script src="../ortak/yedek.js?v=1"></script>
+<script src="../ortak/yedek.js?v=1"></script><script src="../ortak/oyuncu.js?v=1"></script>
 <script>
 /* 24.12: test adresinde oynanan 3B kaydı varsa ana adrese bir kez, silmeden taşınır (oyun açılışta ana kayıt ile yedeği birleştirir). */
 (function(){try{var L=localStorage;if(L.getItem('dt3d_testten'))return;var t=L.getItem('bdtest_dt3d_kayit');if(t&&!L.getItem('dt3d_kayit')&&!L.getItem('dt3d_kayit_yedek'))L.setItem('dt3d_kayit_yedek',t);L.setItem('dt3d_testten','1');}catch(e){}})();
 </script>
-<script src="../ortak/yildiz.js"></script>
+<script src="../ortak/yildiz.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -160,7 +160,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/gl.js?v=1"></script>
 <script src="oyun.js?v=7"></script>
-<script src="../ortak/cikis.js?v=8"></script>
+<script src="../ortak/cikis.js?v=9"></script>
 <script>
 /* Mola menüsü ortak dosyada; oyunun kendi durdurma düğmeleri saklı durur, menü onları kullanır. */
 (function(){

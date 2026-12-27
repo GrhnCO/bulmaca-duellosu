@@ -88,5 +88,5 @@ SURE.basla=function(oyun,sec){
  root.addEventListener('pageshow',function(o){if(o.persisted){son=performance.now();dok=Date.now();R=null;topla('');}});
  setInterval(tik,1000);SURE.simdi=function(){return R;};SURE.kaydet=kaydet;
 };
-if(!root.SURE_ELLE){var m=location.pathname.match(/\/([^\/]+)\/(?:index\.html)?$/);if(m&&AD[m[1]]&&m[1]!=='bulmaca')SURE.basla(m[1]);}
+if(!root.SURE_ELLE){var m=location.pathname.match(/\/([^\/]+)\/(?:index\.html)?$/);if(m&&AD[m[1]]&&m[1]!=='bulmaca')SURE.basla(m[1],{kim:function(){return (root.OYUNCU&&root.OYUNCU.simdi)||'ali';}});}
 })(typeof window!=='undefined'?window:this);

@@ -189,10 +189,12 @@ function gercekBugun(k,d){var t=gun(d);return (k.gr||[]).filter(function(x){retu
 function gercekEkle(k,id,d){var t=gun(d);if(gercekBugun(k,d)>=GERCEK_GUN)return false;if((k.gr||[]).some(function(x){return x.d===t&&x.id===id;}))return false;k.gr=(k.gr||[]).concat([{d:t,id:id}]);return true;}
 
 /* depolama (tarayıcı) */
-function oku(){var a=null,b=null;try{a=JSON.parse(localStorage.getItem(A)||'null');}catch(e){}try{b=JSON.parse(localStorage.getItem(AY)||'null');}catch(e){}return birlestir(a,b);}
+/* DY.onek: ana sayfa, seçili oyuncu Baba iken onun kaydını okutur ('baba_'). Oyun sayfalarında bunu ortak/oyuncu.js yapar, burada boş kalır. */
+function an(k){return (DY.onek?DY.onek():'')+k;}
+function oku(){var a=null,b=null;try{a=JSON.parse(localStorage.getItem(an(A))||'null');}catch(e){}try{b=JSON.parse(localStorage.getItem(an(AY))||'null');}catch(e){}return birlestir(a,b);}
 function yaz(k){try{var m=birlestir(oku(),k);/* önce eski kayıtla birleştir: hiçbir şey geri gitmez */
  /* gün içi değerler (mola bitirme, yük) birleştirmede eskiye dönmesin diye k'nin kendisini esas al */
- m.g=k.g;m.yuk=k.yuk;m.yukT=k.yukT;var s=JSON.stringify(m);localStorage.setItem(A,s);localStorage.setItem(AY,s);return m;}catch(e){return k;}}
+ m.g=k.g;m.yuk=k.yuk;m.yukT=k.yukT;var s=JSON.stringify(m);localStorage.setItem(an(A),s);localStorage.setItem(an(AY),s);return m;}catch(e){return k;}}
 function degistir(fn){var k=oku();var r=fn(k);yaz(k);return r;}
 
 var DY={A:A,AY:AY,GUNLUK_OYUN:GUNLUK_OYUN,MOLA_HER:MOLA_HER,MOLA_DK:MOLA_DK,DUSUN_SN:DUSUN_SN,GOREV_N:GOREV_N,GOREV_ODUL:GOREV_ODUL,MOLA_ODUL:MOLA_ODUL,

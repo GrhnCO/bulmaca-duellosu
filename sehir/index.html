@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script src="../ortak/yedek.js?v=1"></script>
+<script src="../ortak/yedek.js?v=1"></script><script src="../ortak/oyuncu.js?v=1"></script>
 <script>
 /* Test adresinde oynanan kayıt varsa ana adrese bir kez, silmeden taşınır (oyun açılışta kayıt ile yedeği birleştirir). */
 (function(){try{var L=localStorage;if(L.getItem('sy_testten'))return;var t=L.getItem('bdtest_sy_kayit');if(t&&!L.getItem('sy_kayit')&&!L.getItem('sy_kayit_yedek'))L.setItem('sy_kayit_yedek',t);L.setItem('sy_testten','1');}catch(e){}})();
@@ -73,7 +73,7 @@
 <div id="hata"><div>Bu cihazda 3 boyutlu görüntü açılamadı.<br>Kazandıkların duruyor.</div></div>
 <script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/gl.js?v=1"></script>
-<script src="../ortak/cikis.js?v=8"></script>
+<script src="../ortak/cikis.js?v=9"></script>
 <script>
 window.addEventListener('error',function(){if(!window.SEHIR)document.getElementById('hata').style.display='flex';});
 /* Önce gösterge ekrana gelsin, sonra ağır oyun dosyası çalışsın */
