@@ -263,7 +263,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <body>
 <div id="app"></div>
 <script src="ortak/yildiz.js"></script>
-<script src="ortak/sure.js?v=2"></script>
+<script src="ortak/sure.js?v=3"></script>
 <script>
 /* ---------- rastgelelik (kodla aynı sorular) ---------- */
 function seedFrom(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;}
@@ -1229,7 +1229,7 @@ function bdMergePlayers(a,b){a=a||{};b=b||{};const del=[...new Set([].concat(a.d
 if(typeof document!=='undefined'){
 /* Sürüm kuralı: 1. sayı = yeni soru tipi, yeni oyun ya da yeni yarışma biçimi; 2. sayı = yeni özellik; 3. sayı = yalnız düzeltme. Her yayında listenin başına satır eklenir. */
 const SURUMLER=[
- ['5.0','27 Aralık 2026 23:00',['Zirve Yolu: 50, 75 ve 100 soruluk uzun yarış; duraklar, kamplar, kaydedip sonra devam etme','Sessiz sorular: yazısız, yalnız resimden anlaşılan sorular','Uzun yarışın sonunda Dokuz ile Mırmır\'ın zirve sahnesi','Ana ekranda "Son oyunuma bak": sorular ve cevaplar yeniden açılır','Hızlı ve doğru cevapta "yavaş" uyarısı çıkmaz; yanlışta da oyun başına en çok bir kez çıkar','Büyükler için: gelişim raporunda her yarışmanın süresi ve bütün oyunların ne kadar oynandığı','Büyükler için: ek oyunlarda süre hatırlatıcısı, Ayarlar\'dan açılır','Büyükler için: öneri ve hata bildirme kutusu']],
+ ['5.0','27 Aralık 2026 23:00',['Yeni oyun Kaşı Kaşı!: sırtı kaşı, kaşınan yeri tepkilerden bul, kaçan kaşıntı cinini yakala; iki kişiyle de oynanır','Koş Tofita-san!: 6. bölüm Yastıktan kaç: kaç, eğil, babanla odayı topla','Zirve Yolu: 50, 75 ve 100 soruluk uzun yarış; duraklar, kamplar, kaydedip sonra devam etme','Sessiz sorular: yazısız, yalnız resimden anlaşılan sorular','Uzun yarışın sonunda Dokuz ile Mırmır\'ın zirve sahnesi','Ana ekranda "Son oyunuma bak": sorular ve cevaplar yeniden açılır','Hızlı ve doğru cevapta "yavaş" uyarısı çıkmaz; yanlışta da oyun başına en çok bir kez çıkar','Büyükler için: gelişim raporunda her yarışmanın süresi ve bütün oyunların ne kadar oynandığı','Büyükler için: ek oyunlarda süre hatırlatıcısı, Ayarlar\'dan açılır','Büyükler için: öneri ve hata bildirme kutusu']],
  ['4.22','27 Aralık 2026 00:00',['Tank Ustası 3B: üç yeni helikopter, üç parçayla araç kazanma ve kutlama','Tank Ustası 3B: asker tüfek, makineli ve tabanca arasında silah değiştiriyor, zor hedef daha çok altın veriyor','Yedi oyunda aracının rengini sen seçiyorsun, bütün renkler ücretsiz','Yeni kutlama sözü: Dikkatle baktın, buldun!']],
  ['4.21.2','26 Aralık 2026 17:22',['Tank Ustası 3B: füze kamyonunun içinden artık füzenin burnu ve direksiyon görünüyor','Tank Ustası 3B: robotları vurmak kolaylaştı, zorluk yavaş yavaş artıyor','Tank Ustası 3B: sallanan hedefler birbirinin içinden geçmiyor','Tank Ustası 3B: uzun oynayınca tablet yorulmuyor, görüntü kesilirse oyun kendiliğinden yeniden açılıyor']],
  ['4.21.1','26 Aralık 2026 17:08',['Şehir Yarışı hafifletildi, tableti daha az yoruyor','Üç boyutlu oyunlarda görüntü kesilirse oyun kendiliğinden yeniden açılıyor']],
@@ -1586,7 +1586,8 @@ function renderOyunlar(){stopTimer();window.scrollTo(0,0);let K=null;try{if(type
   kart('sehirgo','sehir/','<img src="sehir/kart.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">','🏁 Şehir Yarışı','Şehirde yarış: bilgisayarla ya da babayla!','🏎️ Altın topla, 8 arabayı da aç.','#2F6FB3')+
   kart('tank3dgo','tank3d/','<img src="tank3d/kart.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">','🎯 Tank Ustası 3B','Tankının arkasından bak, tahta hedefleri vur!','🔧 Altınların ve tankın Tank Ustası ile ortak, kaldığın yerden devam edersin.','#B5562A')+
   kart('tankgo','tank/',OY_RESIM.tank,'🎯 Tank Ustası','Tahta hedefleri vur, tankını büyüt!','🔧 Kırdığın her tahta 🪙 altın verir. Altınla tankın büyür, yeni silahlar takılır.','#5F7142')+
-  kart('kosugo','kosu/',OY_RESIM.kosu,'🏃 Koş Tofita-san!','5 bölüm: koş, motora bin, kay, hazine bul!','🎈 Her bölümün sonunda büyük bir sürpriz var.','#C65F12')+
+  kart('kasigo','kasi/','<img src="kasi/kart.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">','🖐️ Kaşı Kaşı!','Kaşınan yeri bul, sırt haritanı kendin yap!','🪥 Oynadıkça 5 yeni kaşıma aracı açılır.','#3F7A6E')+
+  kart('kosugo','kosu/',OY_RESIM.kosu,'🏃 Koş Tofita-san!','6 bölüm: koş, motora bin, kay, hazine bul, yastıktan kaç!','🎈 Her bölümün sonunda büyük bir sürpriz var.','#C65F12')+
   kart('kamyongo','kamyon/',OY_RESIM.kamyon,'🛻 Canavar Kamyon','Kamyonunu sür, zıpla, takla at!','🛻 Yeni kamyon: Madende 💎 taş kaz, Taş dükkânından al.<br>🚗 Yeni araba: Yarışta 🪙 altın topla.','#1E88E5')+
   kart('kamyon3dgo','kamyon3d/',OY_RESIM.kamyon,'🛻 Canavar Kamyon 3B','Kamyonunu üç boyutlu yolda sür, nitroyla uç!','🪙 Altın topla, garajdan yeni araç al.','#3949AB')+
   kart('arabago','araba/',OY_RESIM.araba,'🏁 Akıllı Araba Kupası','Soruları bil, yıldız topla, sonra yarış!','🚗 Her yarışı bitirince yeni bir araba açılır.','#2E7D32')+
