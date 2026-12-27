@@ -8,7 +8,7 @@
   "background_color": "#FFF8F1",
   "theme_color": "#FFF8F1",
   "icons": [
-    { "src": "simge-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "../giris/simge-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "../giris/simge-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
