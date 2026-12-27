@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Oyunlarım">
 <meta name="theme-color" content="#FFF8F1">
-<link rel="apple-touch-icon" href="simge-180.png">
-<link rel="icon" href="simge-180.png">
+<link rel="apple-touch-icon" href="../giris/simge-180.png">
+<link rel="icon" href="../giris/simge-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 *{box-sizing:border-box}
@@ -40,7 +40,8 @@ a.dg{text-decoration:none}
 </style>
 </head>
 <body>
-<main>
+<script src="../giris/giris.js"></script>
+<main id="ana">
 <header>
   <h1 id="bslk"></h1>
   <p id="alt"></p>
@@ -87,7 +88,7 @@ a.dg{text-decoration:none}
   </section>
   <section>
     <h2>Oyunu aç</h2>
-    <p>Bu sayfaya dönmek için uygulamayı kapatıp simgeden yeniden aç.</p>
+    <p>Kayıtlar geldikten sonra simge doğrudan oyunu açar. Bu sayfa gerekirse giriş ekranının köşesindeki <b>Kayıtlar</b> düğmesinde.</p>
     <a class="dg" href="../../">Oyunu aç</a>
   </section>
 </div>
@@ -124,6 +125,16 @@ if(!UYG){
 
 /* ---- uygulama ---- */
 $('uygulama').hidden=false;
+/* Kayıtlar bir kez taşındıysa simge doğrudan oyunu açar; giriş ekranının köşesindeki düğme bu sayfada tutar. */
+if(L.getItem('bdc_tasindi')){
+  if(!GIRIS.acik){location.replace('../../');return;}
+  GIRIS.git='../../';
+  var kb=document.createElement('button');kb.textContent='Kayıtlar';kb.className='iki';kb.id='kose';
+  kb.style.cssText='position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));margin:0';
+  kb.onclick=function(e){e.stopPropagation();GIRIS.git='';GIRIS.kapat();};
+  kb.onkeydown=function(e){e.stopPropagation();};
+  document.getElementById('giris').appendChild(kb);
+}
 $('bslk').textContent='Oyunlarım';
 $('alt').textContent='Kayıtlarını Safari\'den buraya getir.';
 var gelen=null,plan=null,mesgul=false;
@@ -137,6 +148,7 @@ function hata(e){de(e&&e.message||'Bir hata oldu, hiçbir kayıt silinmedi.',tru
 function bitti(){
   var p=T.kiyas(L,gelen),top=p.eksik.length+p.ayni.length+p.fark.length;
   $('sor').hidden=true;$('kT').hidden=true;
+  if(!p.eksik.length)try{L.setItem('bdc_tasindi','1');}catch(e){}
   de(p.fark.length?top+' kaydın '+p.ayni.length+' tanesi Safari\'dekiyle aynı. Farklı olan '+p.fark.length+' kayıtta buradakiler korundu.':top+' kaydın hepsi yerinde, Safari\'dekiyle birebir aynı.');
   yenile();
 }
