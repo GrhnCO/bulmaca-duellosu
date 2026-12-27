@@ -18,9 +18,9 @@
       Zamanlayıcı kullanan oyunlar CIKIS.saat'i kullanır: menü açıkken süre de durur. */
 (function(){
 if(typeof document==='undefined')return;
-/* sure.js: süre ve oynayış kaydı, yalnız test adresinde kaydeder; ana adreste yalnız oyunun durumunu okumak için yüklenir.
+/* sure.js: süre ve oynayış kaydı (görünmez; özet yalnız şifreli raporda, kayıt cihazda kalır).
    vakit.js: süre hatırlatıcısı, yalnız ebeveynin vakit/ sayfasında açtığı cihazda görünür. İkisi de oyunu bekletmez. */
-try{var kok=document.currentScript.src.replace(/[^\/]*$/,'');if(!/\/t-132519\//.test(kok))window.SURE_ELLE=1;
+try{var kok=document.currentScript.src.replace(/[^\/]*$/,'');
  ['sure.js?v=2','vakit.js?v=1'].forEach(function(d){var s=document.createElement('script');s.src=kok+d;s.async=true;document.head.appendChild(s);});}catch(e){}
 var ALT='calc(14px + env(safe-area-inset-bottom))',YAZI='system-ui,-apple-system,"Segoe UI",sans-serif';
 var st=document.createElement('style');
