@@ -45,8 +45,8 @@ button.mavi{background:#BBDEFB}
 /* 24.12: iPad Safari'de kutulara yazılabilsin (sayfadaki user-select:none kutulara geçmesin) */
 input,textarea,select{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;touch-action:auto!important}
 </style>
-<script src="../ortak/yedek.js?v=1"></script>
-<script src="../ortak/yildiz.js"></script>
+<script src="../ortak/yedek.js?v=1"></script><script src="../ortak/oyuncu.js?v=1"></script>
+<script src="../ortak/yildiz.js?v=2"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -55,7 +55,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="bal"></div>
 <div id="panel"></div>
 <script src="../ortak/renk.js?v=1"></script>
-<script src="../ortak/cikis.js?v=8"></script>
+<script src="../ortak/cikis.js?v=9"></script>
 <script>
 if(typeof document!=='undefined'){
 (function(){
@@ -67,7 +67,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function lsAl(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function lsYaz(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function sakin(){var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}return rm||lsAl('bd_sakin',1)!==0;}
-function cocuk(){return 'ali';}
+function cocuk(){return (window.OYUNCU&&OYUNCU.simdi)||'ali';}
 function damarHesap(k){var L=(lsAl('bd_log',{})||{})[cocuk()]||[];var D=(lsAl('bd_dlog',{})||{})[cocuk()]||[];return DY.damar(k,L,D);}
 
 /* ---------- ses: kısık, kapatılabilir ---------- */
