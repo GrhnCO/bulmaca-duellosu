@@ -58,7 +58,7 @@ function adim(dt){var g=P;if(!g||g.mod==='bekle')return;g.t+=dt;g.mt+=dt;g.va+=d
  kam(dt*3.4);}
 function al(i,k,x,y){var g=P;g.al[i]=1;g.to++;g.ucus.push({t:0,x:x,y:ZE-y,i:i});ORTAK.ses('al');soz(k,k==='cocuk'?ES[i].a+' bende!':ES[i].a+' uçtu, ben yakaladım!',1.7);}
 function kam(k){var g=P,h=g.mod==='kos'||g.mod==='bekle'?g.x-VW*.36:PAR+50-VW*.5;if(g.mod==='kos')h=Math.min(h,PAR+50-VW*.5);h=Math.max(-20,h);g.cam+=k>=1?h-g.cam:kl((h-g.cam)*k,-7,7);}
-function dokun(e){var g=P;if(!g)return;if(g.mod==='pasta'||g.mod==='pin'){tus();return;}if(g.mod==='seker'){var p=ORTAK.nk(e);ORTAK.kol(e,p.x>VW*.6?{x:VW*.6,y:p.y}:p,tus);return;}if(g.mod==='kos')ORTAK.kol(e,ORTAK.nk(e),tus);}
+function dokun(e){var g=P;if(!g)return;if(g.mod==='pasta'||g.mod==='pin'){tus();return;}if(g.mod==='seker'){var p=ORTAK.nk(e);ORTAK.kol(e,p.x>VW*.6?{x:VW*.6,y:p.y}:p,tus);if(p.x>VW*.6)ORTAK.merkez(p);return;}if(g.mod==='kos')ORTAK.kol(e,ORTAK.nk(e),tus);}
 
 /* ---- çizimler ---- */
 function kutuG(c,x,y,w,h,r,k){c.fillStyle=k;yr(c,x,y,w,h,r);c.fill();}

@@ -18,8 +18,10 @@
       Zamanlayıcı kullanan oyunlar CIKIS.saat'i kullanır: menü açıkken süre de durur. */
 (function(){
 if(typeof document==='undefined')return;
-/* süre ve oynayış kaydı (görünmez): ayrı dosya, oyunu bekletmeden yüklenir. Şimdilik yalnız test adresinde. */
-try{if(/\/t-132519\//.test(document.currentScript.src)){var ss=document.createElement('script');ss.src=document.currentScript.src.replace(/[^\/]*$/,'')+'sure.js?v=1';ss.async=true;document.head.appendChild(ss);}}catch(e){}
+/* sure.js: süre ve oynayış kaydı, yalnız test adresinde kaydeder; ana adreste yalnız oyunun durumunu okumak için yüklenir.
+   vakit.js: süre hatırlatıcısı, yalnız ebeveynin vakit/ sayfasında açtığı cihazda görünür. İkisi de oyunu bekletmez. */
+try{var kok=document.currentScript.src.replace(/[^\/]*$/,'');if(!/\/t-132519\//.test(kok))window.SURE_ELLE=1;
+ ['sure.js?v=2','vakit.js?v=1'].forEach(function(d){var s=document.createElement('script');s.src=kok+d;s.async=true;document.head.appendChild(s);});}catch(e){}
 var ALT='calc(14px + env(safe-area-inset-bottom))',YAZI='system-ui,-apple-system,"Segoe UI",sans-serif';
 var st=document.createElement('style');
 st.textContent='#cikB{position:fixed;left:50%;transform:translateX(-50%);bottom:'+ALT+';top:auto;z-index:30;display:flex;gap:12px;margin:0;max-width:calc(100vw - 20px)}'+
@@ -85,16 +87,21 @@ var elle=true;
 function guncelle(){var o=oyunda(),g=!elle||o||(window.CIKIS_GIZLE&&window.CIKIS_GIZLE());b.style.display=g?'none':'';m.hidden=!o;document.body.classList.toggle('cikVar',!g);document.body.classList.toggle('molaVar',o);/* sayfa yazılarını düğmeden kaydırmak isteyen oyun için */}
 setInterval(guncelle,250);
 
-function acik(){return document.getElementById('cikP');}
-function mola(yazi){
- if(acik())return;
+function acik(){return document.getElementById('cikP')||document.getElementById('vakP');}
+/* oyunu, sesi, animasyonu ve saati durdurur; dönen fonksiyon hepsini çözer (true verilirse oyun da sürer). Zaten durmuşsa null. */
+function dondur(){
+ if(acik())return null;
  var M=window.MOLA||{},sur=oyunda();
  animDurdur();if(sur&&M.dur)M.dur();sesDurdur();saatDurdur();
+ return function(oyunSursun){saatSur();sesSur();animSur();guncelle();if(oyunSursun){if(sur&&M.devam)M.devam();guncelle();}};
+}
+function mola(yazi){
+ var M=window.MOLA||{},sur=oyunda(),coz=dondur();if(!coz)return;
  var d=document.createElement('div');d.id='cikP';dokun(d);
  d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Oyun durdu"><h2>Oyun durdu</h2><p></p><div class="y"><button type="button" class="d">▶ Oyuna devam et</button><button type="button" class="a">🏁 Bu oyunun ana sayfası</button><button type="button" class="o">🎮 Oyunlar sayfası</button><button type="button" class="b">🧩 Bulmaca sayfası</button></div><div class="k"></div></div>';
  var n=typeof yazi==='string'?yazi:typeof M.not==='function'?M.not():M.not;d.querySelector('p').textContent=n||'';
- function kapat(){d.remove();saatSur();sesSur();animSur();guncelle();}
- d.querySelector('.d').onclick=function(){kapat();if(sur&&M.devam)M.devam();guncelle();};
+ function kapat(o){d.remove();coz(o===true);}
+ d.querySelector('.d').onclick=function(){kapat(true);};
  d.querySelector('.a').onclick=function(){if(sur&&M.ana){kapat();M.ana();guncelle();}else location.reload();};
  d.querySelector('.o').onclick=cik;
  d.querySelector('.b').onclick=function(){git('../');};
@@ -103,6 +110,6 @@ function mola(yazi){
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden&&oyunda())mola();});
 /* Safari'de "geri" ile dönülünce sayfa menü açık kalmış hâliyle gelebilir; menü durur, devam düğmesi çalışır. */
-window.CIKIS={cik:cik,mola:mola,saat:saat,goster:function(v){elle=!!v;guncelle();},sor:mola};
+window.CIKIS={cik:cik,mola:mola,dondur:dondur,saat:saat,goster:function(v){elle=!!v;guncelle();},sor:mola};
 guncelle();
 })();
