@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="../ortak/yedek.js?v=1"></script>
 <script>
 /* 24.12: test adresinde oynanan 3B kaydı varsa ana adrese bir kez, silmeden taşınır (oyun açılışta ana kayıt ile yedeği birleştirir). */
 (function(){try{var L=localStorage;if(L.getItem('dt3d_testten'))return;var t=L.getItem('bdtest_dt3d_kayit');if(t&&!L.getItem('dt3d_kayit')&&!L.getItem('dt3d_kayit_yedek'))L.setItem('dt3d_kayit_yedek',t);L.setItem('dt3d_testten','1');}catch(e){}})();
