@@ -139,5 +139,5 @@ function basla(){
 }
 window.VAKIT={ana:ana,yaz:yaz,sinir:sinir,uzat:uzat,sifirla:sifirla,pinDogru:pinDogru,goster:goster,sesKur:sesKur,DNAH:DNAH,
  deneme:function(L){var V=sifirla({ac:1,L:L||45,ses:ana().ses,dn:Date.now()});yaz(V);}};
-if(!window.VAKIT_ELLE)basla();
+if(!window.VAKIT_ELLE&&!(window.OYUNCU&&window.OYUNCU.simdi))basla();/* Baba oynarken çocuğun süresi işlemez */
 })();
