@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Oyun Deneme</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oyun Deneme">
+<meta name="theme-color" content="#FFF8F1">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="icon" href="simge-180.png">
+<!-- start_url bilerek yok: simge, eklendiği andaki adresi (# sonrasıyla) açsın diye -->
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#FFF8F1;color:#3A2418;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ padding:calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:21px;line-height:1.25;margin:0}
+p{margin:8px 0 0}
+section{border-top:2px solid #EBD9C8;padding:18px 0}
+header{padding-bottom:18px}
+.bas{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.d{font-size:16px;font-weight:700;color:#8A5A33;white-space:nowrap}
+.d.ok{color:#1E7A3C}.d.no{color:#B3261E}
+button,.dg{display:inline-block;min-height:50px;border:0;border-radius:12px;background:#B4470F;color:#fff;font-family:inherit;font-size:18px;font-weight:700;line-height:1.2;padding:14px 20px;margin:12px 8px 0 0;cursor:pointer}
+button.iki{background:#F1E0CF;color:#3A2418}
+button:active,.dg:active{opacity:.8}
+button:focus-visible,.dg:focus-within{outline:3px solid #1E5FA8;outline-offset:2px}
+.dg input{position:absolute;width:1px;height:1px;opacity:0}
+.sayi{font-size:44px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;margin-top:8px}
+ol{margin:10px 0 0;padding-left:26px}li{margin:8px 0}
+img#foto{display:block;max-width:100%;max-height:320px;border-radius:12px;margin-top:12px}
+textarea{width:100%;height:80px;font-family:inherit;font-size:16px;line-height:1.3;margin-top:12px;border:2px solid #C9AE96;border-radius:10px;padding:10px;background:#fff;color:#3A2418}
+.uyari{color:#B3261E;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="bslk"></h1>
+  <p id="alt"></p>
+</header>
+
+<div id="tarayici" hidden>
+  <p id="safariDegil" class="uyari" hidden>Bu sayfa Safari'de açılmamış görünüyor. Adresi Safari'ye yapıştırıp orada aç.</p>
+  <section>
+    <h2>Simgeyi ekle</h2>
+    <ol>
+      <li>Safari'de <b>Paylaş</b> simgesine dokun (yukarı oklu kare).</li>
+      <li><b>Ana Ekrana Ekle</b>'yi seç. Görünmüyorsa önce <b>Daha Fazla</b>'ya dokun.</li>
+      <li><b>Web Uygulaması Olarak Aç</b> anahtarı açık olsun, sonra <b>Ekle</b>'ye dokun.</li>
+      <li>Ana ekrandaki <b>Oyun Deneme</b> simgesinden aç. Gerisi orada.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Deneme kaydı</h2>
+    <p>Uydurma bir altın sayısı. Gerçek oyun kayıtlarıyla ilgisi yok.</p>
+    <div class="sayi" id="sSayi"></div>
+    <p>Uygulama senden kod isterse buraya dönüp kopyala.</p>
+    <button id="kopya">Kayıt kodunu kopyala</button>
+    <p id="kopyaS" role="status"></p>
+  </section>
+</div>
+
+<div id="uygulama" hidden>
+  <section>
+    <div class="bas"><h2>1. Simgeden açılma</h2><span class="d ok">Çalışıyor</span></div>
+    <p>Bu ekranı simgeden açtın.</p>
+  </section>
+  <section>
+    <div class="bas"><h2>2. Fotoğraf</h2><span class="d" id="fD"></span></div>
+    <p id="fY" role="status"></p>
+    <img id="foto" alt="Çektiğin fotoğraf" hidden>
+    <label class="dg"><span id="fB">Fotoğraf çek</span><input type="file" id="fI" accept="image/*" capture="environment"></label>
+    <button class="iki" id="fS" hidden>Fotoğrafı sil</button>
+  </section>
+  <section>
+    <div class="bas"><h2>3. Bildirim</h2><span class="d" id="bD"></span></div>
+    <p id="bY" role="status"></p>
+    <button id="bB">Bildirim gönder</button>
+    <div id="bSor" hidden><button id="bE">Bildirimi gördüm</button><button class="iki" id="bH">Görmedim</button></div>
+  </section>
+  <section>
+    <div class="bas"><h2>4. Kayıt taşıma</h2><span class="d" id="kD"></span></div>
+    <div class="sayi" id="uSayi" hidden></div>
+    <p id="kY" role="status"></p>
+    <div id="kKod">
+      <button id="kB">Kodu yapıştır</button>
+      <textarea id="kT" aria-label="Kayıt kodu" placeholder="Olmazsa kodu buraya yapıştır" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    </div>
+  </section>
+  <section>
+    <h2>Sonuç</h2>
+    <p id="ozet" style="white-space:pre-line"></p>
+    <button id="oB">Sonucu kopyala</button>
+    <p id="oS" role="status"></p>
+  </section>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var AN='ipdeneme_v1';                       // tek anahtar; oyunların kayıtları okunmaz, yazılmaz
+var UYG=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+
+function oku(){try{return JSON.parse(localStorage.getItem(AN))||{}}catch(e){return {}}}
+var K=oku();
+function yaz(){try{localStorage.setItem(AN,JSON.stringify(K));return true}catch(e){return false}}
+function durum(el,t,c){el.textContent=t;el.className='d'+(c?' '+c:'')}
+
+/* ---- kayıt kodu: gerçek yedek kadar uzun olsun diye 40.000 harf dolgu + sağlama ---- */
+function sagla(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function dolgu(n){var a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',o='',x=n;for(var i=0;i<40000;i++){x=(Math.imul(x,1103515245)+12345)>>>0;o+=a[(x>>>16)%a.length]}return o}
+function kodYap(n){var g=n+'.'+dolgu(n);return 'IPD1.'+g+'.'+sagla(g)}
+function kodCoz(t){
+  t=String(t||'').replace(/\s+/g,'');
+  var m=/^IPD1\.(\d{4})\.([A-Za-z0-9]+)\.([a-z0-9]+)$/.exec(t);
+  return m&&sagla(m[1]+'.'+m[2])===m[3]?{n:+m[1],uz:t.length}:null;
+}
+function kopyala(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  return Promise.reject(new Error('pano yok'));
+}
+
+if(!UYG){
+  $('tarayici').hidden=false;
+  $('bslk').textContent='Oyunu simgeden açmayı deneyelim';
+  $('alt').textContent='Önce simgeyi ana ekrana ekle, sonra oradan aç.';
+  var ua=navigator.userAgent;
+  $('safariDegil').hidden=/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|GSA\/|OPT\//.test(ua);
+  if(!K.n){K={n:1000+Math.floor(Math.random()*9000)};yaz()}
+  history.replaceState(null,'','#k='+K.n);   // simge bu adresle eklenirse sayı kendiliğinden gelir
+  $('sSayi').textContent=K.n+' altın';
+  $('kopya').onclick=function(){
+    kopyala(kodYap(K.n)).then(function(){$('kopyaS').textContent='Kopyalandı. Şimdi simgeden uygulamayı aç, "Kodu yapıştır"a dokun.'},
+      function(e){$('kopyaS').textContent='Kopyalanamadı ('+(e.name||'hata')+').'});
+  };
+  return;
+}
+
+/* ================= uygulama ================= */
+$('uygulama').hidden=false;
+$('bslk').textContent='Uygulama açıldı';
+$('alt').textContent='Sırayla dene, en altta sonucu göreceksin.';
+if(!K.ilk){                                  // simgeden ilk açılış: kayıt nasıl geldi?
+  var m=/^#k=(\d{4})$/.exec(location.hash);
+  K.oto=K.n?'ortak':m?'adres':'yok';
+  if(!K.n&&m)K.n=+m[1];
+  K.ilk=1;yaz();
+}
+
+/* 2. fotoğraf: yalnız bu iPad'de (IndexedDB) durur, hiçbir yere gönderilmez */
+var url=null;
+function db(){return new Promise(function(ok,no){
+  var r=indexedDB.open('ipdeneme',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('f')};
+  r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};
+})}
+function dbIs(tur,is){return db().then(function(d){return new Promise(function(ok,no){
+  var t=d.transaction('f',tur),q=is(t.objectStore('f'));
+  t.oncomplete=function(){d.close();ok(q.result)};t.onerror=t.onabort=function(){d.close();no(t.error)};
+})})}
+function goster(buf){
+  if(url)URL.revokeObjectURL(url);
+  url=buf?URL.createObjectURL(new Blob([buf],{type:'image/jpeg'})):null;
+  $('foto').hidden=$('fS').hidden=!buf;
+  if(buf)$('foto').src=url;else $('foto').removeAttribute('src');
+  $('fB').textContent=buf?'Yeniden çek':'Fotoğraf çek';
+}
+function fotoYaz(){
+  var f=K.foto;
+  durum($('fD'),f==='kalici'?'Çalışıyor':f==='cekildi'?'Son adım':f==='hata'?'Olmadı':'Bekliyor',f==='kalici'?'ok':f==='hata'?'no':'');
+  $('fY').textContent=f==='kalici'?'Fotoğraf, uygulama kapanıp açılınca da duruyor. Yalnız bu iPad\'de.':
+    f==='cekildi'?'Çekildi. Şimdi uygulamayı tamamen kapatıp simgeden yeniden aç, fotoğraf duruyor mu bakalım.':
+    f==='hata'?'Fotoğraf alınamadı: '+(K.fhata||'bilinmiyor'):
+    'Bir kâğıdın fotoğrafını çek. Yalnız bu iPad\'de kalır, hiçbir yere gitmez.';
+}
+function fHata(e){K.foto='hata';K.fhata=(e&&(e.name||e.message))||'hata';yaz();hepsi()}
+$('fI').onchange=function(){
+  var d=this.files[0];this.value='';if(!d)return;
+  var u=URL.createObjectURL(d),im=new Image();
+  im.onerror=function(){URL.revokeObjectURL(u);fHata({name:'resim açılamadı'})};
+  im.onload=function(){
+    var o=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*o);c.height=Math.round(im.naturalHeight*o);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(function(b){
+      if(!b)return fHata({name:'resim küçültülemedi'});
+      new Response(b).arrayBuffer().then(function(buf){
+        return dbIs('readwrite',function(s){return s.put(buf,'foto')}).then(function(){goster(buf);K.foto='cekildi';yaz();hepsi()});
+      }).catch(fHata);
+    },'image/jpeg',.85);
+  };
+  im.src=u;
+};
+$('fS').onclick=function(){
+  dbIs('readwrite',function(s){return s.delete('foto')}).then(function(){goster(null);if(K.foto!=='kalici')K.foto='';yaz();hepsi()}).catch(fHata);
+};
+dbIs('readonly',function(s){return s.get('foto')}).then(function(buf){
+  if(buf){goster(buf);K.foto='kalici'}
+  else if(K.foto==='cekildi'){K.foto='hata';K.fhata='kapatıp açınca silinmiş'}
+  yaz();hepsi();
+}).catch(fHata);
+
+/* 3. bildirim: izin + uygulama açıkken gösterme. Kapalıyken gelen bildirim sunucu ister, burada yok. */
+var destek='serviceWorker' in navigator&&'Notification' in window;
+if(destek)navigator.serviceWorker.register('sw.js').catch(function(e){K.bil='hata';K.bhata=e.name;yaz();hepsi()});
+function bilYaz(){
+  var b=K.bil;
+  durum($('bD'),b==='geldi'?'Çalışıyor':b==='gelmedi'||b==='hata'||b==='izinyok'||!destek?'Olmadı':'Bekliyor',b==='geldi'?'ok':b==='gelmedi'||b==='hata'||b==='izinyok'||!destek?'no':'');
+  $('bY').textContent=!destek?'Bu iPad\'de bildirim desteği görünmüyor (iPadOS 16.4 ya da üstü gerekir).':
+    b==='geldi'?'İzin var, bildirim göründü. Uygulama kapalıyken gelen bildirimi bu sayfa denemez, o ayrı bir gönderici ister.':
+    b==='gelmedi'?'İzin var ama bildirim görünmedi. Odak ya da Rahatsız Etme açık olabilir, kapatıp yeniden dene.':
+    b==='izinyok'?'İzin verilmedi. Ayarlar\'da bildirimler bölümünden "Oyun Deneme"ye izin verip yeniden dene.':
+    b==='hata'?'Hata: '+K.bhata:
+    b==='soruldu'?'Gönderildi. Ekranda bildirim gördün mü?':
+    'Düğmeye dokun, iPad izin sorarsa "İzin Ver" de.';
+  $('bSor').hidden=b!=='soruldu';
+  $('bB').hidden=!destek;
+  $('bB').textContent=b?'Yeniden gönder':'Bildirim gönder';
+}
+$('bB').onclick=function(){
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted'){K.bil='izinyok';return}
+    return navigator.serviceWorker.ready.then(function(r){
+      return r.showNotification('Patron, malzeme geldi!',{body:'Bu bir deneme bildirimi.',icon:'simge-180.png',tag:'deneme-'+Date.now()});
+    }).then(function(){K.bil='soruldu'});
+  }).catch(function(e){K.bil='hata';K.bhata=e.name||'bilinmiyor'}).then(function(){yaz();hepsi()});
+};
+$('bE').onclick=function(){K.bil='geldi';yaz();hepsi()};
+$('bH').onclick=function(){K.bil='gelmedi';yaz();hepsi()};
+
+/* 4. kayıt taşıma */
+var OTO={ortak:'geldi (ortak kayıt)',adres:'geldi (simgenin adresiyle)',yok:'gelmedi'};
+function kayitYaz(not){
+  durum($('kD'),K.kod?'Çalışıyor':'Bekliyor',K.kod?'ok':'');
+  $('uSayi').hidden=!K.n;$('uSayi').textContent=K.n?K.n+' altın':'';
+  $('kKod').hidden=!!K.kod;
+  $('kY').textContent=not||(K.kod?'Kod eksiksiz geldi ('+K.kod.toLocaleString('tr-TR')+' harf). Sayı Safari\'dekiyle aynı olmalı.':
+    (K.n?'Bu sayı Safari\'den kendiliğinden geldi. Uzun kayıt için kodu da deneyelim: ':'Safari\'deki sayı kendiliğinden gelmedi, bu beklenen bir şey. Kodla taşıyalım: ')+
+    'Safari\'de aynı sayfaya dön, "Kayıt kodunu kopyala"ya dokun, sonra buraya gelip yapıştır.');
+}
+function kodAl(t){
+  var r=kodCoz(t);
+  if(!r){kayitYaz(t?'Bu kod eksik ya da farklı. Safari\'den yeniden kopyala.':'Kopyalanmış bir şey yok. Önce Safari\'de kodu kopyala.');return}
+  K.n=r.n;K.kod=r.uz;$('kT').value='';yaz();hepsi();
+}
+$('kB').onclick=function(){
+  if(!navigator.clipboard||!navigator.clipboard.readText){$('kT').focus();return}
+  navigator.clipboard.readText().then(kodAl,function(){kayitYaz('Otomatik yapıştırma olmadı. Alttaki kutuya basılı tutup "Yapıştır" de.')});
+};
+$('kT').oninput=function(){if(this.value.length>20)kodAl(this.value)};
+
+function ozet(){
+  var s=/OS (\d+[_.]\d+)|Version\/(\d+\.\d+)/.exec(navigator.userAgent)||[];
+  return ['1. Simge: çalışıyor',
+    '2. Fotoğraf: '+({kalici:'çalışıyor, kapatıp açınca duruyor',cekildi:'çekildi, kapatıp açma denenmedi',hata:'olmadı ('+K.fhata+')'}[K.foto]||'denenmedi'),
+    '3. Bildirim: '+(!destek?'desteklenmiyor':{geldi:'çalışıyor (uygulama açıkken)',gelmedi:'izin var, görünmedi',izinyok:'izin verilmedi',hata:'olmadı ('+K.bhata+')',soruldu:'gönderildi, cevap bekliyor'}[K.bil]||'denenmedi'),
+    '4. Kayıt: kendiliğinden '+OTO[K.oto]+', kodla '+(K.kod?'eksiksiz taşındı':'denenmedi'),
+    'Safari sürümü: '+((s[2]||s[1]||'bilinmiyor').replace('_','.'))].join('\n');
+}
+function hepsi(){fotoYaz();bilYaz();kayitYaz();$('ozet').textContent=ozet()}
+$('oB').onclick=function(){
+  kopyala('iPad denemesi\n'+ozet()).then(function(){$('oS').textContent='Kopyalandı. Claude\'a yapıştır.'},function(){$('oS').textContent='Kopyalanamadı, bu ekranın görüntüsünü gönder.'});
+};
+hepsi();
+})();
+</script>
+</body>
+</html>
