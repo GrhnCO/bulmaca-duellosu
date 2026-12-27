@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kayıtlarımı taşı</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oyunlarım">
+<meta name="theme-color" content="#FFF8F1">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="icon" href="simge-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#FFF8F1;color:#3A2418;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ padding:calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:21px;line-height:1.25;margin:0}
+p{margin:8px 0 0}
+section{border-top:2px solid #EBD9C8;padding:18px 0}
+header{padding-bottom:18px}
+.bas{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.d{font-size:16px;font-weight:700;color:#8A5A33;white-space:nowrap}
+.d.ok{color:#1E7A3C}.d.no{color:#B3261E}
+button,.dg{display:inline-block;min-height:50px;border:0;border-radius:12px;background:#B4470F;color:#fff;font-family:inherit;font-size:18px;font-weight:700;line-height:1.2;padding:14px 20px;margin:12px 8px 0 0;cursor:pointer}
+button.iki{background:#F1E0CF;color:#3A2418}
+button:active,.dg:active{opacity:.8}
+button:focus-visible,.dg:focus-within{outline:3px solid #1E5FA8;outline-offset:2px}
+.dg input{position:absolute;width:1px;height:1px;opacity:0}
+.sayi{font-size:44px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;margin-top:8px}
+ol{margin:10px 0 0;padding-left:26px}li{margin:8px 0}
+textarea{width:100%;height:80px;font-family:inherit;font-size:16px;line-height:1.3;margin-top:12px;border:2px solid #C9AE96;border-radius:10px;padding:10px;background:#fff;color:#3A2418}
+.uyari{color:#B3261E;font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:10px}td{padding:7px 0;border-bottom:1px solid #EBD9C8;font-variant-numeric:tabular-nums}td:last-child{text-align:right;font-weight:700}
+a.dg{text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="bslk"></h1>
+  <p id="alt"></p>
+</header>
+
+<div id="tarayici" hidden>
+  <p id="safariDegil" class="uyari" hidden>Bu sayfa Safari'de açılmamış görünüyor. Oyunu hangi tarayıcıda oynuyorsan orada aç.</p>
+  <section>
+    <h2>1. Simgeyi ekle</h2>
+    <p>Safari'de <b>Paylaş</b> > <b>Ana Ekrana Ekle</b> (görünmüyorsa önce <b>Daha Fazla</b>). <b>Web Uygulaması Olarak Aç</b> açık olsun, <b>Ekle</b> de.</p>
+  </section>
+  <section>
+    <h2>2. Kayıtları kopyala</h2>
+    <button id="kopya" disabled>Bütün kayıtlarımı kopyala</button>
+    <p id="kopyaS" role="status">Kayıtlar okunuyor…</p>
+  </section>
+  <section>
+    <h2>3. Simgeden aç</h2>
+    <p>Ana ekrandaki <b>Oyunlarım</b> simgesine dokun, orada <b>Kayıtlarımı yerine koy</b> de.</p>
+  </section>
+  <section>
+    <h2>Bu Safari'deki kayıtlar</h2>
+    <p>Uygulamada da aynı sayıları görmelisin. Buradakiler silinmez.</p>
+    <table id="sT"></table>
+  </section>
+</div>
+
+<div id="uygulama" hidden>
+  <section id="alS">
+    <h2>Kayıtları getir</h2>
+    <p>Önce Safari'de "Bütün kayıtlarımı kopyala"ya dokunmuş olmalısın.</p>
+    <button id="al">Kayıtlarımı yerine koy</button>
+    <textarea id="kT" aria-label="Kayıt kodu" placeholder="Düğme olmazsa buraya yapıştır" autocapitalize="off" autocorrect="off" spellcheck="false" hidden></textarea>
+    <p id="alY" role="status"></p>
+    <div id="sor" hidden>
+      <button id="ekle">Buradakileri koru</button>
+      <button class="iki" id="degis">Safari'dekileri koy</button>
+    </div>
+    <button class="iki" id="geri" hidden>Değiştirileni geri al</button>
+  </section>
+  <section>
+    <h2>Bu uygulamadaki kayıtlar</h2>
+    <table id="uT"></table>
+  </section>
+  <section>
+    <h2>Oyunu aç</h2>
+    <p>Bu sayfaya dönmek için uygulamayı kapatıp simgeden yeniden aç.</p>
+    <a class="dg" href="../../">Oyunu aç</a>
+  </section>
+</div>
+</main>
+<script src="tasi.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},L=localStorage,T=window.TASI;
+var UYG=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function tablo(el,o){el.textContent='';T.ozet(o).forEach(function(r){var tr=el.insertRow();tr.insertCell().textContent=r[0];tr.insertCell().textContent=r[1];});}
+
+if(!UYG){
+  $('tarayici').hidden=false;
+  $('bslk').textContent='Oyunu simgeden açmaya geç';
+  $('alt').textContent='Bütün oyunların kayıtları tek seferde taşınır.';
+  var ua=navigator.userAgent;$('safariDegil').hidden=/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|GSA\/|OPT\//.test(ua);
+  var kod='',n=0,sira=0;
+  /* kod önceden hazır durur: iPad panoya yazmaya yalnız dokunma anında izin verir */
+  var hazirla=function(){
+    var o=T.topla(L),s=++sira;tablo($('sT'),o);n=Object.keys(o).length;kod='';$('kopya').disabled=true;
+    if(!n){$('kopyaS').textContent='Bu tarayıcıda oyun kaydı yok.';return;}
+    T.kodla(o).then(function(k){if(s!==sira)return;kod=k;$('kopya').disabled=false;$('kopyaS').textContent=n+' kayıt hazır.';},
+      function(e){$('kopyaS').textContent='Hazırlanamadı ('+(e.name||'hata')+').';});
+  };
+  hazirla();addEventListener('storage',hazirla);addEventListener('pageshow',function(e){if(e.persisted)hazirla();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)hazirla();});
+  $('kopya').onclick=function(){
+    var p=navigator.clipboard?navigator.clipboard.writeText(kod):Promise.reject(new Error('pano yok'));
+    p.then(function(){$('kopyaS').textContent=n+' kayıt kopyalandı. Şimdi simgeden uygulamayı aç.';},function(e){$('kopyaS').textContent='Kopyalanamadı ('+(e.name||'hata')+').';});
+  };
+  return;
+}
+
+/* ---- uygulama ---- */
+$('uygulama').hidden=false;
+$('bslk').textContent='Oyunlarım';
+$('alt').textContent='Kayıtlarını Safari\'den buraya getir.';
+var gelen=null,plan=null,mesgul=false;
+function db(){return new Promise(function(ok,no){var r=indexedDB.open('bd_tasi',1);r.onupgradeneeded=function(){r.result.createObjectStore('k',{keyPath:'t'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};});}
+function dbIs(tur,is){return db().then(function(d){return new Promise(function(ok,no){var t=d.transaction('k',tur),q=is(t.objectStore('k'));t.oncomplete=function(){d.close();ok(q.result);};t.onerror=t.onabort=function(){d.close();no(t.error);};});});}
+function sakla(ks,tur){var e={};ks.forEach(function(k){var v=L.getItem(k);if(v!==null)e[k]=v;});return dbIs('readwrite',function(s){return s.add({t:Date.now(),tur:tur,k:e});});}
+function sonDegisen(){return dbIs('readonly',function(s){return s.getAll();}).then(function(a){a=a.filter(function(x){return x.tur==='degisen';});return a[a.length-1]||null;});}
+function yenile(){tablo($('uT'),T.topla(L));sonDegisen().then(function(y){$('geri').hidden=!y;}).catch(function(){});}
+function de(t,k){$('alY').textContent=t;$('alY').className=k?'uyari':'';}
+function hata(e){de(e&&e.message||'Bir hata oldu, hiçbir kayıt silinmedi.',true);yenile();}
+function bitti(){
+  var p=T.kiyas(L,gelen),top=p.eksik.length+p.ayni.length+p.fark.length;
+  $('sor').hidden=true;$('kT').hidden=true;
+  de(p.fark.length?top+' kaydın '+p.ayni.length+' tanesi Safari\'dekiyle aynı. Farklı olan '+p.fark.length+' kayıtta buradakiler korundu.':top+' kaydın hepsi yerinde, Safari\'dekiyle birebir aynı.');
+  yenile();
+}
+function geldi(t){
+  if(mesgul)return;mesgul=true;$('sor').hidden=true;
+  T.coz(t).then(function(o){
+    gelen=o;plan=T.kiyas(L,o);
+    if(!plan.fark.length){T.koy(L,o,plan.eksik);bitti();return;}
+    de('Bu uygulamada '+plan.fark.length+' kayıt Safari\'dekinden farklı. Hangileri kalsın? Safari\'dekileri seçersen buradakiler saklanır, geri alabilirsin.');
+    $('sor').hidden=false;
+  }).catch(hata).then(function(){mesgul=false;});
+}
+$('al').onclick=function(){
+  if(!navigator.clipboard||!navigator.clipboard.readText){$('kT').hidden=false;$('kT').focus();return;}
+  navigator.clipboard.readText().then(geldi,function(){$('kT').hidden=false;de('Otomatik yapıştırma olmadı. Kutuya basılı tutup "Yapıştır" de.');});
+};
+$('kT').oninput=function(){var v=this.value;if(v.length>12){this.value='';geldi(v);}};
+$('ekle').onclick=function(){try{T.koy(L,gelen,T.kiyas(L,gelen).eksik);bitti();}catch(e){hata(e);}};
+$('degis').onclick=function(){
+  if(mesgul)return;mesgul=true;var p=T.kiyas(L,gelen);
+  sakla(p.fark,'degisen').catch(function(){throw new Error('Buradaki kayıtlar saklanamadı, o yüzden hiçbir şey değiştirilmedi.');})
+    .then(function(){T.koy(L,gelen,p.fark.concat(p.eksik));bitti();}).catch(hata).then(function(){mesgul=false;});
+};
+/* geri alma: değiştirilen kayıtların eski hâli döner; yeni eklenenler silinmez, o anki hâl de saklanır */
+$('geri').onclick=function(){
+  if(mesgul)return;mesgul=true;
+  sonDegisen().then(function(y){
+    if(!y)return;var ks=Object.keys(y.k);
+    return sakla(ks,'geri_oncesi').then(function(){T.koy(L,y.k,ks);y.tur='geri_alindi';return dbIs('readwrite',function(s){return s.put(y);});}).then(function(){de(ks.length+' kayıt eski hâline döndü.');yenile();});
+  }).catch(hata).then(function(){mesgul=false;});
+};
+yenile();
+})();
+</script>
+</body>
+</html>
