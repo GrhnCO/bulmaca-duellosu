@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kar küresi · önizleme</title>
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:24px 18px;background:#eef1f4;color:#1f2a38;font:600 18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:auto}h1{font-size:26px;margin:0 0 6px}p{margin:0 0 18px;color:#465466}
+button.s{display:block;width:100%;text-align:left;border:0;border-radius:18px;background:#fff;color:inherit;font:800 20px/1.3 system-ui,sans-serif;padding:16px 20px;margin:0 0 12px;cursor:pointer;box-shadow:0 3px 0 #cfd6dd}
+button.s small{display:block;font-weight:600;font-size:16px;color:#566476;margin-top:3px}button.s:focus-visible{outline:4px solid #f0b23c}
+</style>
+</head>
+<body>
+<main>
+<h1>Kar küresi ve şoför</h1>
+<p>Yalnız bakmak için. Hiçbir kayda dokunmaz, oyunda henüz yok.</p>
+<button class="s" data-k="ac">Kutuyu baştan aç<small>Küre kutudan çıkar, sonra korna, sonra şoför</small></button>
+<button class="s" data-k="kure">Kutudan kürenin çıkışı</button>
+<button class="s" data-k="sofor">Korna ve kapıyı açan şoför</button>
+<button class="s" data-g="*">Küre, oyundaki sırasıyla<small>Çoğu normal, arada komiklik olur</small></button>
+<p style="margin-top:22px">Komiklikler tek tek. Açılınca küreye dokun.</p>
+<button class="s" data-g="titre">Baba üşüyor</button>
+<button class="s" data-g="dus">Baba cama düşüp yapışıyor</button>
+<button class="s" data-g="semsiye">Şemsiye ve kardan adamlar</button>
+<button class="s" data-g="ninja">Ninja Tofita-san</button>
+<p style="margin-top:22px">Ana sayfadaki küçük hâli:</p>
+<div id="kk"></div>
+</main>
+<script>/* kayıtlara yazma: bu sayfada hiçbir şey saklanmaz */
+(function(){var y={},g=Storage.prototype.getItem;Storage.prototype.setItem=function(k,v){y[k]=String(v);};Storage.prototype.getItem=function(k){return k in y?y[k]:k.indexOf('bdc_ku')===0?null:g.call(this,k);};})();</script>
+<script src="../../ortak/okuma.js"></script>
+<script src="kure/kure.js?v=1"></script>
+<script src="kutu/kutu.js?v=1"></script>
+<script>
+document.querySelectorAll('.s').forEach(function(b){b.onclick=function(){var k=b.dataset.k,g=b.dataset.g;if(k==='ac')KUTU.ac();else if(k)KUTU.dene(k);else KURE.ac(g==='*'?undefined:g);};});
+document.getElementById('kk').innerHTML=KURE.kucuk();
+</script>
+</body>
+</html>
