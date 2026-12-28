@@ -1,6 +1,6 @@
 /* Babadan kutu: Tofita-san seçilince bir kez açılan kısa sahne.
    Baba otobüsün camından el sallar, kutu yollar; kutudan çorap, muz ve korna çıkar, sonunda kâğıda çizilecek bir iş verir.
-   Kayıt: bdc_kutu = {ac:1} (yalnız bu cihazda; yedek koduna ve eşitlemeye girmez, başka cihazda izlenince burada izlenmiş sayılmaz).
+   Kayıt: bdc_kutu = {ac:2} (ac:1 = 5.6 öncesi izleyen; ona bir kez daha baştan oynar. yalnız bu cihazda; yedek koduna ve eşitlemeye girmez, başka cihazda izlenince burada izlenmiş sayılmaz).
      Kutu açılınca ya da sahne geçilince yazılır; daha önce kapanırsa sonraki girişte yeniden çıkar.
    Sonra ana ekranda "Babanın otobüsü" düğmesi kalır: korna ve gizli iş yeniden açılır.
    BABANIN SESİ GELİNCE: dosyayı kutu/baba.mp3 diye koy, SES'i 'baba.mp3' yap. Kutu alınınca bir kez çalar, sonda "Dinle" düğmesi çıkar. Kayıtta gerçek ad geçmesin. */
@@ -12,7 +12,7 @@ var KOK=(function(){try{return document.currentScript.src.replace(/[^\/]*$/,'');
 var GOM=window.KUTU_GOMULU||{},YUZ=GOM.yuz||KOK+'baba.webp?v=1',KAYIT=GOM.ses||(SES?KOK+SES+'?v='+SURE:'');
 var ANAH='bdc_kutu';
 function oku(){try{return JSON.parse(localStorage.getItem(ANAH)||'null')||{};}catch(e){return {};}}
-function yaz(){try{localStorage.setItem(ANAH,'{"ac":1}');}catch(e){}}
+function yaz(){try{localStorage.setItem(ANAH,'{"ac":2}');}catch(e){}}
 function az(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
 function sesAcik(){try{return localStorage.getItem('bd_ses')!=='0';}catch(e){return true;}}
 
@@ -101,7 +101,7 @@ function orta(){var w=Math.min(innerWidth*.6,innerHeight*.44,330);return [innerW
 function kur(){no++;if(!document.getElementById('kutuC')){var s=document.createElement('style');s.id='kutuC';s.textContent=CSS;document.head.appendChild(s);}
  P=el('<div id="kutuP" role="dialog" aria-modal="true" aria-label="Babadan kutu"><div class="tepe"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 200V110L140 40 250 100 390 20 540 108 680 46 820 104 930 60 1000 96V200z" fill="#47506f"/><path d="M390 20l40 24-22 8-16-8-26 14-16-14zM140 40l34 19-20 6-16-7-20 12-16-10z" fill="#c9cfdd"/><path d="M0 200V150Q200 104 420 148T1000 132V200z" fill="#38425c"/></svg></div><div class="yol"></div><div class="oto">'+otobus()+'</div>'+
  '<div class="durak"><svg viewBox="0 0 80 210"><path d="M40 40V204" stroke="#c3cad1" stroke-width="7"/><ellipse cx="40" cy="205" rx="17" ry="4" fill="#55534f"/><rect x="4" y="4" width="72" height="72" rx="9" fill="#235a9c" stroke="#fff" stroke-width="3"/><text x="40" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">OTOBÜS</text><text x="40" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">DURAĞI</text></svg></div><div class="per"></div><button class="gec" type="button">Geç ✕</button></div>');
- $('.gec').onclick=function(){yaz();kapat();};document.body.appendChild(P);document.documentElement.style.overflow='hidden';}
+ var t0=Date.now();$('.gec').onclick=function(){if(Date.now()-t0<700)return;yaz();kapat();};document.body.appendChild(P);document.documentElement.style.overflow='hidden';}
 function tekerDon(ms,tur){[].forEach.call(P.querySelectorAll('.kt-tek'),function(t){oynat(t,[{transform:'rotate(0)'},{transform:'rotate('+tur+'deg)'}],ms,'cubic-bezier(.2,.6,.3,1)');});}
 function kapat(){if(!P)return;sus();no++;var e=P;P=null;document.documentElement.style.overflow='';e.classList.add('git');e.style.pointerEvents='none';setTimeout(function(){e.remove();dugmeYenile();},az()?0:600);}
 
@@ -138,15 +138,16 @@ function isKagit(){return '<div class="is"><h2>Gizli iş</h2><p>Tankımız, heli
 function is(){sil('.korna,.balon,.alt,.sofor');P.classList.add('ic');P.appendChild(el(isKagit()));var L=[['Anlaştık ortak!',gidis]];if(KAYIT)L.unshift(['Dinle',konus,1]);alt(L);}
 function gidis(){sus();yaz();sil('.is,.alt,.gec');P.classList.remove('ic');balon('Görüşürüz ortak!','Baba');cal('agiz');sofor('Düt düt!');bekle(1300,function(){sil('.sofor');tekerDon(3400,900);var o=$('.oto');oynat(o,[{transform:'none'},{transform:'translateX(130vw)'}],3300,'cubic-bezier(.5,0,.8,.6)',function(){o.style.visibility='hidden';kapat();});});}
 
-/* ana ekrandaki düğme: korna + gizli iş */
-function tekrar(){if(P)return;kur();sesKur();$('.gec').textContent='Kapat ✕';$('.gec').onclick=kapat;P.classList.add('ic');P.appendChild(el(isKagit()));$('.is').style.top='36%';
+/* ana ekrandaki düğme: sahne baştan oynar; "Gizli iş" düğmesi doğrudan kâğıda (korna + gizli iş) geçirir */
+function tekrar(){if(P)return;ac();$('.gec').textContent='Gizli iş ➜';$('.gec').onclick=function(){sus();P.remove();P=null;kagit();};}
+function kagit(){if(P)return;kur();sesKur();$('.gec').textContent='Kapat ✕';$('.gec').onclick=kapat;P.classList.add('ic');P.appendChild(el(isKagit()));$('.is').style.top='36%';
  var b=korna();b.style.top='72%';b.style.left='50%';b.style.width='min(44vw,240px,30vh)';P.appendChild(b);if(KAYIT){alt([['Dinle',konus,1]]);b.style.top='70%';}try{b.focus({preventScroll:true});}catch(e){}}
-function dugme(){return oku().ac?'<button class="ktdug" id="ktdug" type="button">'+MINI+'<span>Babanın otobüsü<small>Korna çal, gizli işe bak</small></span></button>':'';}
+function dugme(){return oku().ac?'<button class="ktdug" id="ktdug" type="button">'+MINI+'<span>Babanın otobüsü<small>Kutuyu yeniden aç</small></span></button>':'';}
 function bagla(){var b=document.getElementById('ktdug');if(b)b.onclick=tekrar;}
 function dugmeYenile(){var y=document.getElementById('ktyer');if(y){y.innerHTML=dugme();bagla();}}
 /* ana ekran her çizildiğinde çağrılır. Simge giriş ekranı (ortak/giris.js) varsa önce o biter */
 var sirada=false;
-function ana(){dugmeYenile();if(oku().ac||P||sirada)return;var G=window.GIRIS;if(!G||!G.bitti||!G.acik){ac();return;}
- sirada=true;var f=function(){sirada=false;if(!oku().ac&&!P&&document.getElementById('ktyer'))ac();};G.bitti.then(f,f);}
+function ana(){dugmeYenile();if(oku().ac>1||P||sirada)return;var G=window.GIRIS;if(!G||!G.bitti||!G.acik){ac();return;}
+ sirada=true;var f=function(){sirada=false;if(!(oku().ac>1)&&!P&&document.getElementById('ktyer'))ac();};G.bitti.then(f,f);}
 window.KUTU={ana:ana,ac:ac,tekrar:tekrar};
 })();
