@@ -277,6 +277,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script src="ortak/okuma.js?v=2"></script>
 <script src="ortak/sure.js?v=4"></script>
 <script src="kutu/kutu.js?v=7"></script>
+<script src="haber/haber.js?v=4" data-ana></script>
 <script>
 /* ---------- rastgelelik (kodla aynı sorular) ---------- */
 function seedFrom(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;}
@@ -1188,7 +1189,7 @@ const PETS={turbo:{name:'Mastra Bot',av:avTurbo,ok:['Bip bop! Doğru! 🤖','Mas
  mirmir:{name:'Mırmır Mavi',av:avMirmir,ok:['Mırrr! Güzel gidiyor 😻','Mırmır Mavi göbeğini gösterdi, demek çok beğendi! 😻'],no:['Miyav... olsun, sıradakine! 🐱','Mırmır Mavi sakin: acele yok, sıradakine 😺','Mırmır Mavi diyor ki: acele etme 😺','Mrrr... doğrusu yeşil olan.']}};
 const PL={anne:{name:'Anne',av:avArmut,ok:['Anne bildi! 💐'],no:['Anne şaşırdı! 💐']},ali:{name:'Tofita-san',av:avAli,ok:['Süper Tofita-san! ⭐','Aferin Tofita-san! 🌟','Babası gurur duyuyor Tofita-san! 💛','Vın vın! Gri motor gibi hızlısın! 🛵','Gooool! ⚽','Şah mat! ♟️','Babayla satranç maçına hazırsın! ♟️','Yunus gibi süzüldün! 🌊','Ace! 🎾','Kuzenlerin görse alkışlar! 👏','Bu doğruya hamburger ısmarlanır! 🍔','Dikkatle baktın, buldun! 🔎','Oltaya kocaman balık takıldı! 🎣','Bisiklet gibi hızlı pedal! 🚲','Scooter\'la vınnn! 🛴','Kaleci gibi kurtardın! 🧤','Müthiş kurtarış, Tofita-san! 🧤','En yakın arkadaşın bunu duyunca çok şaşıracak! 😄','Kuzenlerin şaşıracak! 😎','Harikasın Tofita-san!','Tam isabet! 🎳','Timsah gibi yakaladın! 🐊'],no:['Olsun Tofita-san, sıradakine! 💪','Sorun yok Tofita-san, devam! 💪','Az kaldı! Doğrusu yeşil olan.','Hiç sorun değil, devam!']},
  baba:{name:'Baba',av:avBaba,ok:['Baba da bildi! ⭐','Baba motor gibi! 🏍️','Babanın satranç kafası 😄 ♟️','Baba oltayı çekti, balık geldi! 🎣','Akşam satranç rövanşı var! ♟️','Doğru! Tofita-san dikkat et 😄','Babacım fena değil!'],no:['Eyvah baba! Doğrusu yeşil olan.','Baba yanıldı! Tofita-san\'a fırsat 😄']}};
-const VER='Sürüm 5.6.1 · 28 Aralık 2026 12:00';
+const VER='Sürüm 5.7 · 28 Aralık 2026 12:25';
 /* 28.12.2026 saat 10.00'a (Türkiye) kadar o gece çıkan yenilikler, sürüm yazısı ve liste kayıtları gizli */
 function erken(){return Date.now()<1798441200000;}
 /* ekrandaki sürüm yazısı tek yerden, VER etiketinden gelir; yayında make_prod.py etiketi değiştirir */
@@ -1244,6 +1245,7 @@ function bdMergePlayers(a,b){a=a||{};b=b||{};const del=[...new Set([].concat(a.d
 if(typeof document!=='undefined'){
 /* Sürüm kuralı: 1. sayı = yeni soru tipi, yeni oyun ya da yeni yarışma biçimi; 2. sayı = yeni özellik; 3. sayı = yalnız düzeltme. Her yayında listenin başına satır eklenir. */
 const SURUMLER=[
+ ['5.7','28 Aralık 2026 12:25',['Günün sahnesi: ekip her gün bir yeniliği gösteriyor, yenilik yoksa izinde (saat 13.00\'te başlıyor)','Hafta sonu sabahı önce kahvaltı: süre hatırlatıcısı açık cihazda, 11.30\'a kadar']],
  ['5.6.1','28 Aralık 2026 12:00',['Babadan kutu: babanın kendi sesi geldi']],
  ['5.6','28 Aralık 2026 10:20',['Yazılar artık sesli okunmuyor, herkes kendisi okuyor; Dokuz ve Mırmır okuyana ara sıra güzel bir söz söylüyor','Kendiliğinden kaybolan yazılar ekranda daha uzun kalıyor','Bulmacada, koşudaki tablette ve babadan kutuda beklemek istemeyen ekrana dokunup geçiyor']],
  ['5.5.2','28 Aralık 2026 04:20',['Küçük düzeltmeler']],
@@ -1471,6 +1473,7 @@ function renderStart(){stopTimer();if(typeof sesDur==='function'&&typeof TK!=='u
   (w?homeTiles(w):'')+(w==='ali'?'<div id="ktyer"></div>':'')+'<div class="surumk">'+surumDugme(1)+'</div></div>';
  /* babadan kutu (kutu/kutu.js): bir kez kendiliğinden açılır, sonra düğmesi kalır */
  if(w==='ali'&&window.KUTU){window.KUTU_SUS=sesDur;KUTU.ana();}
+ if(w==='ali'&&window.HABER)HABER.ana();
  const close=()=>{S.open=null;};
  app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{sync();const id=b.dataset.acc;S.open=S.open===id?null:id;if(S.open==='game')ktSay();if(S.open!=='who')S.add=0;renderStart();const el=app.querySelector('.ar.op');if(el)el.scrollIntoView({block:'start'});});
  document.getElementById('help').onclick=()=>renderHelp(0);

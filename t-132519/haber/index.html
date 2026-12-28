@@ -20,7 +20,7 @@ button.s small{display:block;font-weight:600;font-size:16px;color:#566476;margin
 <button class="s" data-t="izin">İzin günü<small>Yenilik olmayan gün. Her basışta öbür sahne gelir</small></button>
 <button class="s" data-t="sabah">Hafta sonu kahvaltısı<small>Gerçekte 20 dakika, burada 15 saniye sürer</small></button>
 </main>
-<script src="../../haber/haber.js?v=2"></script>
+<script src="../../haber/haber.js?v=4"></script>
 <script>
 var n={};document.querySelectorAll('.s').forEach(function(b){b.onclick=function(){var t=b.dataset.t;n[t]=n[t]||0;HABER.dene(t,n[t]++);};});
 </script>
