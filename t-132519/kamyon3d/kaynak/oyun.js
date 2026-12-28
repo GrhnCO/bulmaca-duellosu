@@ -66,8 +66,6 @@ import { sahneKur } from './sahne.js';
     s.buffer = gurultuTampon; f.type='lowpass'; f.frequency.value = frek; s.connect(f); f.connect(g); g.connect(hedef || efektKazanc);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+sure); s.start(t); s.stop(t+sure+0.05);
   }
-  /* Korna sesi yalnız buradan değişir. dosya: ses kaydının yolu (varsa o çalar); notalar: [frekans, gecikme, süre, tür, ses] */
-  var KORNA = {dosya:null, notalar:[[330, 0, 0.5, 'square', 0.12], [415, 0, 0.5, 'square', 0.1]]};
   var efekt = {
     ezme: function(){ if(!AC) return; var t=AC.currentTime; gurultu(t, 0.35, 0.5, 700); nota(110, t, 0.25, 'triangle', 0.35); },
     altin: function(){ if(!AC) return; var t=AC.currentTime; nota(988, t, 0.12, 'sine', 0.18); nota(1319, t+0.07, 0.18, 'sine', 0.15); },
@@ -76,9 +74,8 @@ import { sahneKur } from './sahne.js';
     /* tank topu: tok ve kısık, ani patlama sesi değil; alkış: yumuşak hışırtı */
     top: function(){ if(!AC) return; var t=AC.currentTime; gurultu(t, 0.4, 0.4, 320); nota(82, t, 0.3, 'triangle', 0.4); },
     alkis: function(){ if(!AC) return; var t=AC.currentTime; for (var i=0;i<14;i++) gurultu(t+0.15+i*0.085+Math.random()*0.04, 0.09, 0.1+0.06*Math.sin(i/13*Math.PI), 2600); },
-    korna: function(){ if(!AC) return;
-      if (KORNA.dosya){ var a = new Audio(KORNA.dosya); a.volume = Math.min(1, SES_SEV[ayar.ses]*2); var p = a.play(); if (p && p.catch) p.catch(function(){}); return; }
-      var t=AC.currentTime; KORNA.notalar.forEach(function(n){ nota(n[0], t+n[1], n[2], n[3], n[4]); }); },
+    /* babanın otobüsünün kornası: ortak/korna.js */
+    korna: function(){ if(AC && window.KORNA_CAL) window.KORNA_CAL(AC, efektKazanc); },
     nitro: function(){ if(!AC) return; var t=AC.currentTime; gurultu(t, 0.9, 0.22, 900); nota(150, t, 0.7, 'triangle', 0.16); },
     firil: function(){ if(!AC) return; var t=AC.currentTime; [659,784,988].forEach(function(f,i){ nota(f, t+i*0.07, 0.18, 'sine', 0.16); }); },
     satin: function(){ if(!AC) return; var t=AC.currentTime; [392,523,659,784,1047].forEach(function(f,i){ nota(f, t+i*0.1, 0.3, 'triangle', 0.2); }); },
