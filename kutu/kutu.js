@@ -3,13 +3,13 @@
    Kayıt: bdc_kutu = {ac:2} (ac:1 = 5.6 öncesi izleyen; ona bir kez daha baştan oynar. yalnız bu cihazda; yedek koduna ve eşitlemeye girmez, başka cihazda izlenince burada izlenmiş sayılmaz).
      Kutu açılınca ya da sahne geçilince yazılır; daha önce kapanırsa sonraki girişte yeniden çıkar.
    Sonra ana ekranda "Babanın otobüsü" düğmesi kalır: korna ve gizli iş yeniden açılır.
-   BABANIN SESİ GELİNCE: dosyayı kutu/baba.mp3 diye koy, SES'i 'baba.mp3' yap. Kutu alınınca bir kez çalar, sonda "Dinle" düğmesi çıkar. Kayıtta gerçek ad geçmesin. */
+   Babanın kendi sesi iki parça: baba-1.mp3 kutu alınınca, baba-2.mp3 gizli iş kâğıdı açılınca çalar. Dosya değişirse SURE artar. Kayıtta gerçek ad geçmesin. */
 (function(){
 'use strict';
 if(typeof document==='undefined')return;
-var SES='',SURE=1;
+var SES=['baba-1.mp3','baba-2.mp3'],SURE=1;
 var KOK=(function(){try{return document.currentScript.src.replace(/[^\/]*$/,'');}catch(e){return 'kutu/';}})();
-var GOM=window.KUTU_GOMULU||{},YUZ=GOM.yuz||KOK+'baba.webp?v=1',KAYIT=GOM.ses||(SES?KOK+SES+'?v='+SURE:'');
+var GOM=window.KUTU_GOMULU||{},YUZ=GOM.yuz||KOK+'baba.webp?v=1',KAYIT=GOM.ses||SES.map(function(a){return KOK+a+'?v='+SURE;}),hazir=[];
 var ANAH='bdc_kutu';
 function oku(){try{return JSON.parse(localStorage.getItem(ANAH)||'null')||{};}catch(e){return {};}}
 function yaz(){try{localStorage.setItem(ANAH,'{"ac":2}');}catch(e){}}
@@ -29,7 +29,10 @@ var CAL={
  kon:function(t){ton(t,.14,140,'triangle',.35,60);},
  ac:function(t){[392,494,587,784].forEach(function(f,i){ton(t+i*.11,.24,f,'triangle',.14);});}};
 function cal(a,zorla){if(!AC||(!zorla&&!sesAcik()))return;try{if(AC.state==='running')CAL[a](AC.currentTime+.02);else AC.resume().then(function(){CAL[a](AC.currentTime+.02);}).catch(function(){});}catch(e){}}
-function konus(){if(!KAYIT)return;sus();try{kayit=new Audio(KAYIT);var p=kayit.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+/* sahne açılınca iki parça önceden yüklenir ki dokununca beklemesin */
+function sesYukle(){KAYIT.forEach(function(a,i){if(!hazir[i])try{hazir[i]=new Audio(a);hazir[i].preload='auto';}catch(e){}});}
+function konus(i){sesYukle();sus();kayit=hazir[i]||null;if(kayit)try{kayit.currentTime=0;var p=kayit.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+function gizliDinle(){konus(1);}
 function sus(){if(kayit){try{kayit.pause();}catch(e){}kayit=null;}}
 
 /* ---- çizimler ---- */
@@ -81,7 +84,7 @@ var CSS='#kutuP{position:fixed;inset:0;z-index:9300;overflow:hidden;background:l
 '#kutuP .is{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-1.2deg);width:min(88vw,560px);background:#fbf4e4;border-radius:6px;padding:26px 28px 22px;box-shadow:0 12px 30px rgba(10,16,34,.4);font-size:clamp(20px,2.9vw,26px);line-height:1.32}#kutuP .is h2{margin:0 0 10px;font-size:1.15em;color:#a63d3d}#kutuP .is p{margin:0 0 10px}#kutuP .is .im{text-align:right;font-size:.8em;margin:0;color:#6b5a48}'+
 '#kutuP button:focus-visible,.ktdug:focus-visible{outline:4px solid #f0b23c;outline-offset:3px}'+
 '.ktdug{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;border:0;border-radius:20px;background:#dcebea;color:#173f3e;padding:10px 16px;min-height:62px;font:800 19px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;cursor:pointer}.ktdug svg{width:62px;flex:none}.ktdug small{display:block;font-size:15px;font-weight:700}'+
-'@media(max-height:500px){#kutuP .korna{left:57%;top:50%}#kutuP .is{max-width:58vw;padding:12px 20px 8px;font-size:17px}}'+
+'@media(max-height:500px){#kutuP .korna{left:57%;top:50%}#kutuP .is{top:43%;max-width:58vw;padding:12px 20px 8px;font-size:17px}}'+
 '@media(prefers-reduced-motion:reduce){#kutuP,#kutuP *{animation:none!important;transition:none!important}}';
 
 /* ---- sahne ---- */
@@ -103,7 +106,7 @@ function orta(){var w=Math.min(innerWidth*.6,innerHeight*.44,330);return [innerW
 function kur(){no++;if(!document.getElementById('kutuC')){var s=document.createElement('style');s.id='kutuC';s.textContent=CSS;document.head.appendChild(s);}
  P=el('<div id="kutuP" role="dialog" aria-modal="true" aria-label="Babadan kutu"><div class="tepe"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 200V110L140 40 250 100 390 20 540 108 680 46 820 104 930 60 1000 96V200z" fill="#47506f"/><path d="M390 20l40 24-22 8-16-8-26 14-16-14zM140 40l34 19-20 6-16-7-20 12-16-10z" fill="#c9cfdd"/><path d="M0 200V150Q200 104 420 148T1000 132V200z" fill="#38425c"/></svg></div><div class="yol"></div><div class="oto">'+otobus()+'</div>'+
  '<div class="durak"><svg viewBox="0 0 80 210"><path d="M40 40V204" stroke="#c3cad1" stroke-width="7"/><ellipse cx="40" cy="205" rx="17" ry="4" fill="#55534f"/><rect x="4" y="4" width="72" height="72" rx="9" fill="#235a9c" stroke="#fff" stroke-width="3"/><text x="40" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">OTOBÜS</text><text x="40" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">DURAĞI</text></svg></div><div class="per"></div><button class="gec" type="button">Geç ✕</button></div>');
- var t0=Date.now();$('.gec').onclick=function(){if(Date.now()-t0<700)return;yaz();kapat();};document.body.appendChild(P);document.documentElement.style.overflow='hidden';}
+ var t0=Date.now();sesYukle();$('.gec').onclick=function(){if(Date.now()-t0<700)return;yaz();kapat();};document.body.appendChild(P);document.documentElement.style.overflow='hidden';}
 function tekerDon(ms,tur){[].forEach.call(P.querySelectorAll('.kt-tek'),function(t){oynat(t,[{transform:'rotate(0)'},{transform:'rotate('+tur+'deg)'}],ms,'cubic-bezier(.2,.6,.3,1)');});}
 function kapat(){if(!P)return;sus();no++;var e=P;P=null;document.documentElement.style.overflow='';e.classList.add('git');e.style.pointerEvents='none';setTimeout(function(){e.remove();dugmeYenile();},az()?0:600);}
 
@@ -117,7 +120,7 @@ function gonder(){var k=el('<button class="kut" type="button" aria-label="Kutu">
 
 /* 2. kutu ortaya gelir; her dokunuşta bir şey fırlar */
 var sayi=0;
-function al(){sesKur();var k=$('.kut');k.onclick=null;sil('.alt');sayi=0;P.classList.add('ic');P.appendChild(k);if(sesAcik())konus();
+function al(){sesKur();var k=$('.kut');k.onclick=null;sil('.alt');sayi=0;P.classList.add('ic');P.appendChild(k);if(sesAcik())konus(0);
  var r=k.getBoundingClientRect(),o=orta();yer(k,o[0],o[1],o[2]);var dx=r.left+r.width/2-o[0],dy=r.top+r.height/2-o[1];
  balon('Sakın sallama!','Kutuya dokun');oynat(k,[{transform:'translate('+dx+'px,'+dy+'px) scale('+r.width/o[2]+')'},{transform:'none'}],800,'ease-in-out',function(){k.onclick=dokun;});}
 function firlat(ad,yon){var o=orta(),w=o[2]*.42,e=el('<div class="esya">'+CIZ[ad]+'</div>'),x=o[0]+yon*Math.min(innerWidth*.34,o[2]*1.02),y=o[1]+o[2]*.34;e.style.width=w+'px';e.style.left=(x-w/2)+'px';e.style.top=(y-w/2)+'px';P.appendChild(e);
@@ -130,20 +133,20 @@ function dokun(){var k=$('.kut');k.onclick=null;sayi++;cal('salla');
   bekle(700,function(){k.onclick=dokun;});});}
 
 /* 3. hediye: otobüsün kornası */
-function korna(f){var b=el('<button class="korna" type="button" aria-label="Kornayı çal">'+CIZ.korna+'</button>'),n=0;b.onclick=function(){sesKur();cal('korna',1);b.classList.add('bas');bekle(180,function(){b.classList.remove('bas');});if(f)f(++n);};return b;}
+function korna(f){var b=el('<button class="korna" type="button" aria-label="Kornayı çal">'+CIZ.korna+'</button>'),n=0;b.onclick=function(){sus();sesKur();cal('korna',1);b.classList.add('bas');bekle(180,function(){b.classList.remove('bas');});if(f)f(++n);};return b;}
 function hediye(){sil('.esya');var k=$('.kut');k.style.pointerEvents='none';oynat(k,[{transform:'none',opacity:1},{transform:'translateY(16vh) scale(.8)',opacity:0}],600,'ease-in',function(){k.remove();});
  var b=korna(function(n){if(n!==1)return;bekle(1000,function(){cal('agiz');P.classList.remove('ic');sofor('Düt düt! Ben ağzımla çalarım.');});bekle(1300,function(){balon('Korna artık senin!','Baba');alt([['Bir de gizli iş var',is]]);});});
  P.appendChild(b);oynat(b,[{transform:'translate(-50%,-10%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],700);balon('Otobüsün kornasını söktüm, sana yolladım!','Dokun, çal');}
 
 /* 4. gizli iş */
 function isKagit(){return '<div class="is"><h2>Gizli iş</h2><p>Tankımız, helikopterimiz nerede uyuyacak? Bize gizli bir üs lazım!</p><p><b>İlk odası ne olsun?</b> Garaj mı, muz deposu mu, bambaşka bir şey mi?</p><p>Kâğıda çiz, akşam bana göster.</p><p class="im">Ortağın, Baba</p></div>';}
-function is(){sil('.korna,.balon,.alt,.sofor');P.classList.add('ic');P.appendChild(el(isKagit()));var L=[['Anlaştık ortak!',gidis]];if(KAYIT)L.unshift(['Dinle',konus,1]);alt(L);}
+function is(){sil('.korna,.balon,.alt,.sofor');P.classList.add('ic');P.appendChild(el(isKagit()));alt([['Babanı dinle',gizliDinle,1],['Anlaştık ortak!',gidis]]);if(sesAcik())konus(1);}
 function gidis(){sus();yaz();sil('.is,.alt,.gec');P.classList.remove('ic');balon('Görüşürüz ortak!','Baba');cal('agiz');sofor('Düt düt!');okut('Görüşürüz ortak! Düt düt!',1300,function(){sil('.sofor');tekerDon(3400,900);var o=$('.oto');oynat(o,[{transform:'none'},{transform:'translateX(130vw)'}],3300,'cubic-bezier(.5,0,.8,.6)',function(){o.style.visibility='hidden';kapat();});});}
 
 /* ana ekrandaki düğme: sahne baştan oynar; "Gizli iş" düğmesi doğrudan kâğıda (korna + gizli iş) geçirir */
 function tekrar(){if(P)return;ac();$('.gec').textContent='Gizli iş ➜';$('.gec').onclick=function(){sus();P.remove();P=null;kagit();};}
 function kagit(){if(P)return;kur();sesKur();$('.gec').textContent='Kapat ✕';$('.gec').onclick=kapat;P.classList.add('ic');P.appendChild(el(isKagit()));$('.is').style.top='36%';
- var b=korna();b.style.top='72%';b.style.left='50%';b.style.width='min(44vw,240px,30vh)';P.appendChild(b);if(KAYIT){alt([['Dinle',konus,1]]);b.style.top='70%';}try{b.focus({preventScroll:true});}catch(e){}}
+ var b=korna();b.style.top='72%';b.style.left='50%';b.style.width='min(44vw,240px,30vh)';P.appendChild(b);alt([['Babanı dinle',gizliDinle,1]]);b.style.top='70%';try{b.focus({preventScroll:true});}catch(e){}}
 /* yenilikler 28.12.2026 saat 10.00'da (Türkiye) görünür; öncesinde sahne ve düğme yok, kayıt da yazılmaz */
 function erken(){return Date.now()<1798441200000;}
 function dugme(){return erken()?'':oku().ac?'<button class="ktdug" id="ktdug" type="button">'+MINI+'<span>Babanın otobüsü<small>Kutuyu yeniden aç</small></span></button>':'';}
