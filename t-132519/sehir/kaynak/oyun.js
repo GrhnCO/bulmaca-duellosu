@@ -60,7 +60,7 @@ function secYaz() { $('sPara').textContent = para(); const T = $('sTab'); T.inne
     b.insertAdjacentHTML('beforeend', `<b>${a.ad}</b>${cb('Hız', 'hiz')}${cb('Kalkış', 'ivme')}${cb('Dönüş', 'tut')}<em>${v ? (sc ? 'Seçildi' : ob ? AD[1 - secO] + ' seçti' : 'Seç') : ek > 0 ? `${a.fiyat} altın · ${ek} altın daha topla` : `Al: ${a.fiyat} altın`}</em>`);
     b.onclick = () => { sesAc(); if (!v) { if (ek > 0) return; K.hc += a.fiyat; K.sahip.push(a.id); CAL.al(); } else if (ob) return; K.sec[secO] = a.id; kaydet(); secYaz(); }; if (ob || (!v && ek > 0)) b.setAttribute('aria-disabled', 'true'); l.appendChild(b); }); }
 function ayarYaz() { $('aSes').textContent = 'Ses: ' + ['Kapalı', 'Kısık', 'Orta'][ayar.ses]; $('aMuz').textContent = 'Müzik: ' + (ayar.muzik ? 'Açık' : 'Kapalı'); }
-function mesaj(i, t, sn = 1.8) { const m = PN[i].ms; m.firstChild.textContent = t; m.style.opacity = 1; PN[i].msT = sn; }
+function mesaj(i, t, sn = 1.8) { const m = PN[i].ms; m.firstChild.textContent = t; m.style.opacity = 1; PN[i].msT = /^\d$/.test(t) ? sn : Math.max(sn, OKU.sure(t)); }
 
 function basla() {
   sesAc(); if (iki && K.sec[0] === K.sec[1]) { K.sec[1] = K.sahip.find((x) => x !== K.sec[0]); kaydet(); } no++; tohum = (tohum * 48271 + 11) % 2147483647;

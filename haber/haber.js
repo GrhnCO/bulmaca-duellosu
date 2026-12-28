@@ -104,7 +104,7 @@ var dvm=null;
 function soyle(k,t,f,oto){var e=$('.'+k),w=t.split(' '),b,d=no;dvm=null;sil('.balon');b=el('<div class="balon" role="status">'+w.map(function(s){return '<span>'+s+'</span>';}).join(' ')+'</div>');P.appendChild(b);[].forEach.call(P.querySelectorAll('.kon'),function(q){q.classList.remove('kon');});
  if(e)e.classList.add('kon');w.forEach(function(s,i){sonra(i*250,function(){if(!b.parentNode)return;b.children[i].classList.add('on');if(e)mir(k,Math.min(2,Math.ceil(s.length/3)));});});
  sonra(w.length*250,function(){if(e&&b.parentNode)e.classList.remove('kon');});
- if(f)sonra(w.length*OKUMA+500+(oto?1500:0),function(){if(!b.parentNode)return;if(oto){f();return;}dvm=function(){dvm=null;f();};b.appendChild(el('<button type="button" class="dv">Devam ➜</button>'));});}
+ if(f)sonra(oto?1000+w.length*800:w.length*OKUMA+500,function(){if(!b.parentNode)return;if(oto){f();return;}dvm=function(){dvm=null;f();};b.appendChild(el('<button type="button" class="dv">Devam ➜</button>'));});}
 function alt(L){sil('.alt');var d=el('<div class="alt"></div>');L.forEach(function(x){var b=el('<button type="button" class="d'+(x[2]?' i':'')+'">'+x[0]+'</button>');b.onclick=x[1];d.appendChild(b);});P.appendChild(d);return d;}
 function kur(ad,gecilir){no++;dvm=null;acik=true;if(!document.getElementById('hbC')){var s=document.createElement('style');s.id='hbC';s.textContent=CSS;document.head.appendChild(s);}
  P=el('<div id="hbP" role="dialog" aria-modal="true" aria-label="'+ad+'">'+duvar()+'</div>');if(gecilir){var g=el('<button type="button" class="gec">Geç ✕</button>');g.onclick=kapat;P.appendChild(g);}

@@ -173,15 +173,12 @@ if(typeof document!=='undefined'){(function(){
   function kaydet(){yaz('pu_kayit',kayit);yaz('pu_kayit_yedek',kayit);}
 
   /* --- Ses --- */
-  var AC=null, sesTR=null;
+  var AC=null;
   function sesAc(){ if(!ayar.ses)return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume();}catch(e){} }
   function nota(f,ne,sure,v){ if(!AC||!ayar.ses)return; var t=AC.currentTime+ne,o=AC.createOscillator(),g=AC.createGain(); o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+sure);o.start(t);o.stop(t+sure+.05); }
   function ezgi(l){ l.forEach(function(f,i){nota(f,i*.14,.3,.09);}); }
-  function sesSec(){ sesTR=speechSynthesis.getVoices().filter(function(x){return /^tr/i.test(x.lang);})[0]||null; }
-  if(window.speechSynthesis){sesSec();speechSynthesis.onvoiceschanged=sesSec;}
-  function soyle(t){ $('soz').textContent=t; if(!ayar.ses||!window.speechSynthesis)return;
-    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(sesTR)u.voice=sesTR;u.volume=.6;speechSynthesis.speak(u);}catch(e){} }
+  function soyle(t){ $('soz').textContent=t; }
 
   /* --- Yolu eşit aralıklı noktalara böl --- */
   var YOL=RAKAM.map(function(h){return h.map(function(d){
@@ -317,7 +314,7 @@ if(typeof document!=='undefined'){(function(){
   $('odulDevam').onclick=function(){ $('kagitPlaka').innerHTML='<svg viewBox="-3 -3 226 68">'+plakaSvg(g.r)+'</svg>'; ac('kagit'); };
   $('yazdim').onclick=function(){sesAc();ezgi([523,784]);ac('menu');$('menuSoz').textContent='Artık gerçek bir plakan var!';};
   $('sonra').onclick=function(){ac('menu');};
-  $('sesButon').onclick=function(){ayar.ses=!ayar.ses;yaz('pu_ayar',ayar);if(!ayar.ses&&window.speechSynthesis)speechSynthesis.cancel();$('sesButon').textContent=ayar.ses?'🔈':'🔇';};
+  $('sesButon').onclick=function(){ayar.ses=!ayar.ses;yaz('pu_ayar',ayar);$('sesButon').textContent=ayar.ses?'🔈':'🔇';};
   var bs=null; /* büyükler bölümü: 2 saniye basılı tut */
   $('bButon').addEventListener('pointerdown',function(){bs=setTimeout(function(){ac('buyuk');},2000);});
   ['pointerup','pointerleave','pointercancel'].forEach(function(o){$('bButon').addEventListener(o,function(){clearTimeout(bs);});});
