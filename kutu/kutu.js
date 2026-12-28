@@ -118,7 +118,8 @@ function alt(L){sil('.alt');var d=el('<div class="alt"></div>');L.forEach(functi
 function sofor(t){var b=$('.sofor'),r=$('.oto').getBoundingClientRect();if(!b){b=el('<div class="sofor"></div>');P.appendChild(b);}b.textContent=t;b.style.right=Math.max(10,innerWidth-r.left-r.width*.97)+'px';b.style.bottom=(innerHeight-r.top-r.height*.2)+'px';void b.offsetWidth;b.classList.add('on');P.classList.add('dut');bekle(700,function(){P.classList.remove('dut');});}
 function yer(kutu,x,y,w){kutu.style.width=w+'px';kutu.style.left=(x-w/2)+'px';kutu.style.top=(y-w*.91/2)+'px';}
 function orta(){var w=Math.min(innerWidth*.6,innerHeight*.44,330);return [innerWidth/2,innerHeight*.53,w];}
-function kur(){no++;if(!document.getElementById('kutuC')){var s=document.createElement('style');s.id='kutuC';s.textContent=CSS;document.head.appendChild(s);}
+function bicim(){if(document.getElementById('kutuC'))return;var s=document.createElement('style');s.id='kutuC';s.textContent=CSS;document.head.appendChild(s);}
+function kur(){no++;bicim();
  P=el('<div id="kutuP" role="dialog" aria-modal="true" aria-label="Babadan kutu"><div class="tepe"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 200V110L140 40 250 100 390 20 540 108 680 46 820 104 930 60 1000 96V200z" fill="#47506f"/><path d="M390 20l40 24-22 8-16-8-26 14-16-14zM140 40l34 19-20 6-16-7-20 12-16-10z" fill="#c9cfdd"/><path d="M0 200V150Q200 104 420 148T1000 132V200z" fill="#38425c"/></svg></div><div class="yol"></div><div class="oto">'+otobus()+'</div>'+
  '<div class="durak"><svg viewBox="0 0 80 210"><path d="M40 40V204" stroke="#c3cad1" stroke-width="7"/><ellipse cx="40" cy="205" rx="17" ry="4" fill="#55534f"/><rect x="4" y="4" width="72" height="72" rx="9" fill="#235a9c" stroke="#fff" stroke-width="3"/><text x="40" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">OTOBÜS</text><text x="40" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">DURAĞI</text></svg></div><div class="per"></div><button class="gec" type="button">Geç ✕</button></div>');
  var t0=Date.now();sesYukle();$('.gec').onclick=function(){if(Date.now()-t0<700)return;yaz();kapat();};document.body.appendChild(P);document.documentElement.style.overflow='hidden';}
@@ -176,7 +177,7 @@ function kagit(){if(P)return;kur();sesKur();$('.gec').textContent='Kapat ✕';$(
 function erken(){return Date.now()<1798441200000;}
 function dugme(){return erken()?'':oku().ac?'<button class="ktdug" id="ktdug" type="button">'+MINI+'<span>Babanın otobüsü<small>Kutuyu yeniden aç</small></span></button>':'';}
 function bagla(){var b=document.getElementById('ktdug');if(b)b.onclick=tekrar;}
-function dugmeYenile(){var y=document.getElementById('ktyer');if(y){y.innerHTML=dugme();bagla();}}
+function dugmeYenile(){var y=document.getElementById('ktyer');if(y){bicim();y.innerHTML=dugme();bagla();}}
 /* ana ekran her çizildiğinde çağrılır. Simge giriş ekranı (ortak/giris.js) varsa önce o biter */
 var sirada=false;
 function ana(){dugmeYenile();if(erken()||oku().ac>1||P||sirada)return;var G=window.GIRIS;if(!G||!G.bitti||!G.acik){ac();return;}
