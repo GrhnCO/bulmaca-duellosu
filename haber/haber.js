@@ -11,6 +11,7 @@
 'use strict';
 if(typeof document==='undefined')return;
 var LISTE=[
+ {id:'kure',cik:'2026-12-28T13:00',soz:'Kar küresi geldi!',alt:'Dokun, içine kar yağsın!',resim:'h_kure',git:'kure',oynadi:'bdc_kure'},
  {id:'ucak',cik:'2026-12-28T13:00',soz:'Savaş uçağı geldi!',alt:'Üç parçasını bul, kendin uçur!',resim:'h_ucak',git:'tank3d/'},
  {id:'yastik',cik:'2026-12-28T13:00',soz:'Yastıktan kaç!',alt:'Koşu oyununda yeni bölüm var.',resim:'h_yastik',git:'kosu/',oynadi:'kosu_oda_rekor'},
  {id:'kasi',cik:'2026-12-28T13:00',soz:'Kaşı Kaşı!',alt:'Kaşıntı cini kaçıyor, yakala!',resim:'h_kasi',git:'kasi/',oynadi:'kasi_v1'}];
@@ -125,7 +126,7 @@ function yenilik(x,n){kur('Ekip yeniliği gösteriyor',1);
      sonra(1100,function(){o.remove();$('.ad').classList.add('on');[392,494,587].forEach(function(f,i){ton(i*.12,.28,f,'triangle',.12);});});
      /* önce yeniliğin adı okunsun, sonra konuşma */
      sonra(1600+(x.soz+' '+x.alt).split(' ').length*OKUMA,function(){soyle('civ',z[0],function(){var kz=$('.'+z[1]);if(z[1]==='kaplan'){kz.style.transition='none';kz.classList.add('sagda');void kz.offsetWidth;kz.style.transition='';}kz.classList.remove('dis');
-       sil('.balon');sonra(600,function(){soyle(z[1],z[2]);sonra(1200,function(){alt([['Sonra bakarım',kapat,1],['Dene!',function(){if(deneme){kapat();return;}location.href=KOK+'../'+x.git;}]]);});});});});};});});});});});}
+       sil('.balon');sonra(600,function(){soyle(z[1],z[2]);sonra(1200,function(){alt([['Sonra bakarım',kapat,1],['Dene!',function(){if(deneme){kapat();return;}if(x.git==='kure'){kapat();if(window.KURE)KURE.ac();return;}location.href=KOK+'../'+x.git;}]]);});});});});};});});});});});}
 
 /* ---- izin günü: 3 sahne, her birinde 3 ayrı konuşma. poz: konuşan civcivin duruşu ---- */
 var IZIN=[
