@@ -50,8 +50,8 @@ function yeni(){
   A:{x:B.bas+210,v:0,ph:1,h:0,vh:0},Ba:{x:B.bas-150,v:0,ph:2,h:0,vh:0},balon:null,arac:[],hal:'kos',ht:0,omuz:0,omuzBit:0,gec:null,ipuc:null,say:{cukur:0,top:0,gecit:0},bak:0,ay:0};
  g.cam=g.x-VW*.34;O=g;window.__kosu={o:function(){return O;},it:function(v){S=v;},zip:function(){zipla();},B:B};
 }
-function soz(kim,m,s){O.balon={k:kim,m:m,t:s||2.2};}
-function ipucu(m,s){O.ipuc={m:m,t:s||3};}
+function soz(kim,m,s){OKU.konus(O,kim,m,s||2.2);}
+function ipucu(m,s){O.ipuc={m:m,t:Math.max(s||3,OKU.sure(m))};}
 function yerY(k){return FY[k];}
 var EL={bas:null,zb:null};
 function hiz(){if(S!=null)return S;if(EL.bas){var d=EL.x-EL.bx;return Math.abs(d)<10?0:kl(d/75,-.6,1);}var a=0;if(TUS.ArrowRight||TUS.d)a=1;if(TUS.ArrowLeft||TUS.a)a=-.6;return a;}
@@ -67,7 +67,7 @@ function ilerle(o,v,dt,H){o.v+=kl(v-o.v,-1500*dt,1100*dt);o.x+=o.v*dt;o.ph+=Math
 function topZ(q){return Math.sin(O.t*TAU/q.p+q.f);}
 function adim(dt){
  var g=O;g.t+=dt;
- if(g.balon&&(g.balon.t-=dt)<=0)g.balon=null;if(g.ipuc&&(g.ipuc.t-=dt)<=0)g.ipuc=null;
+ OKU.konusAdim(g,dt);if(g.ipuc&&(g.ipuc.t-=dt)<=0)g.ipuc=null;
  trafik(dt);if(g.trn&&g.tx<g.cam+5000)g.tx+=dt*(Math.max(0,g.vx)+300);
  g.ucus=g.ucus.filter(function(u){u.t+=dt/.6;if(u.t>=1){if(u.b)g.bal2++;return false;}return true;});
  g.yer.forEach(function(e){if(e.t<1){e.t=Math.min(1,e.t+dt/.55);}});
@@ -122,7 +122,7 @@ function izleBas(){O.Ba.sk=null;O.hal='izle';O.izBit=1;O.ht=0;O.vx=0;O.ct=-1;O.c
 function izle(dt){var g=O,b=g.Ba,h=B.tel+84+58,d=h-b.x;g.ht+=dt;g.x+=(B.tel-34-g.x)*Math.min(1,dt*(g.x>B.tel?2.2:4));
  if(g.ct<0){ilerle(b,Math.abs(d)<5?0:kl(d*5,-230,260),dt,52);if(Math.abs(d)<7||g.ht>4){g.ct=0;b.v=0;soz('baba','Bu direk neymiş? Bir dokunayım.',60);ipucu('Babanı durdur! DUR düğmesine bas',60);}}
  else if(g.cs===0)g.ct+=dt;
- else{g.at+=dt;if(g.cs===1&&g.at>1.5){g.cs=2;g.an=0;g.balon=null;}
+ else{g.at+=dt;if(g.cs===1&&g.at>1.5&&!OKU.konusuyor(g)){g.cs=2;g.an=0;g.balon=null;}
   if(g.cs===2){g.an+=dt;if(g.an>6.2){g.cs=3;g.at=0;soz('baba','Haklısın, beni kurtardın!',2);}}
   if(g.cs===3&&g.at>1.9)g.hal='kos';}}
 function durDe(){var g=O;g.cs=1;g.at=0;g.yil=1;g.ipuc=null;soz('cocuk','Dur baba! Işık yanıyor, dokunma!',2);g.ucus.push({t:0,y5:1,x:g.x,y:FY[1]-240});ses('gec');}
@@ -198,7 +198,7 @@ function tabEk(x){var g=O;if(!g.tab||g.tab.length>16)return;g.tn=(g.tn||0)+1;g.t
 function kahve(dt){var g=O;g.it+=dt;duraga(g.Ba,g.A,92,-92,B.kahve,dt);g.x+=(B.kahve-g.x)*Math.min(1,dt*6);if(g.it>2.9&&!g.kb){g.kb=1;soz('cocuk','Mmm, çok güzel!',2);ses('al');}if(g.it>5.8){g.on='baba';g.mod='oyna';soz('baba','Şimdi parka!',2);}}
 function son(dt){var g=O;g.ht+=dt;var A=g.A,Bb=g.Ba,on=g.on==='anne'?A:Bb,ar=on===A?Bb:A;
  [[on,62],[ar,-62]].forEach(function(p){var d=B.bitis+p[1]-p[0].x;ilerle(p[0],Math.abs(d)<4?0:kl(d*5,-240,300),dt,50);});g.x+=(B.bitis-g.x)*Math.min(1,dt*6);g.vx=0;
- if(g.ht>3.4&&!g.bitti){g.bitti=1;var n=g.topla.length;bolumBitti('Parka vardınız! Düşen <b>'+n+' eşyanın</b> '+(n===6?'hepsini':n+' tanesini')+' topladın, toplam <b>'+g.bal2+' balon</b> yakaladın.'+(g.yil?' Babanı elektrik direğinden kurtardığın için <b>1 yıldız</b> aldın.':''));}}
+ if(g.ht>3.4&&!g.bitti&&!OKU.konusuyor(g)){g.bitti=1;var n=g.topla.length;bolumBitti('Parka vardınız! Düşen <b>'+n+' eşyanın</b> '+(n===6?'hepsini':n+' tanesini')+' topladın, toplam <b>'+g.bal2+' balon</b> yakaladın.'+(g.yil?' Babanı elektrik direğinden kurtardığın için <b>1 yıldız</b> aldın.':''));}}
 
 /* ---- çizim ---- */
 function ara(x){return x-O.cam;}

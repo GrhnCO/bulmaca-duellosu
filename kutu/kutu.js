@@ -92,6 +92,8 @@ function bekle(ms,f){var n=no;setTimeout(function(){if(P&&n===no)f();},az()?Math
 /* öğeyi oynatır; hareket azaltılmışsa ya da desteklenmiyorsa hemen bitirir */
 function oynat(e,k,ms,ez,f){var n=no,bit=false,son=function(){if(bit)return;bit=true;if(P&&n===no&&f)f();};if(az()||!e.animate){son();return;}
  var a=e.animate(k,{duration:ms,easing:ez||'ease-out',fill:'none'});a.onfinish=son;setTimeout(son,ms+400);}
+/* söz okununca sürer, ekrana dokunan beklemez */
+function okut(t,ms,f){var n=no,g=function(){if(P&&n===no)f();};if(window.OKU)OKU.bekle(t,ms,g);else setTimeout(g,ms+t.split(' ').length*800);}
 function balon(t,k){var b=$('.balon');if(!b){b=el('<div class="balon" role="status"></div>');P.appendChild(b);}b.innerHTML=(k?'<small>'+k+'</small>':'')+t;}
 function sil(q){[].forEach.call(P.querySelectorAll(q),function(e){e.remove();});}
 function alt(L){sil('.alt');var d=el('<div class="alt"></div>');L.forEach(function(x){var b=el('<button class="d'+(x[2]?' i':'')+'" type="button">'+x[0]+'</button>');b.onclick=x[1];d.appendChild(b);});P.appendChild(d);var b=d.querySelector('.d:last-child');if(b)try{b.focus({preventScroll:true});}catch(e){}}
@@ -107,7 +109,7 @@ function kapat(){if(!P)return;sus();no++;var e=P;P=null;document.documentElement
 
 /* 1. otobüs gelir, kutu iner */
 function ac(){if(P)return;kur();if(typeof window.KUTU_SUS==='function')window.KUTU_SUS();sesKur();
- var o=$('.oto');tekerDon(3600,900);oynat(o,[{transform:'translateX(-115vw)'},{transform:'none'}],3600,'cubic-bezier(.2,.6,.3,1)',function(){cal('korna');balon('Tofita-san! Sana bir kutu yolluyorum!','Baba');bekle(1500,gonder);});}
+ var o=$('.oto');tekerDon(3600,900);oynat(o,[{transform:'translateX(-115vw)'},{transform:'none'}],3600,'cubic-bezier(.2,.6,.3,1)',function(){cal('korna');balon('Tofita-san! Sana bir kutu yolluyorum!','Baba');okut('Sana bir kutu yolluyorum!',1500,gonder);});}
 function gonder(){var k=el('<button class="kut" type="button" aria-label="Kutu">'+kutuSvg()+'</button>');P.appendChild(k);
  var r=$('.oto').getBoundingClientRect(),w=Math.min(r.width*.17,150),x0=r.left+r.width*.33,y0=r.top+r.height*.5,x1=Math.min(innerWidth*.62,r.left+r.width*.56),y1=innerHeight-w*.62;
  yer(k,x1,y1,w);P.style.setProperty('--sol',(x1-w/2-16)+'px');k.style.visibility='visible';cal('firla');var dx=x0-x1,dy=y0-y1;
@@ -124,7 +126,7 @@ function dokun(){var k=$('.kut');k.onclick=null;sayi++;cal('salla');
  oynat(k,[{transform:'none'},{transform:'translateX(-12px) rotate(-5deg)'},{transform:'translateX(12px) rotate(5deg)'},{transform:'translateX(-9px) rotate(-3deg)'},{transform:'none'}],650,'ease-in-out',function(){
   if(sayi===1){firlat('corap',-1);balon('Sallama dedim! Çorabım düştü!','Baba');}
   else if(sayi===2){firlat('muz',1);balon('Muzum! Onu yolda yiyecektim!','Baba');}
-  else{yaz();cal('ac');k.classList.add('acik');balon('Tamam tamam, açılıyor!','Baba');bekle(1100,hediye);return;}
+  else{yaz();cal('ac');k.classList.add('acik');balon('Tamam tamam, açılıyor!','Baba');okut('Tamam tamam, açılıyor!',1100,hediye);return;}
   bekle(700,function(){k.onclick=dokun;});});}
 
 /* 3. hediye: otobüsün kornası */
@@ -136,7 +138,7 @@ function hediye(){sil('.esya');var k=$('.kut');k.style.pointerEvents='none';oyna
 /* 4. gizli iş */
 function isKagit(){return '<div class="is"><h2>Gizli iş</h2><p>Tankımız, helikopterimiz nerede uyuyacak? Bize gizli bir üs lazım!</p><p><b>İlk odası ne olsun?</b> Garaj mı, muz deposu mu, bambaşka bir şey mi?</p><p>Kâğıda çiz, akşam bana göster.</p><p class="im">Ortağın, Baba</p></div>';}
 function is(){sil('.korna,.balon,.alt,.sofor');P.classList.add('ic');P.appendChild(el(isKagit()));var L=[['Anlaştık ortak!',gidis]];if(KAYIT)L.unshift(['Dinle',konus,1]);alt(L);}
-function gidis(){sus();yaz();sil('.is,.alt,.gec');P.classList.remove('ic');balon('Görüşürüz ortak!','Baba');cal('agiz');sofor('Düt düt!');bekle(1300,function(){sil('.sofor');tekerDon(3400,900);var o=$('.oto');oynat(o,[{transform:'none'},{transform:'translateX(130vw)'}],3300,'cubic-bezier(.5,0,.8,.6)',function(){o.style.visibility='hidden';kapat();});});}
+function gidis(){sus();yaz();sil('.is,.alt,.gec');P.classList.remove('ic');balon('Görüşürüz ortak!','Baba');cal('agiz');sofor('Düt düt!');okut('Görüşürüz ortak! Düt düt!',1300,function(){sil('.sofor');tekerDon(3400,900);var o=$('.oto');oynat(o,[{transform:'none'},{transform:'translateX(130vw)'}],3300,'cubic-bezier(.5,0,.8,.6)',function(){o.style.visibility='hidden';kapat();});});}
 
 /* ana ekrandaki düğme: sahne baştan oynar; "Gizli iş" düğmesi doğrudan kâğıda (korna + gizli iş) geçirir */
 function tekrar(){if(P)return;ac();$('.gec').textContent='Gizli iş ➜';$('.gec').onclick=function(){sus();P.remove();P=null;kagit();};}

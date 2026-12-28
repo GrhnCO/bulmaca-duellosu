@@ -149,8 +149,8 @@ import { sahneKur } from './sahne.js';
     try { if (dokuzSes) dokuzSes.pause(); var a = new Audio(dosya); dokuzSes = a; a.volume = Math.min(1, SES_SEV[ayar.ses]*2.2);
       a.onerror = function(){ sessiz[dosya] = 1; }; var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch(e){}
   }
-  var mesajZaman = 0;
-  function mesajGoster(t){ var m = $('mesaj'); m.textContent = t; m.style.opacity = 1; mesajZaman = performance.now(); }
+  var hat = OKU.hat(function(t){ var m = $('mesaj'); m.textContent = t; m.style.opacity = 1; }, function(){ $('mesaj').style.opacity = 0; });
+  function mesajGoster(t){ hat.yaz(t, 1.8); }
 
   /* --- Oyun durumu --- */
   var ekranAdi = 'menu', bolum = null, s = null, kam = null, girdi = {gaz:false, fren:false, gosteri:false, nitro:false, firil:false, ates:false};
@@ -220,6 +220,7 @@ import { sahneKur } from './sahne.js';
   }
 
   function bolumBaslat(no){
+    hat.sil();
     sesBaslat(); secBolum = no;
     bolum = CK.bolumUret(no); kam = CK.donat(kamyonBul(kayit.secili), kayit); s = CK.kamyonYeni(kam);
     s.y = CK.zemin(bolum, s.x) + kam.teker;
@@ -323,7 +324,7 @@ import { sahneKur } from './sahne.js';
     requestAnimationFrame(dongu);
     var dt = Math.min(0.05, (t - onceki)/1000 || 0.016); onceki = t;
     muzikZamanla();
-    if ($('mesaj').style.opacity === '1' && performance.now() - mesajZaman > 1800) $('mesaj').style.opacity = 0;
+    hat.adim(dt);
     if (ekranAdi === 'oyun' && bolum){
       var n = 3; for (var i=0;i<n && ekranAdi==='oyun';i++) adimAt(dt/n);
       if (ekranAdi==='oyun') { motorGuncelle(s.vx, girdi.gaz || s.nitroAcik); nitroCiz(); }

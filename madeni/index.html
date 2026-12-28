@@ -54,6 +54,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="hud"><div class="y">⛽<div class="bar"><i id="hYb"></i></div><span id="hY"></span></div><span id="hA"></span><span id="hT"></span><span id="hK"></span><span id="hM"></span></div>
 <div id="bal"></div>
 <div id="panel"></div>
+<script src="../ortak/okuma.js?v=2"></script>
 <script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/cikis.js?v=9"></script>
 <script>
@@ -259,7 +260,8 @@ function oyunAc(alanId){
  if(DY.molaGoster&&DY.molaGoster(function(){}))O.dur=true;
  O.raf=requestAnimationFrame(adim);}
 function oyunKapat(){if(!O)return;cancelAnimationFrame(O.raf);kaydet();O=null;cv.style.display='none';$('hud').style.display='none';$('bal').style.display='none';APP.style.display='block';document.body.classList.remove('oyun');CIKIS.goster(1);panelKapat();}
-var balT=0;function balon(t,sn){var b=$('bal');b.textContent=t;b.style.display='block';b.style.opacity='1';clearTimeout(balT);balT=setTimeout(function(){b.style.opacity='0';setTimeout(function(){b.style.display='none';},650);},(sn||3)*1000);}
+var bHat=OKU.hat(function(t){var b=$('bal');b.textContent=t;b.style.display='block';b.style.opacity='1';},function(){var b=$('bal');b.style.opacity='0';clearTimeout(balT);balT=setTimeout(function(){b.style.display='none';},650);});setInterval(function(){bHat.adim(.2);},200);
+var balT=0;function balon(t,sn){clearTimeout(balT);bHat.yaz(t,sn||3);}
 function kap(){return 8+4*DY.lv(K,'kepce')+DY.makine(K).kap;}
 function hudYaz(){var y=DY.yakit(K),mx=Math.max(60,DY.yakitOrani(K)*10);$('hYb').style.width=Math.min(100,y/mx*100)+'%';$('hYb').style.background=y<10?'#FFB74D':'#66BB6A';
  $('hY').textContent=Math.ceil(y)+' sn';$('hA').textContent='🪙 '+Math.floor(DY.altin(K));$('hT').textContent='💎 '+DY.tas(K);$('hK').textContent='🪣 '+O.yukN()+'/'+kap();var m=O.alan.mz;$('hM').textContent=DY.MALZEME[m].ik+' '+DY.malzeme(K,m);}

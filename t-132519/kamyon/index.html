@@ -156,6 +156,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
   <div class="satir"><button class="yesil" id="sonraki">Sonraki bölüm ▶</button><button class="turuncu" id="sonucGaraj">🏠 Garaj</button><button class="gri" id="sonucMenu">🏁 Menü</button></div>
 </div>
 
+<script src="../ortak/okuma.js?v=2"></script>
 <script src="../ortak/korna.js?v=2"></script>
 <script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/bulus.js?v=3"></script>
@@ -539,8 +540,8 @@ if (typeof document !== 'undefined') {
     try { if (dokuzSes) dokuzSes.pause(); var a = new Audio(dosya); dokuzSes = a; a.volume = Math.min(1, SES_SEV[ayar.ses]*2.2);
       var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch(e){}
   }
-  var mesajZaman = 0;
-  function mesajGoster(t){ var m = $('mesaj'); m.textContent = t; m.style.opacity = 1; mesajZaman = performance.now(); }
+  var hat = OKU.hat(function(t){ var m = $('mesaj'); m.textContent = t; m.style.opacity = 1; }, function(){ $('mesaj').style.opacity = 0; });
+  function mesajGoster(t){ hat.yaz(t, 1.8); }
 
   /* --- Oyun durumu --- */
   var ekranAdi = 'menu', bolum = null, s = null, kam = null, girdi = {gaz:false, fren:false, gosteri:false};
@@ -566,6 +567,7 @@ if (typeof document !== 'undefined') {
     $('menuBolum').textContent = 'Bölüm ' + secBolum; $('bolGeri').disabled = secBolum<=1; $('bolIleri').disabled = secBolum>=kayit.enBolum; }
 
   function bolumBaslat(no){
+    hat.sil();
     sesBaslat();
     bolum = CK.bolumUret(no); kam = boyali(kamyonBul(kayit.secili)); s = CK.kamyonYeni(kam);
     s.y = CK.zemin(bolum, s.x) + kam.teker;
@@ -632,7 +634,7 @@ if (typeof document !== 'undefined') {
     requestAnimationFrame(dongu);
     var dt = Math.min(0.05, (t - onceki)/1000 || 0.016); onceki = t;
     muzikZamanla();
-    if ($('mesaj').style.opacity === '1' && performance.now() - mesajZaman > 1800) $('mesaj').style.opacity = 0;
+    hat.adim(dt);
     if (ekranAdi === 'oyun' && bolum){
       var n = 3; for (var i=0;i<n && ekranAdi==='oyun';i++) adimAt(dt/n);
       if (ekranAdi==='oyun') motorGuncelle(s.vx, girdi.gaz);

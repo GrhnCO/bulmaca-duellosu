@@ -542,8 +542,8 @@ function hud() {
   $('asy').textContent = '%' + Math.floor(yuzde);
   $('asn').textContent = 'Aşama ' + (kat() + 1);
 }
-let balT = 0;
-function balon(t, sn) { const b = $('bal'); b.textContent = t; b.classList.add('acik'); clearTimeout(balT); balT = setTimeout(() => b.classList.remove('acik'), (sn || 3) * 1000); }
+const bHat = window.OKU.hat((t) => { $('bal').textContent = t; $('bal').classList.add('acik'); }, () => $('bal').classList.remove('acik')); setInterval(() => bHat.adim(0.2), 200);
+function balon(t, sn) { bHat.yaz(t, sn || 3); }
 function panel(html) { $('pi').innerHTML = html; $('pn').style.display = 'flex'; O.dur = true; }
 function panelKapat() { $('pn').style.display = 'none'; $('pn').style.background = $('pn').style.alignItems = $('pi').style.maxWidth = ''; O.dur = false; O.son = performance.now(); }
 window.__panelKapat = panelKapat;
