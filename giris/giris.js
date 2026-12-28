@@ -6,8 +6,13 @@
 (function(){
 'use strict';
 var KOK=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,''),SURE=3200;
-var OL={baba:[625,649],baba_el:[725,648],baba_ok:[659,649],cocuk_el:[567,669],cocuk_ok:[424,668],dokuz:[376,543],mirmir:[455,621]};
-function R(ad,x,y,h){var o=OL[ad];return '<image href="'+KOK+'img/'+ad+'.webp" x="'+x+'" y="'+y+'" height="'+h+'" width="'+Math.round(h*o[0]/o[1])+'"/>';}
+var OL={baba_uzay:[635,649,-6,0,649],cocuk_uzay:[404,668,0,0,668],baba_futbol:[626,649,1,0,649],cocuk_futbol:[567,660,0,9,669],
+ baba_tank:[656,689,1,-40,649],cocuk_tank:[401,708,0,-40,668],baba_yil:[608,719,8,-70,649],cocuk_yil:[565,737,1,-68,669],
+ baba_park:[720,712,2,-64,648],cocuk_park:[401,696,0,-28,668],baba_balon:[616,649,7,0,649],cocuk_balon:[565,660,1,9,669],
+ dokuz:[376,543],mirmir:[455,621]};   /* [en, boy, kayma x, kayma y, asıl boy]: kıyafetli çizimler asıl karakterin üstüne oturur */
+function R(ad,x,y,h){var o=OL[ad];var q=h/(o[4]||o[1]);return '<image href="'+KOK+'img/'+ad+'.webp" x="'+(x+(o[2]||0)*q).toFixed(1)+'" y="'+(y+(o[3]||0)*q).toFixed(1)+'" height="'+(o[1]*q).toFixed(1)+'" width="'+(o[0]*q).toFixed(1)+'"/>';}
+/* uzay kaskının camı */
+function cam(x,yy,r){return d(x,yy,r,'#BFE3FF','fill-opacity=".13" stroke="#DCEBFA" stroke-width="7" stroke-opacity=".85"')+'<path d="M'+(x-r*.74)+' '+(yy-r*.3)+'Q'+(x-r*.6)+' '+(yy-r*.72)+' '+(x-r*.2)+' '+(yy-r*.82)+'" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity=".7"/>';}
 function k(x,y,w,h,f,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(r?' rx="'+r+'"':'')+'/>';}
 function d(x,y,r,f,e){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+(e||'')+'/>';}
 function y(p,f,e){return '<path d="'+p+'" fill="'+(f||'none')+'" '+(e||'')+'/>';}
@@ -28,7 +33,7 @@ var SAHNE={
    /* çam */ k(858,700,34,90,'#4A2F1E')+y('M875 210L960 370H925L1000 505H955L1040 660H710L795 505H750L825 370H790Z','#23684F')+
    y('M812 372Q880 420 942 374M775 508Q880 575 975 508M748 592Q880 665 1003 592','','stroke="#F3C04B" stroke-width="7" stroke-linecap="round"')+
    dizi(9,function(i){return d([850,900,870,820,915,790,865,940,760][i],[330,345,460,450,470,600,590,600,640][i],12,['#E4572E','#F3C04B','#7FC8E8'][i%3]);})+y('M875 165l11 25 27 3-20 18 6 27-24-14-24 14 6-27-20-18 27-3Z','#F3C04B'),
-  kisi:R('baba',70,240,560)+R('cocuk_el',450,310,500),
+  kisi:R('baba_yil',70,240,560)+R('cocuk_yil',450,310,500),
   on:k(-60,730,1120,260,'#2F6F73',44)+k(-60,730,1120,60,'#3A8489',30)+k(-60,960,1120,900,'#2F6F73')+k(495,790,10,900,'#24595D')+
    k(90,650,150,110,'#D94F3D',8)+k(155,650,20,110,'#F6E7C8')+y('M165 650q-50 -46 -58 -12 0 18 58 12q50 -46 58 -12 0 18 -58 12Z','#F6E7C8')+
    k(800,670,120,90,'#F3C04B',8)+k(851,670,18,90,'#2C6E58')+y('M860 670q-40 -38 -47 -10 0 15 47 10q40 -38 47 -10 0 15 -47 10Z','#2C6E58')};},
@@ -38,7 +43,7 @@ var SAHNE={
    y('M-600 250q120 -60 260 -20 120 -70 260 0 130 -40 170 30H-600ZM560 180q90 -70 220 -20 130 -60 240 10 140 -40 200 40H560Z','#5F707E')+
    y('M-2000 640L-900 380-500 560-60 330 260 560 520 400 820 590 1120 350 1500 560 2100 400 3000 640V900H-2000Z','#7B8C93')+
    y('M-2000 720Q-600 560 300 690T3000 660V2500H-2000Z','#5E7350')+dizi(26,function(i){var x=-1500+i*160+(i*53)%70;return (x>60&&x<900)?'':y('M'+x+' 720l44 -150 44 150Z','#3E5440');}),
-  kisi:R('baba_ok',90,190,560)+R('cocuk_ok',545,275,500),
+  kisi:R('baba_tank',90,190,560)+R('cocuk_tank',545,275,500),
   on:y('M-2000 880Q500 830 3000 880V2500H-2000Z','#4C5F41')+
    /* gövde, önden */ y('M70 740L190 650H810L930 740V840H70Z','#5F7440','stroke="#2F3B22" stroke-width="8" stroke-linejoin="round"')+y('M190 650H810L840 676H160Z','#748B50')+
    k(20,730,170,190,'#2B2F2C',26)+k(810,730,170,190,'#2B2F2C',26)+dizi(5,function(i){return k(20,748+i*34,170,14,'#4A504B',4)+k(810,748+i*34,170,14,'#4A504B',4);})+
@@ -51,7 +56,7 @@ var SAHNE={
    '<g transform="translate(852 250) scale(.62)">'+d(0,0,120,'#D9824A')+y('M-113 -40q110 40 226 0M-118 18q118 44 236 0','','stroke="#B9652F" stroke-width="16"')+'<g transform="rotate(-14)"><ellipse rx="190" ry="36" fill="none" stroke="#F2D3A2" stroke-width="15"/></g>'+y('M-119 -14A120 120 0 0 1 117 -28Q10 -2 -119 -14Z','#D9824A')+'</g>'+
    d(110,190,62,'#C9D1DC')+d(90,175,13,'#A9B3C2')+d(130,210,18,'#A9B3C2')+d(122,158,8,'#A9B3C2')+
    /* pencere çerçevesi */ y('M-2000 -2000H3000V3000H-2000ZM60 140Q30 140 24 170L-60 760H1060L976 170Q970 140 940 140Z','#3B4668','fill-rule="evenodd" ')+y('M60 140Q30 140 24 170L-60 760H1060L976 170Q970 140 940 140Z','','stroke="#8C9AC4" stroke-width="14"'),
-  kisi:R('baba',90,225,560)+R('cocuk_ok',545,305,480),
+  kisi:R('baba_uzay',90,225,560)+R('cocuk_uzay',545,305,480)+cam(364,372,196)+cam(708,428,152),
   on:y('M-2000 800L-100 730Q500 660 1100 730L3000 800V3000H-2000Z','#59668F')+y('M-2000 800L-100 730Q500 660 1100 730L3000 800','','stroke="#8C9AC4" stroke-width="12"')+
    k(370,745,260,130,'#0E1530',16)+y('M390 840L450 800 500 822 560 775 610 790','','stroke="#6FE3C4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"')+
    dizi(4,function(i){return d(120+i*62,810-i*8,20,['#E4572E','#F3C04B','#6FE3C4','#7FC8E8'][i],'stroke="#2B3557" stroke-width="7"');})+
@@ -62,7 +67,7 @@ var SAHNE={
    k(-2000,560,5000,60,'#24405A')+dizi(10,function(i){return k(-2000+i*500,620,250,2000,'#4C9A4F')+k(-1750+i*500,620,250,2000,'#57A85A');})+
    '<g stroke="#FFFFFF" stroke-width="3" opacity=".75">'+dizi(21,function(i){return '<path d="M'+(40+i*46)+' 190V720"/>';})+dizi(12,function(i){return '<path d="M40 '+(190+i*46)+'H960"/>';})+'</g>'+
    y('M34 730V184H966V730','','stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"'),
-  kisi:R('baba_el',60,230,560)+R('cocuk_ok',575,310,490),
+  kisi:R('baba_futbol',60,215,560)+R('cocuk_futbol',510,295,500),
   on:k(-2000,765,5000,2000,'#4C9A4F')+k(-2000,765,5000,12,'#FFFFFF')+
    '<g>'+k(-30,690,1060,150,'#1F4E79',10)+k(-30,690,1060,16,'#F3C04B')+dizi(5,function(i){return y('M'+(110+i*195)+' 733l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2Z','#F3C04B');})+'</g>'+top5(500,828,60)};},
 
@@ -70,7 +75,7 @@ var SAHNE={
   ark:k(-2000,-2000,5000,4000,'#9AD3EC')+d(150,160,64,'#FFD766')+y('M560 210q10 -52 66 -46 34 -50 86 -12 56 -8 58 40 40 6 32 40H548q-20 -14 12 -22Z','#FFFFFF')+y('M-420 240q10 -52 66 -46 34 -50 86 -12 56 -8 58 40 40 6 32 40H-432q-20 -14 12 -22Z','#FFFFFF')+
    y('M-2000 600Q-700 430 200 560T3000 520V2500H-2000Z','#7DBB6A')+
    [[-420,480],[-170,520],[1130,500],[1400,470],[30,500],[955,480]].map(function(p){return k(p[0]-16,p[1],32,190,'#7A5230')+d(p[0],p[1]-50,95,'#3F8A4D')+d(p[0]-58,p[1]+5,64,'#4B9A58')+d(p[0]+60,p[1]+2,68,'#36793F');}).join('')+k(-2000,690,5000,2000,'#69AC58'),
-  kisi:R('baba_el',60,200,560)+R('cocuk_ok',560,280,490),
+  kisi:R('baba_park',60,200,560)+R('cocuk_park',560,280,490),
   on:dizi(44,function(i){return d(-1050+i*72,748+(i%3)*7,54,i%2?'#3F8A4D':'#4B9A58');})+k(-2000,750,5000,90,'#3F8A4D')+dizi(60,function(i){return d(-1050+i*52,782+(i*31)%46,7,'#5DB06B');})+y('M-2000 835Q500 815 3000 835V2600H-2000Z','#6DB35C')+R('dokuz',90,560,330)+R('mirmir',690,610,285)+
    dizi(12,function(i){var x=-520+i*190+(i*37)%60,yy=880+(i*29)%50;return dizi(5,function(j){var t=j*72*Math.PI/180;return d((x+Math.cos(t)*11).toFixed(1),(yy+Math.sin(t)*11).toFixed(1),8,i%2?'#FFFFFF':'#FFB3C1');})+d(x,yy,7,'#F3C04B');})};},
 
@@ -80,7 +85,7 @@ var SAHNE={
    y('M-2000 900L-800 740-300 880 200 760 700 890 1200 730 3000 900V3000H-2000Z','#6FA56B')+y('M-2000 960Q500 860 3000 960V3000H-2000Z','#5B9359')+
    /* balonun alt kısmı ve ipler */ y('M-320 -900H1320Q1320 -60 640 130H360Q-320 -60 -320 -900Z','#D94F3D')+y('M-40 -900H1040Q1040 -60 590 130H410Q-40 -60 -40 -900Z','#F3C04B')+y('M250 -900H750Q750 -60 540 130H460Q250 -60 250 -900Z','#D94F3D')+k(352,122,296,22,'#8A5A33',8)+
    y('M365 144L110 720M635 144L890 720','','stroke="#6B4527" stroke-width="9"')+k(455,144,90,26,'#59636B',8),
-  kisi:R('baba',90,235,540)+R('cocuk_el',465,300,490),
+  kisi:R('baba_balon',90,235,540)+R('cocuk_balon',465,300,490),
   on:y('M60 725H940L890 1010Q885 1040 855 1040H145Q115 1040 110 1010Z','#B97A44','stroke="#7A4B26" stroke-width="8"')+
    dizi(4,function(i){return dizi(9,function(j){return (i+j)%2?k(100+j*89,775+i*56,80,40,'#A56935',8):'';});})+k(38,700,924,46,'#8A5A33',23)}; }
 };

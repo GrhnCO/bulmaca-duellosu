@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 /* Taşınmayanlar: deneme kayıtları ve cihaza özel giriş/gönderme sırası (iki yerde olursa aynı şey iki kez gönderilir). */
-var CIHAZ={bdc_fam:1,bdc_vakit:1,bdc_gonder:1};
+var CIHAZ={bdc_fam:1,bdc_vakit:1,bdc_vakit_dn:1,bdc_gonder:1,bdc_surek:1,bdc_logz:1,bdc_kutu:1};   /* bdc_ olup taşınanlar: ayarlar, gönderilmiş sayılanlar, açılmış kutu */
 function tasinir(k){return !!k&&k.indexOf('bdtest_')!==0&&k.indexOf('ipdeneme')!==0&&(k.indexOf('bdc_')!==0||CIHAZ[k]===1);}
 function topla(L){var o={},i,k;for(i=0;i<L.length;i++){k=L.key(i);if(tasinir(k))o[k]=L.getItem(k);}return o;}
 function sagla(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}

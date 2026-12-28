@@ -1,0 +1,14 @@
+{
+  "id": "/bulmaca-duellosu/",
+  "name": "Bulmaca Düellosu",
+  "short_name": "Oyunlarım",
+  "lang": "tr",
+  "scope": "/bulmaca-duellosu/",
+  "display": "standalone",
+  "background_color": "#FFF8F1",
+  "theme_color": "#FFF8F1",
+  "icons": [
+    { "src": "giris/simge-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "giris/simge-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
