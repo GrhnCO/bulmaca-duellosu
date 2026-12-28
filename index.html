@@ -1190,7 +1190,7 @@ const PETS={turbo:{name:'Mastra Bot',av:avTurbo,ok:['Bip bop! Doğru! 🤖','Mas
  mirmir:{name:'Mırmır Mavi',av:avMirmir,ok:['Mırrr! Güzel gidiyor 😻','Mırmır Mavi göbeğini gösterdi, demek çok beğendi! 😻'],no:['Miyav... olsun, sıradakine! 🐱','Mırmır Mavi sakin: acele yok, sıradakine 😺','Mırmır Mavi diyor ki: acele etme 😺','Mrrr... doğrusu yeşil olan.']}};
 const PL={anne:{name:'Anne',av:avArmut,ok:['Anne bildi! 💐'],no:['Anne şaşırdı! 💐']},ali:{name:'Tofita-san',av:avAli,ok:['Süper Tofita-san! ⭐','Aferin Tofita-san! 🌟','Babası gurur duyuyor Tofita-san! 💛','Vın vın! Gri motor gibi hızlısın! 🛵','Gooool! ⚽','Şah mat! ♟️','Babayla satranç maçına hazırsın! ♟️','Yunus gibi süzüldün! 🌊','Ace! 🎾','Kuzenlerin görse alkışlar! 👏','Bu doğruya hamburger ısmarlanır! 🍔','Dikkatle baktın, buldun! 🔎','Oltaya kocaman balık takıldı! 🎣','Bisiklet gibi hızlı pedal! 🚲','Scooter\'la vınnn! 🛴','Kaleci gibi kurtardın! 🧤','Müthiş kurtarış, Tofita-san! 🧤','En yakın arkadaşın bunu duyunca çok şaşıracak! 😄','Kuzenlerin şaşıracak! 😎','Harikasın Tofita-san!','Tam isabet! 🎳','Timsah gibi yakaladın! 🐊'],no:['Olsun Tofita-san, sıradakine! 💪','Sorun yok Tofita-san, devam! 💪','Az kaldı! Doğrusu yeşil olan.','Hiç sorun değil, devam!']},
  baba:{name:'Baba',av:avBaba,ok:['Baba da bildi! ⭐','Baba motor gibi! 🏍️','Babanın satranç kafası 😄 ♟️','Baba oltayı çekti, balık geldi! 🎣','Akşam satranç rövanşı var! ♟️','Doğru! Tofita-san dikkat et 😄','Babacım fena değil!'],no:['Eyvah baba! Doğrusu yeşil olan.','Baba yanıldı! Tofita-san\'a fırsat 😄']}};
-const VER='Sürüm 5.9 · 28 Aralık 2026 13:10';
+const VER='Sürüm 5.9 · 28 Aralık 2026 19:03';
 /* 28.12.2026 saat 10.00'a (Türkiye) kadar o gece çıkan yenilikler, sürüm yazısı ve liste kayıtları gizli */
 function erken(){return Date.now()<1798441200000;}
 /* ekrandaki sürüm yazısı tek yerden, VER etiketinden gelir; yayında make_prod.py etiketi değiştirir */
@@ -1246,7 +1246,7 @@ function bdMergePlayers(a,b){a=a||{};b=b||{};const del=[...new Set([].concat(a.d
 if(typeof document!=='undefined'){
 /* Sürüm kuralı: 1. sayı = yeni soru tipi, yeni oyun ya da yeni yarışma biçimi; 2. sayı = yeni özellik; 3. sayı = yalnız düzeltme. Her yayında listenin başına satır eklenir. */
 const SURUMLER=[
- ['5.9','28 Aralık 2026 13:10',['Babadan kutudan kar küresi çıkıyor: dokununca yavaşça ters dönüyor, kar yağıyor, arada komiklik oluyor; küçüğü ana sayfada','Kutuda şoför ön kapıyı açıp koltuğundan konuşuyor']],
+ ['5.9','28 Aralık 2026 19:03',['Babadan kutudan kar küresi çıkıyor: dokununca yavaşça ters dönüyor, kar yağıyor, arada komiklik oluyor; küçüğü ana sayfada','Kutuda şoför ön kapıyı açıp koltuğundan konuşuyor']],
  ['5.8','28 Aralık 2026 13:00',['Süre dolup oyun bitince telsiz çalıyor: ekip kâğıt ve kalemle yapılacak kısa bir iş istiyor (süre hatırlatıcısı açık cihazda)']],
  ['5.7.2','28 Aralık 2026 12:51',['"Babanın otobüsü" düğmesi oyun yeniden açılınca da düzgün görünüyor']],
  ['5.7.1','28 Aralık 2026 12:35',['Babadan kutu: babanın sözleri sesle birlikte ekranda yazıyor; kutu sallanınca değil, yavaşça tutunca açılıyor']],
