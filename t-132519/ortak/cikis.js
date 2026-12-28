@@ -21,7 +21,7 @@ if(typeof document==='undefined')return;
 /* sure.js: süre ve oynayış kaydı (görünmez; özet yalnız şifreli raporda, kayıt cihazda kalır).
    vakit.js: süre hatırlatıcısı, yalnız ebeveynin vakit/ sayfasında açtığı cihazda görünür. İkisi de oyunu bekletmez. */
 try{var kok=document.currentScript.src.replace(/[^\/]*$/,'');
- ['sure.js?v=3','vakit.js?v=1'].forEach(function(d){var s=document.createElement('script');s.src=kok+d;s.async=true;document.head.appendChild(s);});}catch(e){}
+ ['sure.js?v=3','vakit.js?v=2'].forEach(function(d){var s=document.createElement('script');s.src=kok+d;s.async=true;document.head.appendChild(s);});}catch(e){}
 var ALT='calc(14px + env(safe-area-inset-bottom))',YAZI='system-ui,-apple-system,"Segoe UI",sans-serif';
 var st=document.createElement('style');
 st.textContent='#cikB{position:fixed;left:50%;transform:translateX(-50%);bottom:'+ALT+';top:auto;z-index:30;display:flex;gap:12px;margin:0;max-width:calc(100vw - 20px)}'+
