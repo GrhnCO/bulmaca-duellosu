@@ -30,6 +30,7 @@ var CAL={
  salla:function(t){[0,.12,.24].forEach(function(d){ton(t+d,.09,150,'triangle',.3,80);});},
  firla:function(t){ton(t,.35,260,'sine',.14,720);},
  kon:function(t){ton(t,.14,140,'triangle',.35,60);},
+ kapi:function(t){ton(t,.5,170,'sine',.05);ton(t+.3,.25,120,'triangle',.06);},
  ac:function(t){[392,494,587,784].forEach(function(f,i){ton(t+i*.11,.24,f,'triangle',.14);});}};
 function cal(a,zorla){if(!AC||(!zorla&&!sesAcik()))return;try{if(AC.state==='running')CAL[a](AC.currentTime+.02);else AC.resume().then(function(){CAL[a](AC.currentTime+.02);}).catch(function(){});}catch(e){}}
 /* sahne açılınca iki parça önceden yüklenir ki dokununca beklemesin */
@@ -57,6 +58,12 @@ function pencere(x,w){return '<rect x="'+x+'" y="78" width="'+w+'" height="132" 
 var EL=(function(){var P=[[36,96,29,34,15],[50,92,49,20,16],[64,94,69,30,15],[77,102,89,54,13],[34,132,9,92,16]];
  function kat(r,ek){return P.map(function(p){return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="'+r+'" stroke-width="'+(p[4]+ek)+'" stroke-linecap="round"/>';}).join('')+'<path d="M29 92Q54 80 83 98Q86 130 70 146L68 190H38L37 148Q26 130 29 92z" fill="'+r+'" stroke="'+r+'" stroke-width="'+ek+'" stroke-linejoin="round"/>';}
  return kat('#9c6242',6)+kat('#dfa27c',0)+'<path d="M40 100Q56 108 76 106M38 116Q54 112 66 124M40 142Q50 128 38 112" fill="none" stroke="#b97a55" stroke-width="3" stroke-linecap="round"/>';})();
+/* ön kapı açılınca görünen yer: koltuğunda oturan şoför, elleri ağzında */
+var KAPI='<g class="kt-ici"><rect x="708" y="76" width="92" height="242" rx="7" fill="#8f7a5c"/><rect x="708" y="76" width="92" height="60" rx="7" fill="#a89070"/><path d="M708 292H800V312Q800 318 794 318H714Q708 318 708 312z" fill="#4d4335"/><path d="M714 292h80" stroke="#f0b23c" stroke-width="4"/>'+
+ '<path d="M720 140Q720 120 740 120H770Q789 120 789 140V244H720z" fill="#3e4a63"/><rect x="714" y="232" width="80" height="22" rx="9" fill="#4d5b78"/><rect x="744" y="254" width="20" height="38" fill="#2f3542"/>'+
+ '<path d="M730 236Q727 190 754 186Q782 190 779 236z" fill="#27405f"/><path d="M754 188v44" stroke="#e8e2d2" stroke-width="3"/><rect x="712" y="238" width="84" height="18" rx="8" fill="#5a698a"/><path d="M728 254H748L746 286H731zM760 254H780L777 286H762z" fill="#2b3547"/><path d="M727 250Q727 228 739 228 751 228 751 250 749 262 739 262 729 262 727 250zM757 250Q757 228 769 228 781 228 781 250 779 262 769 262 759 262 757 250z" fill="#3b4963"/><path d="M724 292q-1-10 8-10h16v10zM760 292v-10h16q9 0 8 10z" fill="#1d1a18"/><path d="M714 214v24M794 214v24" stroke="#2f3850" stroke-width="8" stroke-linecap="round"/>'+
+ '<circle cx="754" cy="158" r="27" fill="#e0a981"/><path d="M727 150Q727 122 754 121 781 122 781 150 754 140 727 150z" fill="#22324a"/><path d="M726 151Q754 138 782 151 780 158 754 151 728 158 726 151z" fill="#182537"/><circle cx="744" cy="158" r="3.2" fill="#2a1c14"/><circle cx="764" cy="158" r="3.2" fill="#2a1c14"/><path d="M741 169Q754 160 767 169 754 175 741 169z" fill="#4a3022"/><ellipse class="kt-agiz" cx="754" cy="177" rx="7" ry="6" fill="#7c3030"/>'+
+ '<g class="kt-eller"><path d="M732 206Q716 194 733 180" stroke="#27405f" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M777 206Q793 194 775 180" stroke="#27405f" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="736" cy="176" rx="7" ry="9" fill="#e0a981" transform="rotate(20 736 176)"/><ellipse cx="772" cy="176" rx="7" ry="9" fill="#e0a981" transform="rotate(-20 772 176)"/></g></g>';
 function otobus(){return '<svg viewBox="0 0 1000 390" role="img" aria-label="Baba otobüsün camından el sallıyor"><defs><clipPath id="ktc"><rect x="215" y="72" width="180" height="140" rx="12"/></clipPath></defs>'+
  '<ellipse cx="500" cy="376" rx="480" ry="12" fill="#000" opacity=".28"/>'+
  '<path d="M46 34H900Q952 34 964 84L984 220V318Q984 332 968 332H34Q18 332 18 316V62Q18 34 46 34z" fill="#1f7a78"/><path d="M18 236H985V286H18z" fill="#f0b23c"/><path d="M18 286H985V318Q984 332 968 332H34Q18 332 18 316z" fill="#165a59"/>'+
@@ -67,9 +74,9 @@ function otobus(){return '<svg viewBox="0 0 1000 390" role="img" aria-label="Bab
  '<path d="M358 184Q384 184 408 206Q410 226 390 224Q364 218 350 206z" fill="#435439"/><path d="M352 207Q370 219 390 224" fill="none" stroke="#2c3827" stroke-width="2"/>'+
  '<g class="kt-kol"><g transform="translate(390 126) scale(.27)">'+EL+'</g><path d="M383 211L393 172H415L410 212A13.5 13.5 0 0 1 383 211z" fill="#435439"/><path d="M383 211L393 172" stroke="#2c3827" stroke-width="2"/><path d="M392.500 171.500H415.500" stroke="#2c3827" stroke-width="7" stroke-linecap="round"/></g>'+
  /* kapı */
- '<rect x="702" y="70" width="104" height="254" rx="10" fill="#0f4443"/><rect x="710" y="78" width="42" height="238" rx="6" fill="'+CAM+'"/><rect x="756" y="78" width="42" height="238" rx="6" fill="'+CAM+'"/><path d="M748 180v44M760 180v44" stroke="#f0b23c" stroke-width="5" stroke-linecap="round"/>'+
+ '<rect x="702" y="70" width="104" height="254" rx="10" fill="#0f4443"/>'+KAPI+'<g class="kn1"><rect x="710" y="78" width="42" height="238" rx="6" fill="'+CAM+'"/><path d="M748 180v44" stroke="#f0b23c" stroke-width="5" stroke-linecap="round"/></g><g class="kn2"><rect x="756" y="78" width="42" height="238" rx="6" fill="'+CAM+'"/><path d="M760 180v44" stroke="#f0b23c" stroke-width="5" stroke-linecap="round"/></g>'+
  /* şoför */
- '<path d="M824 78H908Q926 78 930 94L946 210H824z" fill="'+CAM+'"/><g><path d="M836 210Q838 168 876 166Q912 168 916 210z" fill="#27405f"/><circle cx="878" cy="136" r="29" fill="#e0a981"/><path d="M848 126Q850 98 880 98Q906 100 908 122L922 127Q920 133 906 131z" fill="#22324a"/><circle cx="893" cy="136" r="3.4" fill="#2a1c14"/><path d="M886 130q7-4 13-1" stroke="#4a3022" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M905 138q8 4 1 9" stroke="#b87a55" stroke-width="2.5" fill="#e0a981"/><path d="M880 149Q892 143 903 149Q892 155 880 149z" fill="#4a3022"/><ellipse class="kt-agiz" cx="897" cy="156" rx="6" ry="5" fill="#7c3030"/><path d="M922 204L934 172" stroke="#22262b" stroke-width="7" stroke-linecap="round"/></g>'+
+ '<path d="M824 78H908Q926 78 930 94L946 210H824z" fill="'+CAM+'"/><g class="kt-on"><path d="M836 210Q838 168 876 166Q912 168 916 210z" fill="#27405f"/><circle cx="878" cy="136" r="29" fill="#e0a981"/><path d="M848 126Q850 98 880 98Q906 100 908 122L922 127Q920 133 906 131z" fill="#22324a"/><circle cx="893" cy="136" r="3.4" fill="#2a1c14"/><path d="M886 130q7-4 13-1" stroke="#4a3022" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M905 138q8 4 1 9" stroke="#b87a55" stroke-width="2.5" fill="#e0a981"/><path d="M880 149Q892 143 903 149Q892 155 880 149z" fill="#4a3022"/><ellipse class="kt-agiz" cx="897" cy="156" rx="6" ry="5" fill="#7c3030"/><path d="M922 204L934 172" stroke="#22262b" stroke-width="7" stroke-linecap="round"/></g>'+
  '<rect x="560" y="38" width="146" height="27" rx="6" fill="#14181d"/><text x="633" y="59" text-anchor="middle" font-size="22" font-weight="800" fill="#ffb84a" font-family="system-ui,sans-serif">ÜS YOLU</text>'+
  '<rect x="954" y="244" width="28" height="28" rx="8" fill="#ffe9b8"/><rect x="18" y="246" width="12" height="28" rx="4" fill="#a63d3d"/><path d="M952 96q30-6 34 14v34" fill="none" stroke="#14181d" stroke-width="6"/><rect x="976" y="134" width="18" height="40" rx="7" fill="#14181d"/>'+
  teker(250)+teker(870-20)+'</svg>';}
@@ -86,6 +93,9 @@ var CSS='#kutuP{position:fixed;inset:0;z-index:9300;overflow:hidden;background:l
 '#kutuP .oto{position:absolute;--w:min(94vw,1040px,150vh);width:var(--w);left:calc(50% - var(--w)/2);bottom:11.5vh}@media(orientation:portrait){#kutuP .oto{--w:min(165vw,1100px);left:calc(50% - var(--w)*.4)}}'+
 '#kutuP .durak{position:absolute;right:2.5vw;bottom:4vh;width:min(12vh,76px)}'+
 '.kt-kol{transform-box:view-box;transform-origin:397px 211px;animation:ktEl 1.3s ease-in-out infinite alternate}@keyframes ktEl{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}'+
+'#ktyer{display:flex;align-items:center;gap:10px}#ktyer .ktdug{flex:1;min-width:0}#ktyer .kurek{flex:none}'+
+'#kutuP .kurem{position:absolute;left:50%;top:55%;width:min(96vw,74vh,760px);transform:translate(-50%,-50%);border:0;padding:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}#kutuP .etk{position:absolute;z-index:3;right:9%;top:24%;transform:rotate(8deg);background:#f6e6bd;color:#a5322c;font:900 clamp(10px,min(3.4vw,2.6vh),19px)/1.1 system-ui,sans-serif;padding:.5em .65em;border-radius:6px;border:.16em solid #a5322c;transition:opacity .4s}'+
+'#kutuP .oto{transform-origin:75.4% 100%;transition:transform 1.1s ease-in-out}#kutuP .durak{transition:opacity .6s}#kutuP.kapi .durak{opacity:0}.kn1,.kn2{transition:transform .9s ease-in-out}.kn1{transform-origin:710px 0}.kn2{transform-origin:798px 0}#kutuP.acik .kn1,#kutuP.acik .kn2{transform:scaleX(.2)}.kt-on{transition:opacity .3s}#kutuP.acik .kt-on{opacity:0}.kt-ici{opacity:0;transition:opacity .3s}#kutuP.acik .kt-ici{opacity:1}'+
 '.kt-agiz{transform-box:fill-box;transform-origin:50% 50%;transform:scale(.35)}#kutuP.dut .kt-agiz{transform:scale(1.5)}.kt-tek{transform-box:fill-box;transform-origin:50% 50%}'+
 '#kutuP .balon{position:absolute;left:50%;top:max(4vh,16px);transform:translateX(-50%);width:max-content;max-width:min(86vw,620px);background:#fffdf7;border-radius:22px;padding:14px 22px;text-align:center;font-size:clamp(21px,3.2vw,30px);box-shadow:0 5px 0 rgba(20,28,48,.28)}#kutuP .balon small{display:block;font-size:.62em;color:#6b5a48}'+
 '#kutuP .sofor{position:absolute;background:#fffdf7;border-radius:16px;padding:8px 14px;font-size:clamp(17px,2.2vw,22px);max-width:60vw;opacity:0;transition:opacity .4s}#kutuP .sofor.on{opacity:1}'+
@@ -155,18 +165,34 @@ function tutmaKur(k){var bas=0,z=0,x0=0,y0=0,yol=0,bitti=false,mesgul=false,c=el
  k.onclick=function(e){if(e.detail===0)ac2();}; /* klavye */
  bekle(9000,dugmeAc);}
 function ac3(k){k.onpointerdown=k.onpointerup=k.onpointermove=k.onclick=null;sil('.alt');yaz();cal('ac');k.classList.add('acik');var t='Yavaşça açtın, aferin ortak! Çorabım da muzum da dökülmedi.';balon(t,'Baba');
- bekle(500,function(){firlat('corap',-1);});bekle(1300,function(){firlat('muz',1);});okut(t,2600,hediye);}
+ bekle(500,function(){firlat('corap',-1);});bekle(1300,function(){firlat('muz',1);});okut(t,2600,window.KURE?kureCik:hediye);}
+
+/* kutunun kırılacak eşyası: kar küresi. "Sallama" sözünün nedeni burada anlaşılır */
+function kureCik(){sil('.esya');var k=$('.kut'),d=el('<button class="kurem" type="button" aria-label="Kar küresini nazikçe çevir"><span class="etk">CAM<br>KIRILIR!</span></button>'),bir=false;k.style.pointerEvents='none';P.appendChild(d);
+ var K=KURE.kur(d,{bitti:function(){if(!P||!d.isConnected)return;balon(bir?'Dokun, bir daha çevir!':'Küre artık senin! Ne zaman istersen kar yağdır.','Baba');bir=true;sonra();}});
+ function sonra(){alt([['Kutuda bir şey daha var',function(){sil('.alt');d.onclick=null;oynat(d,[{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-50%) scale(.5)',opacity:0}],600,'ease-in',function(){K.sil();d.remove();});bekle(500,hediye);}]]);}
+ oynat(k,[{transform:'none',opacity:1},{transform:'translateY(16vh) scale(.8)',opacity:0}],1300,'ease-in',function(){k.style.visibility='hidden';});
+ oynat(d,[{transform:'translate(-50%,-10%) scale(.25)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],1500);
+ balon('Bir kar küresi! Hem de camdan!','Baba');
+ okut('Bir kar küresi! Hem de camdan!',1800,function(){balon('Neden "sallama" dedim, buldun mu?','Baba');okut('Neden sallama dedim, buldun mu?',2400,function(){balon('Dokun, küreyi nazikçe çevir','');d.onclick=function(){if(K.mesgul())return;sil('.balon,.alt');var e=d.querySelector('.etk');if(e){e.style.opacity=0;setTimeout(function(){e.remove();},500);}K.cevir();};});});}
 
 /* 3. hediye: otobüsün kornası */
 function korna(f){var b=el('<button class="korna" type="button" aria-label="Kornayı çal">'+CIZ.korna+'</button>'),n=0;b.onclick=function(){sus();sesKur();cal('korna',1);b.classList.add('bas');bekle(180,function(){b.classList.remove('bas');});if(f)f(++n);};return b;}
 function hediye(){sil('.esya');var k=$('.kut');k.style.pointerEvents='none';oynat(k,[{transform:'none',opacity:1},{transform:'translateY(16vh) scale(.8)',opacity:0}],600,'ease-in',function(){k.remove();});
- var b=korna(function(n){if(n!==1)return;bekle(1000,function(){cal('agiz');P.classList.remove('ic');sofor('Düt düt! Ben ağzımla çalarım.');});bekle(1300,function(){balon('Korna artık senin!','Baba');alt([['Bir de gizli iş var',is]]);});});
+ var b=korna(function(n){if(n!==1)return;bekle(900,function(){balon('Korna artık senin!','Baba');okut('Korna artık senin!',2600,soforKapi);});});
  P.appendChild(b);oynat(b,[{transform:'translate(-50%,-10%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],700);balon('Otobüsün kornasını söktüm, sana yolladım!','Dokun, çal');}
+
+/* şoför ön kapıyı açar, koltuğundan söyler. Dar ekranda otobüsün önü görünmediği için sahne kapıya yaklaşır */
+function kapiya(ac){var o=$('.oto');P.classList.toggle('kapi',ac);if(!ac){P.classList.remove('acik');o.style.transform='';return;}var r=o.getBoundingClientRect(),k=Math.max(1,Math.min(1.9,innerHeight*.52/(r.height*.65)));o.style.transform='translateX('+(innerWidth/2-(r.left+r.width*.754)).toFixed(0)+'px) scale('+k.toFixed(2)+')';}
+function soforKapi(){var b=$('.korna');if(b){b.onclick=null;oynat(b,[{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-50%) scale(.6)',opacity:0}],500,'ease-in',function(){b.remove();});}
+ sil('.balon');P.classList.remove('ic');kapiya(true);bekle(1200,function(){P.classList.add('acik');cal('kapi');});
+ bekle(2300,function(){balon('Korna gitti mi? Dert değil, ben ağzımla çalarım!','Şoför');dut();okut('Korna gitti mi? Dert değil, ben ağzımla çalarım!',2600,function(){balon('Düt düüüt!','Şoför');cal('agiz');dut();bekle(900,function(){alt([['Bir de gizli iş var',is]]);});});});}
+function dut(){P.classList.add('dut');bekle(700,function(){P.classList.remove('dut');});}
 
 /* 4. gizli iş */
 function isKagit(){var z=SOZ[1].map(function(a){return '<span class="sz">'+a[1]+'</span>';});
  return '<div class="is"><h2>Gizli iş</h2><p>'+z[0]+' '+z[1]+'</p><p class="soru">'+z[2]+'</p><p class="ip">Garaj mı, muz deposu mu, bambaşka bir şey mi?</p><p>'+z[3]+' '+z[4]+'</p><p class="im">Baba</p></div>';}
-function is(){sil('.korna,.balon,.alt,.sofor');P.classList.add('ic');P.appendChild(el(isKagit()));alt([['Babanı dinle',gizliDinle,1],['Anlaştık ortak!',gidis]]);if(sesAcik())gizliDinle();}
+function is(){kapiya(false);sil('.korna,.balon,.alt,.sofor');P.classList.add('ic');P.appendChild(el(isKagit()));alt([['Babanı dinle',gizliDinle,1],['Anlaştık ortak!',gidis]]);if(sesAcik())gizliDinle();}
 function gidis(){sus();yaz();sil('.is,.alt,.gec');P.classList.remove('ic');balon('Görüşürüz ortak!','Baba');cal('agiz');sofor('Düt düt!');okut('Görüşürüz ortak! Düt düt!',1300,function(){sil('.sofor');tekerDon(3400,900);var o=$('.oto');oynat(o,[{transform:'none'},{transform:'translateX(130vw)'}],3300,'cubic-bezier(.5,0,.8,.6)',function(){o.style.visibility='hidden';kapat();});});}
 
 /* ana ekrandaki düğme: sahne baştan oynar; "Gizli iş" düğmesi doğrudan kâğıda (korna + gizli iş) geçirir */
@@ -177,10 +203,12 @@ function kagit(){if(P)return;kur();sesKur();$('.gec').textContent='Kapat ✕';$(
 function erken(){return Date.now()<1798441200000;}
 function dugme(){return erken()?'':oku().ac?'<button class="ktdug" id="ktdug" type="button">'+MINI+'<span>Babanın otobüsü<small>Kutuyu yeniden aç</small></span></button>':'';}
 function bagla(){var b=document.getElementById('ktdug');if(b)b.onclick=tekrar;}
-function dugmeYenile(){var y=document.getElementById('ktyer');if(y){bicim();y.innerHTML=dugme();bagla();}}
+function dugmeYenile(){var y=document.getElementById('ktyer');if(y){bicim();y.innerHTML=dugme()+(window.KURE&&oku().ac>1?KURE.kucuk():'');bagla();}}
 /* ana ekran her çizildiğinde çağrılır. Simge giriş ekranı (ortak/giris.js) varsa önce o biter */
 var sirada=false;
 function ana(){dugmeYenile();if(erken()||oku().ac>1||P||sirada)return;var G=window.GIRIS;if(!G||!G.bitti||!G.acik){ac();return;}
  sirada=true;var f=function(){sirada=false;if(!(oku().ac>1)&&!P&&document.getElementById('ktyer'))ac();};G.bitti.then(f,f);}
-window.KUTU={ana:ana,ac:ac,tekrar:tekrar};
+/* yalnız deneme sayfası için: sahneyi ortasından başlatır */
+function dene(t){if(P)return;kur();sesKur();var k=el('<button class="kut acik" type="button">'+kutuSvg()+'</button>');P.appendChild(k);var o=orta();yer(k,o[0],o[1],o[2]);P.classList.add('ic');(t==='kure'?kureCik:hediye)();}
+window.KUTU={ana:ana,ac:ac,tekrar:tekrar,dene:dene};
 })();
