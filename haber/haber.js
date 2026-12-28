@@ -22,6 +22,7 @@ var OVUN=[
  {s:'Yarışın ortasında uyuyakaldım. Yoksa kesin geçerdim!'},
  {s:'Yumurtadan yeni çıkmıştım. O yarış sayılmaz!'}];
 var SON=[['kaplan','Sen uyuyordun patron.'],['robot','Örtüyü bile ben getirdim.'],['kaplan','Patron yalnız çay içti.']];
+var SESLI=0;                                   /* 1: kaydı olan sözler civcivin sesiyle de okunur. 0: çocuk kendisi okur, yalnız mırıltı duyulur */
 var KAH={bit:11.5,dk:20};                      /* saat 11.30'dan sonra sorulmaz; ekip 20 dakika yer */
 var KOK=(function(){try{return document.currentScript.src.replace(/[^\/]*$/,'');}catch(e){return 'haber/';}})();
 var ANASAYFA=!!(document.currentScript&&document.currentScript.hasAttribute('data-ana'));   /* ana ekran betiği data-ana ile yükler: kahvaltı kendiliğinden bakılır */
@@ -37,7 +38,7 @@ function yeni(H){var i,x;for(i=0;i<LISTE.length;i++){x=LISTE[i];if((H.id||[]).in
 /* ---- ses ---- */
 var AC=null,kayit=null;
 function sesKur(){var A=window.AudioContext||window.webkitAudioContext;if(!AC&&A)try{AC=new A();}catch(e){}if(AC&&AC.state!=='running')try{AC.resume().catch(function(){});}catch(e){}
- if(!kayit){kayit=new Audio();dosya('hosgeldin',1);}}      /* iPad'de aynı ses öğesi dokunuşta bir kez açılınca sonra kendiliğinden çalabilir */
+ if(SESLI&&!kayit){kayit=new Audio();dosya('hosgeldin',1);}}      /* iPad'de aynı ses öğesi dokunuşta bir kez açılınca sonra kendiliğinden çalabilir */
 function dosya(ad,sessiz){if(!kayit||(!sessiz&&!sesAcik()))return;try{kayit.src=KOK+'ses/'+ad+'.mp3?v=1';kayit.muted=!!sessiz;var p=kayit.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
 function ton(d,sure,f,tip,g,f2){if(!AC||!sesAcik())return;var t=AC.currentTime+.02+d,o=AC.createOscillator(),k=AC.createGain();o.type=tip;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+sure);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(g,t+.02);k.gain.exponentialRampToValueAtTime(.001,t+sure);o.connect(k);k.connect(AC.destination);o.start(t);o.stop(t+sure+.03);}
 var MIR={kaplan:120,robot:210,civ:170};
@@ -96,10 +97,10 @@ function sonra(ms,f){var n=no;setTimeout(function(){if(P&&n===no)f();},ms);}
 function kisi(k,resim,ek){var e=el('<div class="kisi '+k+' '+(ek||'')+'" data-k="'+k+'"><img alt="" src="'+KOK+'img/'+resim+'.webp?v=1"></div>');P.appendChild(e);return e;}
 function poz(k,resim){var e=$('.'+k);if(e)e.querySelector('img').src=KOK+'img/'+resim+'.webp?v=1';return e;}
 function don(k,resim){var e=$('.'+k);e.classList.remove('is');e.classList.add('don');sonra(az()?0:240,function(){poz(k,resim);});sonra(560,function(){e.classList.remove('don');});}
-function soyle(k,x,f){if(typeof x==='string')x={s:x};var e=$('.'+k),w=x.s.split(' '),a=(x.ses||x.kay)&&sesAcik()?(x.ms-500)/w.length:330,b;sil('.balon');b=el('<div class="balon" role="status">'+w.map(function(s){return '<span>'+s+'</span>';}).join(' ')+'</div>');P.appendChild(b);
- if(e)e.classList.add('kon');if(x.ses)dosya(x.ses);
- w.forEach(function(s,i){sonra(i*a,function(){if(b.children[i])b.children[i].classList.add('on');if(!x.ses&&!x.kay&&e)mir(k,Math.min(3,Math.ceil(s.length/3)));});});
- sonra(w.length*a,function(){if(e)e.classList.remove('kon');});sonra(w.length*a+(x.ek===undefined?1000:x.ek),function(){if(x.dvm)soyle(k,x.dvm,f);else if(f)f();});}
+function soyle(k,x,f){if(typeof x==='string')x={s:x};var e=$('.'+k),w=x.s.split(' '),sl=SESLI&&(x.ses||x.kay)&&sesAcik(),a=sl?(x.ms-500)/w.length:380,bek=x.ek===undefined?1000:x.ek,b;if(!sl)bek=Math.max(bek,1100+w.length*230);   /* yavaş okuyan da yetişsin */sil('.balon');b=el('<div class="balon" role="status">'+w.map(function(s){return '<span>'+s+'</span>';}).join(' ')+'</div>');P.appendChild(b);
+ if(e)e.classList.add('kon');if(sl&&x.ses)dosya(x.ses);
+ w.forEach(function(s,i){sonra(i*a,function(){if(b.children[i])b.children[i].classList.add('on');if(!sl&&e)mir(k,Math.min(3,Math.ceil(s.length/3)));});});
+ sonra(w.length*a,function(){if(e)e.classList.remove('kon');});sonra(w.length*a+bek,function(){if(x.dvm)soyle(k,x.dvm,f);else if(f)f();});}
 function alt(L){sil('.alt');var d=el('<div class="alt"></div>');L.forEach(function(x){var b=el('<button type="button" class="d'+(x[2]?' i':'')+'">'+x[0]+'</button>');b.onclick=x[1];d.appendChild(b);});P.appendChild(d);return d;}
 function kur(ad,gecilir){no++;acik=true;if(!document.getElementById('hbC')){var s=document.createElement('style');s.id='hbC';s.textContent=CSS;document.head.appendChild(s);}
  P=el('<div id="hbP" role="dialog" aria-modal="true" aria-label="'+ad+'">'+duvar()+'</div>');if(gecilir){var g=el('<button type="button" class="gec">Geç ✕</button>');g.onclick=kapat;P.appendChild(g);}
@@ -150,7 +151,7 @@ function kahvalti(){var K=deneme?{}:oku(KANAH);if(K.g!==gun())K={g:gun()};kur('�
 
 /* ---- dışarıya ---- */
 /* ana ekran çocuk seçiliyken çizildiğinde. Günde bir kez; o gün babadan kutu açıldıysa bir sahne daha çıkmaz */
-function ana(){if(acik||P)return;var H=oku(ANAH);if(H.g===gun())return;var kutu=window.KUTU&&document.getElementById('kutuP');if(kutu||!oku('bdc_kutu').ac&&window.KUTU){H.g=gun();yaz(ANAH,H);return;}
+function ana(){if(acik||P)return;var H=oku(ANAH);if(H.g===gun())return;var kutu=window.KUTU&&document.getElementById('kutuP');if(kutu||window.KUTU&&(oku('bdc_kutu').ac||0)<2){H.g=gun();yaz(ANAH,H);return;}
  var x=yeni(H),n=H.n||0;H.g=gun();H.n=n+1;if(x)(H.id=H.id||[]).push(x.id);yaz(ANAH,H);sesKur();if(typeof window.KUTU_SUS==='function')window.KUTU_SUS();if(x)yenilik(x,n);else izin(n);}
 /* sayfa açılınca, oyuncu seçilmeden önce */
 function sabah(){if(!acik&&!P&&kahGerek())kahvalti();}
