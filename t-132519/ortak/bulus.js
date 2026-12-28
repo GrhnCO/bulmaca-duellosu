@@ -9,6 +9,8 @@ var LISTE = [
   {id:'heli-kutu', oyun:'tank3d', gordun:'Helikopter havadayken yerdeki kutular kırılıyordu.', simdi:'Helikopter kutuların üstünden uçuyor. Vurursan kutu kırılıyor, altın çıkıyor.', resim:'kutu', dene:'Helikopterle dene'},
   {id:'korna', oyun:'kamyon', kapak:'Kamyonun kornasını beğenmemiştin. Bak ne oldu!', baslik:'Söyledin, değişti!', sol:'Sen söyledin', gordun:'Kamyonun eski kornası hoşuna gitmedi.', simdi:'Artık babanın otobüsünün kornası çalıyor!', ov:'Dikkatli dinledin ve söyledin. Oyun senin sayende güzelleşti!', resim:'korna', cal:'Kornayı çal'}
 ];
+/* bugünkü iki buluş 28.12.2026 saat 10.00'da (Türkiye) görünür; öncesinde çıkmaz, görüldü sayılmaz */
+function erken(){ return Date.now() < 1798441200000; }
 var A = 'bd_bulus', kok = (document.currentScript.src||'').replace(/bulus\.js.*$/, 'bulus/'), acik = null;
 function oku(){ try { return JSON.parse(localStorage.getItem(A)||'{}')||{}; } catch(e){ return {}; } }
 function gordu(id){ var o = oku(); if (!o[id]) o[id] = Date.now(); try { localStorage.setItem(A, JSON.stringify(o)); } catch(e){} }
@@ -38,10 +40,10 @@ function goster(L, o, yeni){ o = o||{}; if (!L.length || acik) return false; aci
   /* önce kapak: dokunuş olmadan tablet ses çalmaz */
   var kp = ekran('<div class="bp" style="max-width:560px">'+ROZET+'<h2>Hata Avcısı Tofita-san!</h2><p>'+(L[0].kapak||'Oyunda bir hata bulmuştun. Bak ne oldu!')+'</p><div class="bb"><button class="ana" data-a>Göster</button></div></div>'); if (o.dokun) dokun(kp); kp.querySelector('[data-a]').onclick = kart; return true; }
 window.BULUS = {
-  yeni:function(oyun, o){ if (baba()) return false; var g = oku(); return goster(liste(oyun).filter(function(b){ return !g[b.id]; }), o, true); },
+  yeni:function(oyun, o){ if (erken() || baba()) return false; var g = oku(); return goster(liste(oyun).filter(function(b){ return !g[b.id]; }), o, true); },
   hepsi:function(oyun, o){ return goster(liste(oyun), o, false); },
   ilk:function(oyun, o){ return goster(liste(oyun), o, true); },
-  gorulen:function(oyun){ var g = oku(); return liste(oyun).filter(function(b){ return g[b.id]; }).length; },
+  gorulen:function(oyun){ if (erken()) return 0; var g = oku(); return liste(oyun).filter(function(b){ return g[b.id]; }).length; },
   acik:function(){ return !!acik; }
 };
 })();

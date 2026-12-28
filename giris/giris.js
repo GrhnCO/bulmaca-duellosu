@@ -101,7 +101,8 @@ var sor=/[?&]giris=([a-z]+)/.exec(location.search),deneme=sor&&SAHNE[sor[1]]?sor
 var uyg=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 var gordu=false;try{gordu=sessionStorage.getItem('giris')==='1';}catch(e){}
 var tamam,G=window.GIRIS={acik:false,git:'',bitti:new Promise(function(r){tamam=r;}),haftaSahnesi:haftaSahnesi,sahneler:Object.keys(SAHNE)};
-if(!deneme&&(!uyg||gordu)){tamam();return;}
+if(!deneme&&(!uyg||gordu||Date.now()<1798441200000)){   /* 28.12.2026 10.00'dan önce çıkmaz */
+  tamam();return;}
 try{sessionStorage.setItem('giris','1');}catch(e){}
 
 var s=SAHNE[deneme||haftaSahnesi(new Date())](),el=document.createElement('div'),cerceve=document.createElement('div'),kapandi=false,sayac;
