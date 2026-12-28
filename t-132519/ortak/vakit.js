@@ -21,7 +21,7 @@ function gun(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+
 function oku(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:null;}catch(e){return null;}}
 function yaz(V){try{localStorage.setItem(V.dn?DNAH:ANAH,JSON.stringify(V));}catch(e){}}
 function sifirla(V){V.g=gun();V.s=0;V.ek=0;V.srb=0;V.bb=0;V.an=0;V.dr='';delete V.bo;delete V.bs;delete V.ds;delete V.gv;return V;}
-function isVar(V){if(V.dn)return true;var k=oku('bdc_gorev')||{n:0};return (k.n||0)<IS_SAYISI&&k.g!==gun();}
+function isVar(V){if(V.dn)return true;if(Date.now()<1798452000000)return false;/* 28.12.2026 13.00'te açıldı */var k=oku('bdc_gorev')||{n:0};return (k.n||0)<IS_SAYISI&&k.g!==gun();}
 function ana(){var V=oku(ANAH)||sifirla({ac:0,L:45,ses:1});if(V.g!==gun())sifirla(V);return V;}
 function al(){var D=oku(DNAH);if(D){if(Date.now()-D.dn<DN_SURE)return D;localStorage.removeItem(DNAH);}return ana();}
 function sinir(V){return (V.L+(V.ek||0))*60;}
