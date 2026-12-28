@@ -142,12 +142,14 @@ function gidis(){sus();yaz();sil('.is,.alt,.gec');P.classList.remove('ic');balon
 function tekrar(){if(P)return;ac();$('.gec').textContent='Gizli iş ➜';$('.gec').onclick=function(){sus();P.remove();P=null;kagit();};}
 function kagit(){if(P)return;kur();sesKur();$('.gec').textContent='Kapat ✕';$('.gec').onclick=kapat;P.classList.add('ic');P.appendChild(el(isKagit()));$('.is').style.top='36%';
  var b=korna();b.style.top='72%';b.style.left='50%';b.style.width='min(44vw,240px,30vh)';P.appendChild(b);if(KAYIT){alt([['Dinle',konus,1]]);b.style.top='70%';}try{b.focus({preventScroll:true});}catch(e){}}
-function dugme(){return oku().ac?'<button class="ktdug" id="ktdug" type="button">'+MINI+'<span>Babanın otobüsü<small>Kutuyu yeniden aç</small></span></button>':'';}
+/* yenilikler 28.12.2026 saat 10.00'da (Türkiye) görünür; öncesinde sahne ve düğme yok, kayıt da yazılmaz */
+function erken(){return Date.now()<1798441200000;}
+function dugme(){return erken()?'':oku().ac?'<button class="ktdug" id="ktdug" type="button">'+MINI+'<span>Babanın otobüsü<small>Kutuyu yeniden aç</small></span></button>':'';}
 function bagla(){var b=document.getElementById('ktdug');if(b)b.onclick=tekrar;}
 function dugmeYenile(){var y=document.getElementById('ktyer');if(y){y.innerHTML=dugme();bagla();}}
 /* ana ekran her çizildiğinde çağrılır. Simge giriş ekranı (ortak/giris.js) varsa önce o biter */
 var sirada=false;
-function ana(){dugmeYenile();if(oku().ac>1||P||sirada)return;var G=window.GIRIS;if(!G||!G.bitti||!G.acik){ac();return;}
+function ana(){dugmeYenile();if(erken()||oku().ac>1||P||sirada)return;var G=window.GIRIS;if(!G||!G.bitti||!G.acik){ac();return;}
  sirada=true;var f=function(){sirada=false;if(!(oku().ac>1)&&!P&&document.getElementById('ktyer'))ac();};G.bitti.then(f,f);}
 window.KUTU={ana:ana,ac:ac,tekrar:tekrar};
 })();

@@ -3,7 +3,11 @@
 (function(){
 'use strict';
 var son=null;
+/* 28.12.2026 saat 10.00'a (Türkiye) kadar kamyonun eski kornası */
+function eski(A,yer){var t=A.currentTime;[[330,.12],[415,.1]].forEach(function(n){var o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=n[0];o.connect(g);g.connect(yer||A.destination);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(n[1],t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.start(t);o.stop(t+.55);});}
 window.KORNA_CAL=function(A,yer,guc){
+ if(Date.now()<1798441200000){eski(A,yer);return;}
  var t=A.currentTime+.01,g=guc||.1,an=A.createGain(),s=A.createBiquadFilter();
  if(son)try{son.gain.cancelScheduledValues(t);son.gain.setValueAtTime(son.gain.value,t);son.gain.linearRampToValueAtTime(0,t+.03);}catch(e){}
  son=an;s.type='lowpass';s.frequency.value=1500;s.connect(an);an.connect(yer||A.destination);
