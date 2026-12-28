@@ -88,7 +88,7 @@ function kamyon(p,t){var s='',i;for(i=0;i<p;i++)s+=palet(26+(i%2)*106,112-(i>>1)
 function kamera(k){if(!k){$('.kam').style.transform='';return;}var a=innerWidth/innerHeight,vw=Math.min(1200,800*a),vh=Math.min(800,1200/a),ox=1200-vw,oy=(800-vh)/2,z=k[0];
  var x=ox+vw/2-z*k[1],y=oy+vh/2-z*k[2];x=Math.min(ox+400*z,Math.max(1200-1600*z,x));y=Math.min(oy+160*z,y);$('.kam').style.transform='translate('+x+'px,'+y+'px) scale('+z+')';}
 function kisi(k,y){var e=$('.kisi[data-k="'+k+'"]');[].forEach.call(G.querySelectorAll('.kisi'),function(o){o.classList.remove('kon');if(o!==e)o.classList.remove('on');});if(!e){e=el('<div class="kisi '+y+'" data-k="'+k+'"><img src="img/'+k+'.webp?v=1" alt=""></div>');G.appendChild(e);void e.offsetWidth;}e.classList.add('on');return e;}
-/* söz kelime kelime, yavaş açılır; kendiliğinden geçmez. "Okudum" düğmesi yazı bittikten sonra çıkar, basınca f çağrılır: okuma hızını kendisi belirler (Gürhan 28.12) */
+/* söz kelime kelime, yavaş açılır; kendiliğinden geçmez. "Okudum" düğmesi yazı bittikten sonra çıkar, basınca f çağrılır: okuma hızını kendisi belirler (28.12) */
 function soyle(x,f){var e=kisi(x.k,x.y),w=x.s.split(' '),ad=650,b;sil('.balon');
  b=el('<div class="balon" role="status"><p>'+w.map(function(s){return '<span>'+s+'</span>';}).join(' ')+'</p><button type="button" class="oku">Okudum ▶</button></div>');G.appendChild(b);var d=b.querySelector('button'),K=b.querySelectorAll('span'),bas=false;
  d.onclick=function(){if(bas||!d.classList.contains('on'))return;bas=true;CAL.kon();f();};
