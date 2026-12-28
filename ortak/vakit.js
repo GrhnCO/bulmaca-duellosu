@@ -139,5 +139,8 @@ function basla(){
 }
 window.VAKIT={ana:ana,yaz:yaz,sinir:sinir,uzat:uzat,sifirla:sifirla,pinDogru:pinDogru,goster:goster,sesKur:sesKur,DNAH:DNAH,
  deneme:function(L){var V=sifirla({ac:1,L:L||45,ses:ana().ses,dn:Date.now()});yaz(V);}};
+/* hafta sonu sabahı oyun sayfası akşamdan açık kaldıysa da önce ana ekrandaki kahvaltı görünür (haber/haber.js, aynı saatler) */
+function kahvalti(){var d=new Date(),h=d.getHours()+d.getMinutes()/60,k=oku('bdc_kahvalti')||{};if(!document.hidden&&ana().ac&&(d.getDay()===0||d.getDay()===6)&&h>=4&&h<11.5&&!(k.g===gun()&&k.ok))location.replace(KOK+'../');}
+if(!window.VAKIT_ELLE&&!(window.OYUNCU&&window.OYUNCU.simdi)){kahvalti();document.addEventListener('visibilitychange',kahvalti);}
 if(!window.VAKIT_ELLE&&!(window.OYUNCU&&window.OYUNCU.simdi))basla();/* Baba oynarken çocuğun süresi işlemez */
 })();

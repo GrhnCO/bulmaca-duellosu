@@ -276,6 +276,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <script src="ortak/yildiz.js?v=2"></script>
 <script src="ortak/sure.js?v=4"></script>
 <script src="kutu/kutu.js?v=5"></script>
+<script src="haber/haber.js?v=2" data-ana></script>
 <script>
 /* ---------- rastgelelik (kodla aynı sorular) ---------- */
 function seedFrom(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;}
@@ -1470,6 +1471,7 @@ function renderStart(){stopTimer();if(typeof sesDur==='function'&&typeof TK!=='u
   (w?homeTiles(w):'')+(w==='ali'?'<div id="ktyer"></div>':'')+'<div class="surumk">'+surumDugme(1)+'</div></div>';
  /* babadan kutu (kutu/kutu.js): bir kez kendiliğinden açılır, sonra düğmesi kalır */
  if(w==='ali'&&window.KUTU){window.KUTU_SUS=sesDur;KUTU.ana();}
+ if(w==='ali'&&window.HABER)HABER.ana();
  const close=()=>{S.open=null;};
  app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{sync();const id=b.dataset.acc;S.open=S.open===id?null:id;if(S.open==='game')ktSay();if(S.open!=='who')S.add=0;renderStart();const el=app.querySelector('.ar.op');if(el)el.scrollIntoView({block:'start'});});
  document.getElementById('help').onclick=()=>renderHelp(0);
