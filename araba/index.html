@@ -89,6 +89,7 @@ input,textarea,select{-webkit-user-select:text!important;user-select:text!import
 <div id="app"></div>
 <script src="../ortak/renk.js?v=1"></script>
 <script src="../ortak/cikis.js?v=9"></script>
+<script src="../ortak/okuma.js?v=1"></script>
 <script>
 /* ===== Akıllı Araba Kupası · saf üreticiler (node ile test edilir) ===== */
 var SURUM='Akıllı Araba Kupası · Sürüm 4.22 · 27 Ara 2026';
@@ -411,27 +412,11 @@ if(typeof document!=='undefined'){
    var mel=[523,587,659,784,659,587,523,440,392,440,523,587,659,587,523,0];var bas=[131,0,0,0,175,0,0,0,196,0,0,0,131,0,0,0];
    this.mz=setInterval(function(){var i=n.adim++%16;if(mel[i])n.nota(mel[i],0,.32,'triangle',.28);if(bas[i])n.nota(bas[i],0,.8,'sine',.35);},300);},
   muzikDur:function(){if(this.mz){clearInterval(this.mz);this.mz=null;}},
-  temiz:function(m){return String(m).replace(/<[^>]*>/g,' ').replace(/[^\p{L}\p{N}\s.,!?'’:;()-]/gu,' ').replace(/\s+/g,' ').trim();},
-  /* Mırmır'ın sesi (ElevenLabs kayıtları). oku(metin, parcalar): parça 'araba_…' anahtarı ya da düz metin.
-     Bilinen cümle kayıttan çalar; bilinmeyen parça ya da açılamayan dosya eski cihaz sesiyle okunur. */
-  MIRMIR:{"araba_takildin": "Takıldın mı? Yardım edeyim mi?", "araba_bir_daha": "Bir kez daha göstereyim, iyi bak!", "araba_gosterdim": "Bir kez gösterdim. Şimdi aklına gelen yerlere dokun, olur!", "araba_super": "Süper!", "araba_super_nitro": "Süper! Bir de nitro kazandın!", "araba_neredeyse": "Neredeyse! Birlikte bakalım.", "araba_duo_tofita": "Tofita-san kazandı! Altın kupa Tofita-san'a!", "araba_duo_baba": "Baba kazandı! Tofita-san da çok iyi sürdü! Gümüş kupa Tofita-san'a!", "araba_yer_1": "Birinci oldun! Altın kupa!", "araba_yer_2": "İkinci oldun! Harika yarış! Gümüş kupa!", "araba_yer_3": "Üçüncü oldun! Harika yarış! Bronz kupa!", "araba_yer_4": "Dördüncü oldun! Harika yarış! Bronz kupa!", "araba_yeni_arac": "Yeni araç açıldı!", "araba_q_dikiz": "Dikiz aynasında bu araba nasıl görünür?", "araba_q_otopark": "Bizim araba otoparka girdi, döndü. Hangisi bizim araba?", "araba_q_kat1": "Kâğıdı ikiye katladık, delik açtık. Açınca delikler nerede?", "araba_q_kat2": "Kâğıdı iki kez katladık, delik açtık. Açınca delikler nerede?", "araba_a_dikiz": "Aynada sağ ile sol yer değiştirir; sarı şerit öbür yana geçer.", "araba_a_otopark": "Bizim arabada sarı şerit hep sol yanda. Ötekiler aynadaki gibi ters.", "araba_a_kat": "Açınca her deliğin bir de ayna eşi olur: katlama çizgisinin öbür yanında, aynı uzaklıkta."},
-  norm:function(t){return this.temiz(t).toLocaleLowerCase('tr').replace(/[.,!?'’:;()-]/g,' ').replace(/\s+/g,' ').trim();},
-  parcala:function(m){var n=this.norm(m),M=this.MIRMIR,self=this,ks=Object.keys(M).map(function(k){return [k,self.norm(M[k])];}).sort(function(a,b){return b[1].length-a[1].length;});
-   var out=[],buf='';while(n.length){var h=null;for(var i=0;i<ks.length;i++){var x=ks[i][1];if(n.indexOf(x)===0&&(n.length===x.length||n[x.length]===' ')){h=ks[i];break;}}
-    if(h){if(buf.trim())out.push({t:buf.trim()});buf='';out.push({k:h[0]});n=n.slice(h[1].length).trim();}else{var sp=n.indexOf(' ');buf+=' '+(sp<0?n:n.slice(0,sp));n=sp<0?'':n.slice(sp+1);}}
-   if(buf.trim())out.push({t:buf.trim()});return out;},
-  oku:function(m,parcalar){if(!this.acik('ay_anlatim'))return;this.sus();var self=this,liste=[];
-   (parcalar||[m]).forEach(function(p){if(/^araba_/.test(p)&&self.MIRMIR[p])liste.push({k:p});else liste=liste.concat(self.parcala(p));});
-   var no=++this.sira;var vol=LS.al('ay_seviye')==='orta'?1:0.6;
-   function sonraki(i){if(no!==self.sira||i>=liste.length)return;var x=liste[i];
-    if(x.k){var a=new Audio('../ses/oyun/'+x.k+'.mp3');a.volume=vol;self.cal=a;var bitti=false;var git=function(){if(bitti)return;bitti=true;sonraki(i+1);};
-     var dus=function(){if(bitti)return;bitti=true;self.cihaz(self.MIRMIR[x.k],function(){sonraki(i+1);});};a.onended=git;a.onerror=dus;var pr=a.play();if(pr&&pr.catch)pr.catch(dus);}
-    else self.cihaz(x.t,function(){sonraki(i+1);});}
-   sonraki(0);},
+  /* Yazılar ve sorular sesli okunmaz, çocuk kendisi okur. Yalnız Mırmır'ın kısa tepkileri (kayıt) çalar; kayıt açılamazsa sessiz geçer. */
+  tepki:function(ks){if(!this.acik('ay_anlatim'))return;this.sus();var self=this,no=++this.sira,vol=LS.al('ay_seviye')==='orta'?1:0.6;
+   (function sonraki(i){if(no!==self.sira||i>=ks.length)return;try{var a=new Audio('../ses/oyun/'+ks[i]+'.mp3');a.volume=vol;self.cal=a;a.onended=function(){sonraki(i+1);};var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}})(0);},
   sira:0,cal:null,
-  cihaz:function(m,bitince){if(!window.speechSynthesis){if(bitince)bitince();return;}try{var u=new SpeechSynthesisUtterance(this.temiz(m));if(bitince){u.onend=bitince;u.onerror=bitince;}u.lang='tr-TR';u.rate=0.92;
-   u.volume=LS.al('ay_seviye')==='orta'?1:0.6;var v=speechSynthesis.getVoices().filter(function(x){return /^tr/i.test(x.lang);})[0];if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}},
-  sus:function(){this.sira++;try{if(this.cal){this.cal.pause();this.cal.onerror=null;this.cal=null;}window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+  sus:function(){this.sira++;if(this.cal){try{this.cal.pause();}catch(e){}this.cal=null;}}
  };
  document.addEventListener('pointerdown',function(){SES.ac();if(S.ekran==='ana'||S.ekran==='yaris')SES.muzikBasla();},{once:true});
  function T(){return TEMALAR[LS.al('ay_tema')]||TEMALAR.araba;}
@@ -490,7 +475,6 @@ if(typeof document!=='undefined'){
   var oyn=S.duo?S.i%2:0;S.oyn=oyn;var dd=Math.min(5,dz(z,tip)+(oyn?1:0));
   var q=uret(tip,dd,soruSeed(S.seedB,S.i),sekilSec(S.donmeBas+S.donmeBuBolum,soruSeed(S.seedB,S.i)));S.q=q;S.ekran='soru';S.cevaplandi=false;
   if(tip==='hafiza')hafizaGoster(q);else if(tip==='donme')donmeGoster(q);else oruntuGoster(q);
-  SES.oku(M(q.metin));
  }
 
  function hafizaGoster(q){
@@ -581,14 +565,14 @@ if(typeof document!=='undefined'){
  function botKapat(){var b=document.getElementById('bot');if(b)b.remove();}
  function botGoster(metin,dugmeler){
   botKapat();var d=document.createElement('div');d.className='bot';d.id='bot';
-  d.innerHTML='<div class="resim'+(sakinMi()?'':' bob')+'">'+botCiz()+'</div><div class="balon"><b>Mastra Bot:</b> '+metin+'<div id="botd"></div></div>';SES.oku(metin);
+  d.innerHTML='<div class="resim'+(sakinMi()?'':' bob')+'">'+botCiz()+'</div><div class="balon"><b>Mastra Bot:</b> '+metin+'<div id="botd"></div></div>';
   var sq=APP.querySelector('.soru');if(sq&&sq.parentNode)sq.parentNode.insertBefore(d,sq.nextSibling);else APP.appendChild(d);var bd=d.querySelector('#botd');
   (dugmeler||[['Tamam',botKapat]]).forEach(function(x){var b=document.createElement('button');b.textContent=x[0];b.onclick=x[1];bd.appendChild(b);});
  }
  /* takılınca: 25 sn cevap yoksa yardımcı kendiliğinden sorar */
  function yardimDugme(){
-  var yer=document.createElement('div');yer.className='satir';yer.innerHTML='<button id="dinle" style="font-size:18px;padding:8px 16px">🔈 Dinle</button><button id="yardim" style="font-size:18px;padding:8px 16px">🤖 Mastra Bot, yardım et</button>';
-  APP.appendChild(yer);document.getElementById('dinle').onclick=function(){var t=APP.querySelector('.soru');SES.oku(t?t.textContent:'');};document.getElementById('yardim').onclick=function(){if(S.yardimFn)S.yardimFn();};
+  var yer=document.createElement('div');yer.className='satir';yer.innerHTML='<button id="yardim" style="font-size:18px;padding:8px 16px">🤖 Mastra Bot, yardım et</button>';
+  APP.appendChild(yer);document.getElementById('yardim').onclick=function(){if(S.yardimFn)S.yardimFn();};
   SAAT.iptal(S.botZam);var q=S.q;
   S.botZam=SAAT.sonra(function(){if(S.q!==q||S.cevaplandi||S.ekran!=='soru')return;
    botGoster('Takıldın mı? Yardım edeyim mi?',[['Evet',function(){if(S.yardimFn)S.yardimFn();}],['Kendim yaparım',botKapat]]);},25000);
@@ -618,14 +602,15 @@ if(typeof document!=='undefined'){
   logEkle({gun:bugun(),t:Date.now(),tip:q.tip,tur:q.tur||'',sekil:q.sekil||'',d:q.d,b:S.bolum,dogru:dogru?1:0,sure:S.qBas?Date.now()-S.qBas:0,
    ipucu:S.ipAcildi?1:0,oyuncu:babaSira?'baba':'',duo:S.duo?1:0,ele:q.tip==='donme'?APP.querySelectorAll('.secK.elendi').length:0});
   yarimYaz(S.i+1);
+  var babaKim=babaSira||(window.OYUNCU&&OYUNCU.simdi==='baba'),ov=window.OKU&&!babaKim&&S.qBas&&OKU.yeter(Date.now()-S.qBas,q.metin)?OKU.sira():null;
   var bas=dogru?(nitroKazan?'Süper! ⭐ + 🚀 nitro':'Süper! ⭐'):'Neredeyse! Birlikte bakalım.';
   var acik=dogru?'':'<p>'+M(q.acik)+'</p>';
   if(dogru&&q.tip!=='hafiza')acik='<p style="font-size:18px">'+M(q.acik)+'</p>';
   var d=document.createElement('div');d.className='geri';
   if(!dogru)acik='<div style="display:flex;gap:10px;align-items:center;justify-content:center;text-align:left"><div style="width:70px;flex:none">'+botCiz()+'</div>'+acik.replace('<p>','<p><b>Mastra Bot:</b> ')+'</div>';
-  d.innerHTML='<div class="panel"><div class="baslik">'+bas+'</div>'+rozetMsg+acik+'<button class="buyuk" id="devam">Devam ▶</button></div>';
-  document.body.appendChild(d);SES.efekt(dogru?'dogru':'yumusak');SES.oku(bas+'. '+(dogru?'':M(q.acik)),dogru?[nitroKazan?'araba_super_nitro':'araba_super']:['araba_neredeyse',M(q.acik)]);
-  document.getElementById('devam').onclick=function(){SES.sus();d.remove();S.i++;if(S.i<S.plan.length)gec(soruGoster);else gec(S.duo?duoYaris:yarisEkran);};
+  d.innerHTML='<div class="panel"><div class="baslik">'+bas+'</div>'+(ov?OKU.satir(ov):'')+rozetMsg+acik+'<button class="buyuk" id="devam">Devam ▶</button></div>';
+  document.body.appendChild(d);SES.efekt(dogru?'dogru':'yumusak');SES.tepki([dogru?(nitroKazan?'araba_super_nitro':'araba_super'):'araba_neredeyse']);if(window.OKU&&!babaKim)OKU.bas(d.textContent);
+  document.getElementById('devam').onclick=function(){SES.sus();if(window.OKU&&!babaKim)OKU.bitti();d.remove();S.i++;if(S.i<S.plan.length)gec(soruGoster);else gec(S.duo?duoYaris:yarisEkran);};
  }
 
  /* ===== Yarış: arka plan durur, yalnız arabalar ilerler ===== */
@@ -735,7 +720,7 @@ if(typeof document!=='undefined'){
   var bas=kaz===0?'Tofita-san kazandı! 🎉':'Baba kazandı! Tofita-san da çok iyi sürdü!';
   var h='<div class="kart" style="text-align:center"><h2>'+bas+'</h2><p style="font-size:24px">'+(kaz===0?'Altın kupa 🏆':'Gümüş kupa 🥈')+' Tofita-san’a!</p>'+
    '<p>🧒 Tofita-san ⭐ '+S.py[0]+' · 👨 Baba ⭐ '+S.py[1]+'</p><div class="satir"><button class="buyuk" id="tekrar">🔁 Bir daha</button><button id="ana">🏠 Ana sayfa</button></div></div>';
-  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.oku(bas,[kaz===0?'araba_duo_tofita':'araba_duo_baba']);
+  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.tepki([kaz===0?'araba_duo_tofita':'araba_duo_baba']);
   document.getElementById('tekrar').onclick=function(){gec(duoBasla);};
   document.getElementById('ana').onclick=function(){gec(anaEkran);};
  }
@@ -752,7 +737,7 @@ if(typeof document!=='undefined'){
    '<p>Bu bölümde ⭐ '+S.yildiz+' yıldız, 🚀 '+S.nitro+' nitro topladın. Yolda '+(S.yildizSay||0)+' yıldız aldın.</p>';
   if(yeni)h+='<p><b>Yeni araba açıldı:</b> '+yeni.ad+'</p><div style="max-width:260px;margin:0 auto">'+T().ciz(yeni.r,yeni.s,false,true)+'</div>';
   h+='<div class="satir"><button class="buyuk" id="sonraki">▶ Bölüm '+(S.bolum+1)+'</button><button id="ana">🏠 Ana sayfa</button>'+(yeni?'<button id="gj">🚗 Garaja git</button>':'')+'</div></div>';
-  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.oku(bas+' '+ad+(yeni?'. Yeni araç açıldı: '+yeni.ad:''),['araba_yer_'+Math.min(yer,4)].concat(yeni?['araba_yeni_arac']:[]));
+  APP.innerHTML=h+surumYaz();SES.muzikDur();SES.efekt('kupa');SES.tepki(['araba_yer_'+Math.min(yer,4)].concat(yeni?['araba_yeni_arac']:[]));
   if(!sakinMi()){var sk=document.getElementById('sk');var renk=['#FFB74D','#81C784','#64B5F6','#F06292','#FFF176'];for(var i=0;i<14;i++){var c=document.createElement('div');c.className='konfeti';c.style.left=(5+i*6.6)+'%';c.style.background=renk[i%5];c.style.animationDelay=(i%5*0.25)+'s';sk.appendChild(c);}}
   document.getElementById('sonraki').onclick=function(){gec(bolumBasla);};
   document.getElementById('ana').onclick=function(){gec(anaEkran);};
@@ -780,7 +765,7 @@ if(typeof document!=='undefined'){
   S.ekran='ayar';var k=kayitAl();var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var h='<h2>⚙️ Ayarlar</h2><div class="kart"><p><b>Sakin ekran:</b> '+(sakinMi()?'AÇIK':'kapalı')+(rm?' (cihazda “Hareketi azalt” açık)':'')+'</p>'+
    '<p style="font-size:17px">Açıkken sallanma, toz ve konfeti olmaz.</p><button id="sakin" '+(rm?'disabled':'')+'>'+(sakinMi()?'Kapat':'Aç')+'</button></div>'+
-   '<div class="kart"><p><b>Ses</b></p>'+[['ay_muzik','Müzik'],['ay_efekt','Ses efektleri'],['ay_anlatim','Sesli anlatım']].map(function(x){return '<button data-ses="'+x[0]+'" style="font-size:18px;margin:4px">'+x[1]+': '+(SES.acik(x[0])?'AÇIK':'kapalı')+'</button>';}).join('')+
+   '<div class="kart"><p><b>Ses</b></p>'+[['ay_muzik','Müzik'],['ay_efekt','Ses efektleri'],['ay_anlatim','Mırmır’ın sesi']].map(function(x){return '<button data-ses="'+x[0]+'" style="font-size:18px;margin:4px">'+x[1]+': '+(SES.acik(x[0])?'AÇIK':'kapalı')+'</button>';}).join('')+
    '<button id="seviye" style="font-size:18px;margin:4px">Ses: '+(LS.al('ay_seviye')==='orta'?'orta':'kısık')+'</button></div>'+
    '<div class="kart"><p><b>Kayıtlarımı kopyala</b></p><p style="font-size:17px">Bu kodu sakla. Başka cihazda “Kayıt yükle” ile geri gelir. Hiçbir şey silinmez, birleşir.</p>'+
    '<button id="kopya">📋 Kodu göster ve kopyala</button><textarea id="kod" readonly style="display:none;margin-top:8px"></textarea></div>'+
