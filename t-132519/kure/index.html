@@ -21,6 +21,10 @@ button.s small{display:block;font-weight:600;font-size:16px;color:#566476;margin
 <button class="s" data-k="sofor">Korna ve kapıyı açan şoför</button>
 <button class="s" data-g="*">Küre, oyundaki sırasıyla<small>Çoğu normal, arada komiklik olur</small></button>
 <p style="margin-top:22px">Komiklikler tek tek. Açılınca küreye dokun.</p>
+<button class="s" data-g="kartopu">Kartopu<small>Yeni</small></button>
+<button class="s" data-g="penguen">Bere seven penguen<small>Yeni</small></button>
+<button class="s" data-g="hapsirik">Büyük hapşırık<small>Yeni</small></button>
+<button class="s" data-g="melek">Kar meleği<small>Yeni</small></button>
 <button class="s" data-g="titre">Baba üşüyor</button>
 <button class="s" data-g="dus">Baba cama düşüp yapışıyor</button>
 <button class="s" data-g="semsiye">Şemsiye ve kardan adamlar</button>
@@ -31,7 +35,7 @@ button.s small{display:block;font-weight:600;font-size:16px;color:#566476;margin
 <script>/* kayıtlara yazma: bu sayfada hiçbir şey saklanmaz */
 (function(){var y={},g=Storage.prototype.getItem;Storage.prototype.setItem=function(k,v){y[k]=String(v);};Storage.prototype.getItem=function(k){return k in y?y[k]:k.indexOf('bdc_ku')===0?null:g.call(this,k);};})();</script>
 <script src="../../ortak/okuma.js"></script>
-<script src="kure/kure.js?v=1"></script>
+<script src="kure/kure.js?v=2"></script>
 <script src="kutu/kutu.js?v=1"></script>
 <script>
 document.querySelectorAll('.s').forEach(function(b){b.onclick=function(){var k=b.dataset.k,g=b.dataset.g;if(k==='ac')KUTU.ac();else if(k)KUTU.dene(k);else KURE.ac(g==='*'?undefined:g);};});
