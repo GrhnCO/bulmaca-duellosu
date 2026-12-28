@@ -78,10 +78,10 @@ var CSS='#kutuP{position:fixed;inset:0;z-index:9300;overflow:hidden;background:l
 '#kutuP button.d{font:inherit;font-size:clamp(21px,3vw,27px);border:0;border-radius:20px;background:#e0660f;color:#fff;padding:14px 28px;min-height:58px;box-shadow:0 5px 0 #a8480a;cursor:pointer}#kutuP .alt{position:absolute;left:50%;bottom:max(3.5vh,18px);transform:translateX(-50%);display:flex;gap:12px;width:max-content;max-width:94vw}#kutuP .alt.sol{left:auto;right:calc(100vw - var(--sol,40vw));transform:none}'+
 '#kutuP button.i{background:#fce6d3;color:#5a2e0e;box-shadow:0 5px 0 #c9a582}#kutuP .gec{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font:inherit;font-size:17px;border:0;border-radius:22px;min-height:44px;padding:8px 16px;background:rgba(255,253,247,.88);color:#3a2418;cursor:pointer;z-index:5}@media(max-width:760px){#kutuP .balon{top:68px}}'+
 '#kutuP .korna{position:absolute;left:50%;top:34%;width:min(62vw,360px,44vh);transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.kt-top{transform-box:fill-box;transform-origin:100% 50%;transition:transform .12s}.bas .kt-top{transform:scale(.72,.86)}'+
-'#kutuP .is{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-1.2deg);width:min(88vw,560px);background:#fbf4e4;border-radius:6px;padding:26px 28px 22px;box-shadow:0 12px 30px rgba(10,16,34,.4);font-size:clamp(22px,3.3vw,29px);line-height:1.35}#kutuP .is h2{margin:0 0 10px;font-size:1.15em;color:#a63d3d}#kutuP .is p{margin:0 0 10px}#kutuP .is .im{text-align:right;font-size:.8em;margin:0;color:#6b5a48}'+
+'#kutuP .is{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-1.2deg);width:min(88vw,560px);background:#fbf4e4;border-radius:6px;padding:26px 28px 22px;box-shadow:0 12px 30px rgba(10,16,34,.4);font-size:clamp(20px,2.9vw,26px);line-height:1.32}#kutuP .is h2{margin:0 0 10px;font-size:1.15em;color:#a63d3d}#kutuP .is p{margin:0 0 10px}#kutuP .is .im{text-align:right;font-size:.8em;margin:0;color:#6b5a48}'+
 '#kutuP button:focus-visible,.ktdug:focus-visible{outline:4px solid #f0b23c;outline-offset:3px}'+
 '.ktdug{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;border:0;border-radius:20px;background:#dcebea;color:#173f3e;padding:10px 16px;min-height:62px;font:800 19px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;cursor:pointer}.ktdug svg{width:62px;flex:none}.ktdug small{display:block;font-size:15px;font-weight:700}'+
-'@media(max-height:500px){#kutuP .korna{left:57%;top:50%}#kutuP .is{max-width:58vw;padding:16px 22px 12px;font-size:21px}}'+
+'@media(max-height:500px){#kutuP .korna{left:57%;top:50%}#kutuP .is{max-width:58vw;padding:12px 20px 8px;font-size:17px}}'+
 '@media(prefers-reduced-motion:reduce){#kutuP,#kutuP *{animation:none!important;transition:none!important}}';
 
 /* ---- sahne ---- */
@@ -134,7 +134,7 @@ function hediye(){sil('.esya');var k=$('.kut');k.style.pointerEvents='none';oyna
  P.appendChild(b);oynat(b,[{transform:'translate(-50%,-10%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],700);balon('Otobüsün kornasını söktüm, sana yolladım!','Dokun, çal');}
 
 /* 4. gizli iş */
-function isKagit(){return '<div class="is"><h2>Gizli iş</h2><p>Üssümüzün ilk odası ne olsun?</p><p>Kâğıda çiz, akşam bana göster.</p><p class="im">Ortağın, Baba</p></div>';}
+function isKagit(){return '<div class="is"><h2>Gizli iş</h2><p>Tankımız, helikopterimiz nerede uyuyacak? Bize gizli bir üs lazım!</p><p><b>İlk odası ne olsun?</b> Garaj mı, muz deposu mu, bambaşka bir şey mi?</p><p>Kâğıda çiz, akşam bana göster.</p><p class="im">Ortağın, Baba</p></div>';}
 function is(){sil('.korna,.balon,.alt,.sofor');P.classList.add('ic');P.appendChild(el(isKagit()));var L=[['Anlaştık ortak!',gidis]];if(KAYIT)L.unshift(['Dinle',konus,1]);alt(L);}
 function gidis(){sus();yaz();sil('.is,.alt,.gec');P.classList.remove('ic');balon('Görüşürüz ortak!','Baba');cal('agiz');sofor('Düt düt!');bekle(1300,function(){sil('.sofor');tekerDon(3400,900);var o=$('.oto');oynat(o,[{transform:'none'},{transform:'translateX(130vw)'}],3300,'cubic-bezier(.5,0,.8,.6)',function(){o.style.visibility='hidden';kapat();});});}
 
