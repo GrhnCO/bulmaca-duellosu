@@ -4,6 +4,8 @@
    Akış (45 dk için): 30. dk baba "yarım saat oldu" → 40. dk anne "son 5 dakika" → 45. dk anne "süre bitti".
      Oyun yarıdaysa kesilmez, başladığı bölüm biter (en çok BIT; hiç bitmeyen oyunlarda SONSUZ_BIT).
      Sonra yeni bölüm ya da başka oyun açılmaz: anne terlik sallar.
+   Oyun bitince (45'ten sonra) gorev/ sayfası bir kez kendiliğinden açılır: kâğıtta yapılacak kısa iş. Yarım kalırsa terlikten sonra yine oraya gidilir.
+     Yapılacak iş kalmadıysa ya da bugünkü bittiyse eskisi gibi. Kayıt bdc_gorev (gorev/gorev.js), V.gv: bugün açıldı.
    Kayıt: bdc_vakit (yalnız bu cihazda; yedek koduna, aile eşitlemesine ve sunucuya girmez):
      ac açık mı, L dakika, ses, g gün, s bugün sayılan sn, ek bugün eklenen dk, srb bugün serbest, bb baba çıktı, an annenin çıktığı sınır,
      dr ''|'bit' (başladığını bitiriyor)|'dolu', bo bitirdiği oyun, bs bitirmeye başladığı sn, ds dolduğu sn.
@@ -13,12 +15,13 @@
 'use strict';
 if(typeof document==='undefined')return;
 var KOK=(function(){try{return document.currentScript.src.replace(/[^\/]*$/,'');}catch(e){return '../ortak/';}})();
-var BIT=600,SONSUZ_BIT=180,MENUDE=120,SONSUZ={madeni:1,maden3d:1},ANAH='bdc_vakit',DNAH='bdc_vakit_dn',DN_SURE=20*60000;
+var BIT=600,SONSUZ_BIT=180,MENUDE=120,SONSUZ={madeni:1,maden3d:1},ANAH='bdc_vakit',DNAH='bdc_vakit_dn',DN_SURE=20*60000,IS_SAYISI=1,IS_BEKLE=10;/* gorev/gorev.js'teki iş sayısı; oyun bittikten kaç sn sonra açılır */
 var OYUN=(location.pathname.match(/\/([^\/]+)\/[^\/]*$/)||[])[1]||'';
 function gun(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function oku(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:null;}catch(e){return null;}}
 function yaz(V){try{localStorage.setItem(V.dn?DNAH:ANAH,JSON.stringify(V));}catch(e){}}
-function sifirla(V){V.g=gun();V.s=0;V.ek=0;V.srb=0;V.bb=0;V.an=0;V.dr='';delete V.bo;delete V.bs;delete V.ds;return V;}
+function sifirla(V){V.g=gun();V.s=0;V.ek=0;V.srb=0;V.bb=0;V.an=0;V.dr='';delete V.bo;delete V.bs;delete V.ds;delete V.gv;return V;}
+function isVar(V){if(V.dn)return true;if(Date.now()<1798452000000)return false;/* 28.12.2026 13.00'te açıldı */var k=oku('bdc_gorev')||{n:0};return (k.n||0)<IS_SAYISI&&k.g!==gun();}
 function ana(){var V=oku(ANAH)||sifirla({ac:0,L:45,ses:1});if(V.g!==gun())sifirla(V);return V;}
 function al(){var D=oku(DNAH);if(D){if(Date.now()-D.dn<DN_SURE)return D;localStorage.removeItem(DNAH);}return ana();}
 function sinir(V){return (V.L+(V.ek||0))*60;}
@@ -96,7 +99,7 @@ function goster(tur,V,bitince,uzatinca){
 
 /* ---- sayma ve karar ---- */
 function basla(){
- var son=performance.now(),dok=Date.now(),ilk=true,bag=null;/* bag: bitirmesine izin verilen deneme */
+ var son=performance.now(),dok=Date.now(),ilk=true,bag=null,men=0;/* men: bittikten sonra menüde geçen sn; bag: bitirmesine izin verilen deneme */
  function oyunda(){try{return !!(window.MOLA&&window.MOLA.oyunda());}catch(e){return false;}}
  function durum(o){var x=null;try{x=window.MOLA&&window.MOLA.durum?window.MOLA.durum():window.SURE&&SURE.OKUR&&SURE.OKUR[OYUN]?SURE.OKUR[OYUN]():null;}catch(e){}
   return {d:x&&x.d!=null?x.d:o?'_':null,bit:!!(x&&x.bit)};}
@@ -104,8 +107,9 @@ function basla(){
   goster(tur,V,function(){bitince(coz);},uzatinca&&function(){uzatinca(coz);});return true;}
  function sur(coz){dok=Date.now();son=performance.now();coz(true);}
  function dolu(V){V.dr='dolu';V.ds=V.s;yaz(V);bag=null;}
+ function ise(V){V.gv=1;yaz(V);location.href=KOK+'../gorev/'+(V.dn?'?dn=1':'');}
  function blok(V){if(V.dr!=='dolu')dolu(V);
-  ac('terlik',V,function(){if(V.dn){try{localStorage.removeItem(DNAH);}catch(e){}location.href=KOK+'../vakit/';}else location.href=KOK+'../';},sur);}
+  ac('terlik',V,function(){if(isVar(V)&&!(V.dn&&V.gv)){ise(V);return;}if(V.dn){try{localStorage.removeItem(DNAH);}catch(e){}location.href=KOK+'../vakit/';}else location.href=KOK+'../';},sur);}
  function molaYaz(V){var p=document.querySelector('#cikP p');if(!p||p.querySelector('.vak')||V.srb||V.dr==='dolu')return;var s=document.createElement('span');s.className='vak';s.style.cssText='display:block;margin-top:6px;font-weight:800';
   s.textContent=V.dr?'⏳ Bunu bitir, sonra bırakıyoruz.':'⏳ Bugün '+Math.max(1,Math.ceil((sinir(V)-V.s)/60))+' dakikan var.';p.appendChild(s);}
  function tik(){
@@ -116,7 +120,7 @@ function basla(){
   if(document.getElementById('dymola'))return;
   if(Date.now()-dok<90000)V.s+=dt*(V.dn?(V.dr?10:V.L):1);
   yaz(V);var o=oyunda(),x=durum(o),L=sinir(V),yeniSayfa=ilk;ilk=false;if(V.srb)return;
-  if(V.dr==='dolu'){if(yeniSayfa||o||V.s-V.ds>MENUDE)blok(V);return;}
+  if(V.dr==='dolu'){if(!V.gv&&!yeniSayfa&&!o&&isVar(V)){men+=dt;if(men>=IS_BEKLE&&window.CIKIS&&CIKIS.dondur&&CIKIS.dondur())ise(V);return;}if(yeniSayfa||o||V.s-V.ds>MENUDE)blok(V);return;}
   if(V.dr==='bit'){
    if(yeniSayfa&&V.bo!==OYUN){blok(V);return;}
    if(o&&bag==null)bag=x.d;
