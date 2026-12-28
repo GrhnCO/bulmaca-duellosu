@@ -2,12 +2,13 @@
    Açan yer: ortak/vakit.js (yalnız ebeveynin süre hatırlatıcısını açtığı cihazda). Bu sayfa oyun süresinden saymaz.
    Kayıt: bdc_gorev = {n:biten iş sayısı, g:son bitirdiği gün, k:[{sn:süre, y:yanlış yükleme}]} (yalnız bu cihazda).
    Kâğıdın fotoğrafı kaydedilmez ve hiçbir yere gönderilmez; sayfa kapanınca silinir.
+   ?ana=1: ana ekrandaki telsizden gelindi (gorev/telsiz.js); telsiz orada açıldığı için sahne hemen başlar, süre bitmediğinden sonda "tableti bırak" denmez.
    ?dene=1: yalnız bakmak için, kayıt tutmaz. ?dn=1: hızlı denemeden gelindi, vakit/ sayfasına döner.
    Yeni iş: ISLER'e ekle ve ortak/vakit.js'teki IS_SAYISI'nı artır. Sözler sesli okunmaz, yalnız mırıltı çalar: kendisi okusun (28.12).
    Işık güvenliği: şimşek yavaşça çizilip yavaşça söner, hiçbir şey yanıp sönmez. */
 (function(){
 'use strict';
-var Q=location.search,DENE=/dene=1/.test(Q),DN=/dn=1/.test(Q),TEST=/\/t-132519\//.test(location.pathname)&&!window.__BD_TEST,ANAH=(TEST?'bdtest_':'')+'bdc_gorev';
+var Q=location.search,DENE=/dene=1/.test(Q),DN=/dn=1/.test(Q),EV=/ana=1/.test(Q),TEST=/\/t-132519\//.test(location.pathname)&&!window.__BD_TEST,ANAH=(TEST?'bdtest_':'')+'bdc_gorev';
 /* top: duvarda olması gereken tuğla (6'nın katı), var: dizilmiş olan */
 var ISLER=[{top:36,vr:22,film:[
  {k:'patron',y:'sol',s:'Tofita-san! Sen mi geldin?'},
@@ -88,7 +89,7 @@ function kamyon(p,t){var s='',i;for(i=0;i<p;i++)s+=palet(26+(i%2)*106,112-(i>>1)
 function kamera(k){if(!k){$('.kam').style.transform='';return;}var a=innerWidth/innerHeight,vw=Math.min(1200,800*a),vh=Math.min(800,1200/a),ox=1200-vw,oy=(800-vh)/2,z=k[0];
  var x=ox+vw/2-z*k[1],y=oy+vh/2-z*k[2];x=Math.min(ox+400*z,Math.max(1200-1600*z,x));y=Math.min(oy+160*z,y);$('.kam').style.transform='translate('+x+'px,'+y+'px) scale('+z+')';}
 function kisi(k,y){var e=$('.kisi[data-k="'+k+'"]');[].forEach.call(G.querySelectorAll('.kisi'),function(o){o.classList.remove('kon');if(o!==e)o.classList.remove('on');});if(!e){e=el('<div class="kisi '+y+'" data-k="'+k+'"><img src="img/'+k+'.webp?v=1" alt=""></div>');G.appendChild(e);void e.offsetWidth;}e.classList.add('on');return e;}
-/* söz kelime kelime, yavaş açılır; kendiliğinden geçmez. "Okudum" düğmesi yazı bittikten sonra çıkar, basınca f çağrılır: okuma hızını kendisi belirler (Gürhan 28.12) */
+/* söz kelime kelime, yavaş açılır; kendiliğinden geçmez. "Okudum" düğmesi yazı bittikten sonra çıkar, basınca f çağrılır: okuma hızını kendisi belirler (28.12) */
 function soyle(x,f){var e=kisi(x.k,x.y),w=x.s.split(' '),ad=650,b;sil('.balon');
  b=el('<div class="balon" role="status"><p>'+w.map(function(s){return '<span>'+s+'</span>';}).join(' ')+'</p><button type="button" class="oku">Okudum ▶</button></div>');G.appendChild(b);var d=b.querySelector('button'),K=b.querySelectorAll('span'),bas=false;
  d.onclick=function(){if(bas||!d.classList.contains('on'))return;bas=true;CAL.kon();f();};
@@ -129,12 +130,12 @@ function ormek(){G.className='film';kamera([1.35,880,440]);var T=$('.tgl'),i=IS.
 function bitti(){if(!DENE&&!DN){KY.n=(KY.n||0)+1;KY.g=gun();(KY.k=KY.k||[]).push({sn:Math.round((Date.now()-BAS)/1000),y:yanlis});try{localStorage.setItem(ANAH,JSON.stringify(KY));}catch(e){}}
  CAL.tamam();$('.pano').innerHTML=foto?'<g transform="rotate(-2 285 200)"><rect x="176" y="110" width="218" height="180" fill="#fff"/><image x="182" y="116" width="206" height="168" preserveAspectRatio="xMidYMid slice"/></g><circle cx="285" cy="112" r="8" fill="#b3402e"/>':'<g transform="rotate(-2 285 200)"><rect x="190" y="116" width="190" height="168" fill="#fff"/><text x="285" y="190" text-anchor="middle" font-size="26" font-weight="800" fill="#33445a" font-family="system-ui,sans-serif">'+EKSIK+' TUĞLA</text><text x="285" y="230" text-anchor="middle" font-size="26" font-weight="800" fill="#33445a" font-family="system-ui,sans-serif">GELSİN!</text></g><circle cx="285" cy="118" r="8" fill="#b3402e"/>';
  if(foto)$('.pano image').setAttribute('href',foto);kamera();
- sonra(1500,function(){soyle({k:'kaplan',y:'sag',s:'Duvar tamam! Tank kupkuru!'},function(){G.className='film bak';kamera([1.6,285,95]);soyle({k:'robot',y:'sag',s:'Emrin panoda, boss!'},function(){G.className='film';kamera();soyle({k:'kaplan',y:'sag',s:'Kâğıdını sakla. Bugünlük bitti, tableti bırak!'},son);});});});}
+ sonra(1500,function(){soyle({k:'kaplan',y:'sag',s:'Duvar tamam! Tank kupkuru!'},function(){G.className='film bak';kamera([1.6,285,95]);soyle({k:'robot',y:'sag',s:'Emrin panoda, boss!'},function(){G.className='film';kamera();soyle({k:'kaplan',y:'sag',s:EV?'Kâğıdını sakla. Bugünlük bu kadar, boss!':'Kâğıdını sakla. Bugünlük bitti, tableti bırak!'},son);});});});}
 function son(){sil('.sonra');var p=$('.perde');p.style.opacity=.78;sonra(1300,function(){sil('.balon,.kisi');var t=el('<div class="telsiz" style="background:none;pointer-events:none"><b>Okudun, hesapladın, yazdın.<br>Güzel gidiyor, boss!</b></div>');G.appendChild(t);var b=el('<button type="button" class="d" style="width:auto;padding:12px 60px;pointer-events:auto">Tamam</button>');b.onclick=cik;t.appendChild(b);});}
 function cik(){location.replace(DN?'../vakit/':'../');}
 
 G.appendChild(el('<div class="sahne">'+sahne()+'</div>'));G.appendChild(el('<div class="perde"></div>'));G.className='film';
 var sb=el('<button class="sonra" type="button">Sonra</button>');sb.onclick=cik;G.appendChild(sb);
-var tb=el('<button class="telsiz" type="button">'+RADYO+'<b>Garajdan arıyorlar!</b><i>Aç</i></button>');tb.onclick=function(){sesKur();CAL.cizz();tb.remove();sonra(400,function(){film(0);});};G.insertBefore(tb,sb);
+var tb=el('<button class="telsiz" type="button">'+RADYO+'<b>Garajdan arıyorlar!</b><i>Aç</i></button>');tb.onclick=function(){sesKur();CAL.cizz();tb.remove();sonra(400,function(){film(0);});};if(EV){addEventListener('click',sesKur,{capture:true,once:true});sonra(700,function(){film(0);});}else G.insertBefore(tb,sb);
 ['kaplan','robot','patron'].forEach(function(k){new Image().src='img/'+k+'.webp?v=1';});
 })();
